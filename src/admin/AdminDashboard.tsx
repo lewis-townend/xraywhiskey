@@ -30,7 +30,7 @@ export default function AdminDashboard() {
   const [discordLinks, setDiscordLinks] = useState({ members: '', public: '' })
 
   const can = (permission: string) => permissions.includes(permission)
-  const isAdmin = can('ranks.read') || can('members.read') || can('pages.manage') || can('features.manage') || can('configuration.manage')
+  const isAdmin = can('ranks.read') || can('members.read') || can('pages.manage') || can('features.manage') || can('configuration.manage') || can('settings.manage')
 
   async function refresh() {
     setLoading(true); setError('')
