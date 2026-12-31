@@ -26,7 +26,7 @@ export default function AccountPage() {
   }catch(e){setError(e instanceof Error?e.message:'Something went wrong.')}finally{setBusy(false)}
  }
  async function logout(){await signOut();setProfile(null);setMessage('You have been signed out.')}
- return <div className="wyrp-page page-enter"><SiteHeader/><main id="main-content" className="wyrp-main">
+ return <div className="wyrp-page page-enter"><main id="main-content" className="wyrp-main">
   <nav className="wyrp-breadcrumb"><a href="/">Home</a> / Member account</nav>
   <p className="wyrp-caption">WEST YORKSHIRE ROLEPLAY</p><h1>Member account</h1>
   <div className="account-box">
