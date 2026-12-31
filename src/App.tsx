@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ArrowRight, ExternalLink, ShieldCheck, Users, ClipboardList, Newspaper, Link2, Building2 } from 'lucide-react'
-import { SiteFooter, SiteHeader } from './components/SiteChrome'
+import { SiteFooter } from './components/SiteChrome'
 import logo from './assets/logo.png'
 import { getPublicDiscordInvites, listNewsArticles } from './lib/supabase'
 import type { NewsArticle } from './lib/supabase'
@@ -27,7 +27,7 @@ export default function App() {
     void listNewsArticles('public').then(setNews).catch(()=>{})
   },[])
   return <div className="wyrp-page page-enter">
-    <SiteHeader/>
+    
     <main id="main-content">
       <section className="home-hero">
         <div className="home-hero__inner">
