@@ -19,7 +19,7 @@ export default function ProfilePage() {
  useEffect(()=>{if(getSession())void load();else setLoading(false)},[])
  async function saveProfile(event:FormEvent){event.preventDefault();setBusy(true);setError('');setNotice('');try{await updateMyDisplayName(displayName);await load();setNotice('Your profile has been updated.')}catch(e){setError(e instanceof Error?e.message:'Could not update your profile.')}finally{setBusy(false)}}
  async function submitRequest(event:FormEvent){event.preventDefault();setBusy(true);setError('');setNotice('');try{await submitPrivacyRequest(requestType,details);setDetails('');setNotice('Your request has been submitted. The community team will review it.');setRequests(await getMyPrivacyRequests())}catch(e){setError(e instanceof Error?e.message:'Could not submit your request.')}finally{setBusy(false)}}
- return <div className="wyrp-page page-enter"><SiteHeader/><main id="main-content" className="wyrp-main">
+ return <div className="wyrp-page page-enter"><main id="main-content" className="wyrp-main">
   <nav className="wyrp-breadcrumb"><a href="/">Home</a> / <a href="/members">Member dashboard</a> / Profile</nav>
   <p className="wyrp-caption">MEMBER SERVICES</p><h1>Your profile</h1><p className="wyrp-lead">Manage your member details and make requests about the personal information held by the community.</p>
   {loading?<p>Loading your profile…</p>:!profile?<section className="wyrp-panel"><h2>Sign in required</h2><p>Sign in to access your profile and privacy controls.</p><a className="wyrp-button" href="/account">Go to sign in</a></section>:<>
