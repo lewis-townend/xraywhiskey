@@ -28,11 +28,18 @@ async function callSupabaseRpc(name: string, body: Record<string, unknown>) {
     body: JSON.stringify(body),
   })
 
-  const data = await response.json().catch(() => null)
+  const responseText = await response.text()
   if (!response.ok) {
-    throw new Error('The community database request failed.')
+    // Log the upstream status and response for diagnosis, without logging credentials.
+    throw new Error(`Supabase RPC ${name} returned HTTP ${response.status}: ${responseText.slice(0, 1000)}`)
   }
-  return data
+
+  if (!responseText) return null
+  try {
+    return JSON.parse(responseText)
+  } catch {
+    throw new Error(`Supabase RPC ${name} returned an invalid JSON response.`)
+  }
 }
 
 router.use((req, res, next) => {
@@ -71,10 +78,8 @@ router.post('/permissions', async (req, res) => {
     })
     res.json({ success: true, member: result })
   } catch (error) {
-    res.status(503).json({
-      success: false,
-      message: error instanceof Error ? error.message : 'Permission lookup failed.',
-    })
+    console.error('[WYRP Roblox] Permission lookup failed:', error)
+    res.status(503).json({ success: false, message: 'Permission lookup failed.' })
   }
 })
 
@@ -91,10 +96,8 @@ router.post('/notifications/claim', async (req, res) => {
     })
     res.json({ success: true, notifications: Array.isArray(notifications) ? notifications : [] })
   } catch (error) {
-    res.status(503).json({
-      success: false,
-      message: error instanceof Error ? error.message : 'Notification lookup failed.',
-    })
+    console.error('[WYRP Roblox] Notification claim failed:', error)
+    res.status(503).json({ success: false, message: 'Notification lookup failed.' })
   }
 })
 
