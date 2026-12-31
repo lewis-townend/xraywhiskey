@@ -71,6 +71,21 @@ export default function ApplyPage() {
       .finally(() => setLoading(false))
   }, [])
 
+  useEffect(() => {
+    if (!session) return
+    const refreshNotifications = () => {
+      if (document.visibilityState === 'visible') {
+        loadApplications().catch(() => {})
+      }
+    }
+    const timer = window.setInterval(refreshNotifications, 45000)
+    window.addEventListener('focus', refreshNotifications)
+    return () => {
+      window.clearInterval(timer)
+      window.removeEventListener('focus', refreshNotifications)
+    }
+  }, [])
+
   async function markNotificationRead(id: string) {
     try {
       await markRecruitmentNotificationRead(id)
