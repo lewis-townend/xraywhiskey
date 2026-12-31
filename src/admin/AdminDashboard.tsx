@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { ArrowLeft, LayoutDashboard, Users, Shield, Plus, Pencil, Trash2, LogOut, RefreshCw, X, Save, FileJson, Download, Upload, Link2, Bell } from 'lucide-react'
-import { deleteRank, getMyPermissions, getMyProfile, listMembers, listRanks, signOut, saveRank, listPrivacyRequests, setPrivacyRequestStatus, sendRobloxNotification } from '../lib/supabase'
+import { deleteRank, getMyPermissions, getMyProfile, listMembers, listRanks, signOut, saveRank, listPrivacyRequests, setPrivacyRequestStatus, sendRobloxNotification, linkRobloxMember } from '../lib/supabase'
 import { exportCommunityConfiguration, importCommunityConfiguration, getPublicDiscordInvites, saveDiscordInvites } from '../lib/supabase'
 import type { CommunityConfiguration, CommunityMember, CommunityRank, PrivacyRequest } from '../lib/supabase'
 import BackToTop from '../components/BackToTop'
@@ -30,6 +30,8 @@ export default function AdminDashboard() {
   const [configBusy, setConfigBusy] = useState(false)
   const [discordLinks, setDiscordLinks] = useState({ members: '', public: '' })
   const [robloxUserId, setRobloxUserId] = useState('')
+  const [linkMemberId, setLinkMemberId] = useState('')
+  const [linkRobloxUserId, setLinkRobloxUserId] = useState('')
   const [notificationStyle, setNotificationStyle] = useState('1')
   const [notificationTitle, setNotificationTitle] = useState('WYRP notification test')
   const [notificationDescription, setNotificationDescription] = useState('This is a test notification from the WYRP website.')
@@ -161,6 +163,17 @@ export default function AdminDashboard() {
     finally { setBusy(false) }
   }
 
+  async function submitRobloxLink(event: React.FormEvent) {
+    event.preventDefault(); setBusy(true); setError(''); setNotice('')
+    try {
+      await linkRobloxMember(linkMemberId, linkRobloxUserId)
+      setNotice('Roblox account linked successfully.')
+      setLinkRobloxUserId('')
+      await refresh()
+    } catch (e) { setError(e instanceof Error ? e.message : 'Could not link the Roblox account.') }
+    finally { setBusy(false) }
+  }
+
   async function saveSettings(event: React.FormEvent) {
     event.preventDefault(); setBusy(true); setError(''); setNotice('')
     try {
@@ -234,20 +247,35 @@ export default function AdminDashboard() {
 
 
             {tab === 'roblox' && can('notifications.send') && (
-              <div className="max-w-3xl space-y-5">
+              <div className="max-w-3xl space-y-6">
                 <div>
-                  <h2 className="text-2xl font-extrabold">In-game notification test</h2>
-                  <p className="mt-2 text-sm text-slate-600">Send a test notification to a player by their Roblox UserId. The game server checks the queue and displays it using your existing Stream notification templates.</p>
+                  <h2 className="text-2xl font-extrabold">Roblox account management</h2>
+                  <p className="mt-2 text-sm text-slate-600">Link a WYRP member to their numeric Roblox UserId, then select linked members when sending in-game notifications.</p>
                 </div>
-                <form onSubmit={submitRobloxNotification} className="space-y-5 rounded-2xl border border-slate-200 bg-white p-6">
+                <form onSubmit={submitRobloxLink} className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6">
+                  <div><h3 className="font-extrabold">Link a member's Roblox account</h3><p className="mt-1 text-xs text-slate-500">Choose their WYRP account and enter the numeric UserId from their Roblox profile.</p></div>
+                  <label className="block text-sm font-bold text-slate-700">WYRP member
+                    <select required value={linkMemberId} onChange={e=>setLinkMemberId(e.target.value)} className="mt-2 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm">
+                      <option value="">Select a member…</option>
+                      {members.map(member=><option key={member.id} value={member.id}>{member.display_name}{member.roblox_id ? ` — currently linked: ${member.roblox_id}` : ' — not linked'}</option>)}
+                    </select>
+                  </label>
                   <label className="block text-sm font-bold text-slate-700">Roblox UserId
-                    <input required inputMode="numeric" pattern="[0-9]+" value={robloxUserId} onChange={e=>setRobloxUserId(e.target.value)} placeholder="e.g. 123456789" className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 text-sm outline-none focus:border-blue-500"/>
+                    <input required inputMode="numeric" pattern="[0-9]+" value={linkRobloxUserId} onChange={e=>setLinkRobloxUserId(e.target.value)} placeholder="e.g. 123456789" className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 text-sm outline-none focus:border-blue-500"/>
+                  </label>
+                  <button disabled={busy || !linkMemberId || !/^[0-9]{1,20}$/.test(linkRobloxUserId)} className="rounded-xl bg-blue-600 px-5 py-3 text-sm font-bold text-white disabled:opacity-50">{busy ? 'Saving…' : 'Save Roblox account link'}</button>
+                </form>
+                <form onSubmit={submitRobloxNotification} className="space-y-5 rounded-2xl border border-slate-200 bg-white p-6">
+                  <div><h3 className="font-extrabold">Send an in-game notification</h3><p className="mt-1 text-xs text-slate-500">Select a linked WYRP member. Only members with a saved Roblox UserId appear here.</p></div>
+                  <label className="block text-sm font-bold text-slate-700">Linked member
+                    <select required value={robloxUserId} onChange={e=>setRobloxUserId(e.target.value)} className="mt-2 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm">
+                      <option value="">Select a linked member…</option>
+                      {members.filter(member=>member.roblox_id).map(member=><option key={member.id} value={member.roblox_id!}>{member.display_name} — {member.roblox_id}</option>)}
+                    </select>
                   </label>
                   <label className="block text-sm font-bold text-slate-700">Notification style
                     <select value={notificationStyle} onChange={e=>setNotificationStyle(e.target.value)} className="mt-2 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm">
-                      <option value="1">Style 1 — short/simple</option>
-                      <option value="2">Style 2 — longer message</option>
-                      <option value="3">Style 3 — RichText enabled</option>
+                      <option value="1">Style 1 — short/simple</option><option value="2">Style 2 — longer message</option><option value="3">Style 3 — RichText enabled</option>
                     </select>
                   </label>
                   <label className="block text-sm font-bold text-slate-700">Heading
@@ -256,8 +284,8 @@ export default function AdminDashboard() {
                   <label className="block text-sm font-bold text-slate-700">Message
                     <textarea required maxLength={1000} rows={4} value={notificationDescription} onChange={e=>setNotificationDescription(e.target.value)} className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 text-sm outline-none focus:border-blue-500"/>
                   </label>
-                  <p className="text-xs leading-5 text-slate-500">Notifications are displayed for approximately five seconds. Style 3 enables RichText on both text labels; only use trusted formatting in its message.</p>
-                  <button disabled={busy || !robloxUserId.trim() || !notificationTitle.trim() || !notificationDescription.trim()} className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-bold text-white disabled:opacity-50"><Bell size={16}/>{busy ? 'Sending…' : 'Send test notification'}</button>
+                  <p className="text-xs leading-5 text-slate-500">Notifications are queued and shown when the selected player is in-game and the game API polls the queue. Style 3 enables RichText; only use trusted formatting.</p>
+                  <button disabled={busy || !robloxUserId || !notificationTitle.trim() || !notificationDescription.trim()} className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-bold text-white disabled:opacity-50"><Bell size={16}/>{busy ? 'Sending…' : 'Send notification'}</button>
                 </form>
               </div>
             )}
