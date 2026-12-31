@@ -314,3 +314,45 @@ button:disabled { cursor: not-allowed; opacity: .6; }
   .admin-page .admin-content { padding:20px 14px 50px; }
   .admin-page .admin-content :is(article,form) { padding:16px!important; }
 }
+
+
+/* Keep primary green actions together and icon-only controls in their own group. */
+.admin-page .admin-topbar__actions {
+  display:flex; align-items:center; justify-content:flex-end; gap:22px; flex-wrap:wrap;
+}
+.admin-page .admin-topbar__primary-actions,
+.admin-page .admin-topbar__icon-actions {
+  display:flex; align-items:center; gap:10px;
+}
+.admin-page .admin-topbar__primary-actions .admin-action-button,
+.admin-page .admin-topbar__primary-actions > a {
+  display:inline-flex; align-items:center; justify-content:center; gap:9px;
+  min-height:44px; padding:10px 15px; border:0; border-bottom:2px solid #002d18;
+  border-radius:0!important; background:#00703c!important; color:#fff!important;
+  font-size:15px; font-weight:700; line-height:1.2; text-decoration:none;
+}
+.admin-page .admin-topbar__primary-actions .admin-action-button:hover,
+.admin-page .admin-topbar__primary-actions > a:hover { background:#005a30!important; }
+.admin-page .admin-topbar__icon-actions .admin-icon-button {
+  display:inline-flex; align-items:center; justify-content:center;
+  width:44px; height:44px; min-width:44px; min-height:44px; padding:0;
+  border:1px solid #fff; border-radius:0!important; background:transparent; color:#fff!important;
+}
+.admin-page .admin-topbar__icon-actions .admin-icon-button:hover { background:#30363b; }
+.admin-page .admin-signout {
+  display:flex!important; align-items:center; justify-content:center; gap:10px;
+  width:100%; min-height:44px; margin-top:12px; padding:10px 14px;
+  border:0; border-bottom:2px solid #002d18; border-radius:0!important;
+  background:#00703c!important; color:#fff!important; font-size:15px; font-weight:700;
+  text-align:left;
+}
+.admin-page .admin-signout:hover { background:#005a30!important; }
+.admin-page .admin-signout svg { display:block; flex:none; width:17px; height:17px; }
+.admin-page .admin-signout span { display:inline; }
+@media(max-width:850px) {
+  .admin-page .admin-topbar__actions { width:100%; justify-content:space-between; gap:12px; }
+}
+@media(max-width:520px) {
+  .admin-page .admin-topbar__actions { align-items:flex-start; }
+  .admin-page .admin-topbar__primary-actions { flex-wrap:wrap; }
+}
