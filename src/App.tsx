@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { ArrowRight, ExternalLink, ShieldCheck, Users, ClipboardList, Newspaper, Link2, Building2 } from 'lucide-react'
-import BackToTop from './components/BackToTop'
 import { SiteFooter, SiteHeader } from './components/SiteChrome'
 import logo from './assets/logo.png'
 import { getPublicDiscordInvites, listNewsArticles } from './lib/supabase'
@@ -84,6 +83,6 @@ export default function App() {
         </div>
       </section>
     </main>
-    <SiteFooter/><BackToTop/>
+    <SiteFooter/>
   </div>
 }
