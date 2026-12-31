@@ -98,7 +98,7 @@ using (id = (select auth.uid()) or public.has_permission('members.read') or publ
 
 create or replace function public.has_permission(required_permission text)
 returns boolean language sql stable security definer set search_path = ''
-as $
+as $$
   select exists (
     select 1
     from public.profiles pr
@@ -115,7 +115,7 @@ as $
     where pug.profile_id = (select auth.uid())
       and p.permission_key = required_permission
   );
-$;
+$$;
 
 create or replace function public.export_community_config()
 returns jsonb language plpgsql stable security definer set search_path = ''
