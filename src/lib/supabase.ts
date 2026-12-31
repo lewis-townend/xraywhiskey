@@ -280,6 +280,11 @@ export async function getPublicDiscordInvites(): Promise<DiscordInvites> {
   return { members: data.members ?? '', public: data.public ?? '' }
 }
 
+export async function getMyMemberDiscordInvite(): Promise<string> {
+  if (!getSession()) return ''
+  return ((await restRequest('rpc/get_my_member_discord_invite', { method: 'POST', body: '{}' })) as string) || ''
+}
+
 export async function saveDiscordInvites(links: DiscordInvites) {
   return restRequest('rpc/update_discord_invites', {
     method: 'POST',
@@ -539,6 +544,8 @@ export type RecruitmentNotification = {
   message: string
   created_at: string
   read_at: string | null
+  members_discord_url: string | null
+  roblox_group_url: string | null
 }
 export async function listMyRecruitmentNotifications(): Promise<RecruitmentNotification[]> {
   return restRequest('rpc/list_my_recruitment_notifications', { method: 'POST', body: '{}' })
