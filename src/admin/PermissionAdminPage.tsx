@@ -1,5 +1,5 @@
 import { useEffect,useState } from 'react'
-import { ArrowLeft,LogOut,Pencil,Trash2,Save,Shield,History,RefreshCw } from 'lucide-react'
+import { ArrowLeft,LayoutDashboard,LogOut,Pencil,Trash2,Save,Shield,History,RefreshCw } from 'lucide-react'
 import { getSession,getMyPermissions,signOut,listPermissionCatalog,savePermissionDefinition,deletePermissionDefinition,setPermissionRankAssignments,setPermissionGroupAssignments,listPermissionAuditLog,listRanks,getMemberProfileOptions } from '../lib/supabase'
 import type { PermissionDefinition,PermissionAuditEntry,CommunityRank,MemberProfileOptions } from '../lib/supabase'
 import BackToTop from '../components/BackToTop'
