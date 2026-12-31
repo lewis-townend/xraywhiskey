@@ -26,8 +26,34 @@ export function getSession(): AuthSession | null {
 }
 
 function saveSession(session: AuthSession | null) {
-  if (session) localStorage.setItem(SESSION_KEY, JSON.stringify(session))
-  else localStorage.removeItem(SESSION_KEY)
+  if (session) {
+    const expiresAt = session.expires_at ?? ((Date.now() / 1000) + ((session as AuthSession & { expires_in?: number }).expires_in ?? 3600))
+    localStorage.setItem(SESSION_KEY, JSON.stringify({ ...session, expires_at: expiresAt }))
+  } else localStorage.removeItem(SESSION_KEY)
+}
+
+async function refreshSession(): Promise<AuthSession> {
+  const current = getSession()
+  if (!current?.refresh_token) {
+    saveSession(null)
+    throw new Error('Your session has expired. Please sign in again.')
+  }
+  try {
+    const refreshed = await authRequest('token?grant_type=refresh_token', { refresh_token: current.refresh_token })
+    const session = { ...refreshed, user: refreshed.user ?? current.user } as AuthSession
+    saveSession(session)
+    return getSession() as AuthSession
+  } catch {
+    saveSession(null)
+    throw new Error('Your session has expired. Please sign in again.')
+  }
+}
+
+async function getValidSession(): Promise<AuthSession> {
+  const session = getSession()
+  if (!session?.access_token) throw new Error('Please sign in to continue.')
+  if (session.expires_at && session.expires_at <= Date.now() / 1000 + 60) return refreshSession()
+  return session
 }
 
 async function authRequest(path: string, body?: unknown, token?: string) {
@@ -78,12 +104,7 @@ export async function signOut() {
 export async function getMyProfile() {
   const session = getSession()
   if (!session?.access_token) return null
-  const { url, key } = config()
-  const response = await fetch(`${url}/rest/v1/profiles?select=id,display_name,rank_id,ranks(name,sort_id)&id=eq.${session.user.id}`, {
-    headers: { apikey: key, Authorization: `Bearer ${session.access_token}` },
-  })
-  if (!response.ok) throw new Error('Signed in, but the profile could not be loaded. Check that the database migration has been run.')
-  const rows = await response.json()
+  const rows = await restRequest(`profiles?select=id,display_name,rank_id,ranks(name,sort_id)&id=eq.${session.user.id}`)
   return rows[0] ?? null
 }
 
@@ -105,20 +126,25 @@ export type CommunityMember = {
 }
 
 async function restRequest(path: string, options: RequestInit = {}) {
-  const session = getSession()
-  if (!session?.access_token) throw new Error('Please sign in to continue.')
+  let session = await getValidSession()
   const { url, key } = config()
-  const response = await fetch(`${url}/rest/v1/${path}`, {
+  const request = (token: string) => fetch(`${url}/rest/v1/${path}`, {
     ...options,
     headers: {
       apikey: key,
-      Authorization: `Bearer ${session.access_token}`,
+      Authorization: `Bearer ${token}`,
       'Content-Type': 'application/json',
       ...(options.headers ?? {}),
     },
   })
+  let response = await request(session.access_token)
+  if (response.status === 401) {
+    session = await refreshSession()
+    response = await request(session.access_token)
+  }
   if (!response.ok) {
     const data = await response.json().catch(() => ({}))
+    if (response.status === 401) throw new Error('Your session has expired. Please sign in again.')
     throw new Error(data.message || data.details || data.hint || 'The request could not be completed.')
   }
   if (response.status === 204) return null
