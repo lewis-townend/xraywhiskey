@@ -21,6 +21,7 @@ export default function ApplyPage() {
   const [applications, setApplications] = useState<RecruitmentApplication[]>([])
   const [comments, setComments] = useState<RecruitmentApplicationComment[]>([])
   const [history, setHistory] = useState<RecruitmentApplicationHistoryEntry[]>([])
+  const [previousHistory, setPreviousHistory] = useState<Record<string, RecruitmentApplicationHistoryEntry[]>>({})
   const [newComment, setNewComment] = useState('')
   const [service, setService] = useState('')
   const [robloxName, setRobloxName] = useState('')
@@ -42,6 +43,11 @@ export default function ApplyPage() {
     const rows = await listRecruitmentApplications()
     const mine = rows.filter(item => item.applicant_profile_id === session.user.id)
     setApplications(mine)
+    const closed = mine.filter(item => item.stage === 'accepted' || item.stage === 'rejected')
+    const closedHistory = await Promise.all(closed.map(async item => (
+      [item.id, await listRecruitmentApplicationHistory(item.id)] as const
+    )))
+    setPreviousHistory(Object.fromEntries(closedHistory))
     const current = mine.find(item => item.stage !== 'accepted' && item.stage !== 'rejected')
     if (current) {
       const [commentRows, historyRows] = await Promise.all([
@@ -177,7 +183,10 @@ export default function ApplyPage() {
             </section>
             <button type="submit" disabled={busy || !agreement} className="wyrp-button">{busy ? 'Submitting…' : 'Submit application'} <ArrowRight size={17} className="inline"/></button>
           </form>}
-          {applications.filter(item => item.stage === 'accepted' || item.stage === 'rejected').length > 0 && <section className="wyrp-section"><h2>Previous applications</h2><div className="space-y-3">{applications.filter(item => item.stage === 'accepted' || item.stage === 'rejected').map(item => <article key={item.id} className="wyrp-panel"><p className="font-bold">{stageLabels[item.stage]}</p><p className="text-sm">Submitted {new Date(item.created_at).toLocaleDateString()}</p></article>)}</div></section>}
+          {applications.filter(item => item.stage === 'accepted' || item.stage === 'rejected').length > 0 && <section className="wyrp-section"><h2>Previous applications</h2><div className="space-y-3">{applications.filter(item => item.stage === 'accepted' || item.stage === 'rejected').map(item => {
+            const decision = previousHistory[item.id]?.find(entry => entry.to_stage === item.stage)
+            return <article key={item.id} className="wyrp-panel"><p className="font-bold">{stageLabels[item.stage]}</p><p className="text-sm">Submitted {new Date(item.created_at).toLocaleDateString()}</p>{decision?.note && <p className="mt-3 whitespace-pre-wrap text-sm">{decision.note}</p>}</article>
+          })}</div></section>}
         </>}
       </>}
       <section className="mt-10 border-t border-slate-300 pt-6">
