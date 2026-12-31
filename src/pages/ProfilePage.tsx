@@ -3,7 +3,7 @@ import type { FormEvent } from 'react'
 import { getMyProfile,getMyPrivacyRequests,getSession,submitPrivacyRequest,updateMyDisplayName } from '../lib/supabase'
 import type { PrivacyRequest,MemberProfile } from '../lib/supabase'
 import BackToTop from '../components/BackToTop'
-import { SiteFooter,SiteHeader } from '../components/SiteChrome'
+import { SiteFooter } from '../components/SiteChrome'
 
 export default function ProfilePage() {
  const [profile,setProfile]=useState<MemberProfile|null>(null)
