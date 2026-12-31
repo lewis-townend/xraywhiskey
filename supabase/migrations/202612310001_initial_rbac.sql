@@ -110,10 +110,22 @@ alter table public.profiles enable row level security;
 create policy "Authenticated users can view ranks"
 on public.ranks for select to authenticated using (true);
 
-create policy "WEBDEV can manage ranks"
-on public.ranks for all to authenticated
-using (public.has_permission('ranks.create'))
-with check (public.has_permission('ranks.create'));
+create policy "Admins can manage custom ranks"
+on public.ranks for insert to authenticated
+with check (
+  public.has_permission('ranks.create')
+  and name <> 'WEBDEV'
+  and is_system = false
+);
+
+create policy "Admins can update custom ranks"
+on public.ranks for update to authenticated
+using (public.has_permission('ranks.update') and is_system = false and name <> 'WEBDEV')
+with check (public.has_permission('ranks.update') and is_system = false and name <> 'WEBDEV');
+
+create policy "Admins can delete custom ranks"
+on public.ranks for delete to authenticated
+using (public.has_permission('ranks.delete') and is_system = false and name <> 'WEBDEV');
 
 create policy "Authenticated users can view permissions"
 on public.permissions for select to authenticated using (true);
@@ -134,6 +146,26 @@ with check (public.has_permission('ranks.update'));
 create policy "Users can view their own profile"
 on public.profiles for select to authenticated
 using (id = (select auth.uid()) or public.has_permission('members.read'));
+
+create or replace function public.protect_profile_rank()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $
+begin
+  if new.rank_id is distinct from old.rank_id
+     and not public.has_permission('members.update') then
+    raise exception 'You are not allowed to change your rank.';
+  end if;
+  return new;
+end;
+$;
+
+drop trigger if exists protect_profile_rank_before_update on public.profiles;
+create trigger protect_profile_rank_before_update
+  before update on public.profiles
+  for each row execute procedure public.protect_profile_rank();
 
 create policy "Users can update their own display name"
 on public.profiles for update to authenticated
