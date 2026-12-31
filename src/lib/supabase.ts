@@ -129,8 +129,14 @@ export async function getMyPermissions(): Promise<string[]> {
   const profile = await getMyProfile()
   if (!profile?.rank_id) return []
   if (profile.ranks?.name === 'WEBDEV') return ['ranks.read', 'ranks.create', 'ranks.update', 'ranks.delete', 'members.read', 'members.update', 'pages.manage', 'features.manage']
-  const rows = await restRequest(`rank_permissions?select=permissions(permission_key)&rank_id=eq.${profile.rank_id}`)
-  return rows.map((row: { permissions?: { permission_key?: string } }) => row.permissions?.permission_key).filter((key: string | undefined): key is string => Boolean(key))
+  const [rankRows, groupRows] = await Promise.all([
+    restRequest(`rank_permissions?select=permissions(permission_key)&rank_id=eq.${profile.rank_id}`),
+    restRequest(`profile_user_groups?select=user_group_permissions(permissions(permission_key))&profile_id=eq.${profile.id}`),
+  ])
+  const rankKeys = rankRows.map((row: { permissions?: { permission_key?: string } }) => row.permissions?.permission_key)
+  const groupKeys = groupRows.flatMap((row: { user_group_permissions?: Array<{ permissions?: { permission_key?: string } }> }) =>
+    (row.user_group_permissions ?? []).map(link => link.permissions?.permission_key))
+  return [...new Set([...rankKeys, ...groupKeys].filter((key): key is string => Boolean(key)))
 }
 
 export async function listRanks(): Promise<CommunityRank[]> {
@@ -152,4 +158,24 @@ export async function saveRank(rank: { name: string; sort_id: number; descriptio
 
 export async function deleteRank(id: string) {
   return restRequest(`ranks?id=eq.${id}`, { method: 'DELETE', headers: { Prefer: 'return=minimal' } })
+}
+
+
+export type CommunityConfiguration = {
+  Services: Array<{ ID: string; Name: string; Abbreviation: string }>
+  Divisions: Array<{ ID: string; Name: string; Abbreviation: string; ServiceID?: string | null }>
+  UserGroups: Array<{ ID: string; Name: string; Abbreviation: string; Permissions?: string[] }>
+  TrainingGroups: Array<{ ID: string; Name: string; Abbreviation: string }>
+  Members: Array<Record<string, unknown>>
+}
+
+export async function exportCommunityConfiguration(): Promise<CommunityConfiguration> {
+  return restRequest('rpc/export_community_config', { method: 'POST', body: '{}' })
+}
+
+export async function importCommunityConfiguration(configuration: CommunityConfiguration) {
+  return restRequest('rpc/import_community_config', {
+    method: 'POST',
+    body: JSON.stringify({ config: configuration }),
+  })
 }
