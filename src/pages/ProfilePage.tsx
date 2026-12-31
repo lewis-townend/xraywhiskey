@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
-import { ArrowLeft, ShieldCheck, UserRound, FileDown, Trash2, Clock3 } from 'lucide-react'
+import { ArrowLeft, ShieldCheck, UserRound, Clock3 } from 'lucide-react'
 import { getMyProfile, getMyPrivacyRequests, getSession, submitPrivacyRequest, updateMyDisplayName } from '../lib/supabase'
 import type { PrivacyRequest, MemberProfile } from '../lib/supabase'
 import BackToTop from '../components/BackToTop'
