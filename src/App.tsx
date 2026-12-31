@@ -53,7 +53,7 @@ export default function App() {
           <p className="wyrp-caption">ABOUT THE COMMUNITY</p><h2>Roleplay built around teamwork</h2>
           <p className="wyrp-lead">West Yorkshire Roleplay brings together players who enjoy emergency services roleplay in a structured community.</p>
           <p>Our website provides information for visitors and a connected workspace for members and authorised staff. It brings member administration, service assignments, permissions, announcements and Roblox integration into one place.</p>
-          <p><a href="/discord">Find out how to join the community</a></p>
+          <div className="home-join-community-wrap"><a className="wyrp-button wyrp-button--secondary home-join-community" href="/discord">Find out how to join the community <ArrowRight size={18} aria-hidden="true"/></a></div>
         </div>
       </section>
       <section className="wyrp-section">
