@@ -48,11 +48,10 @@ export function SiteHeader() {
   }
   const currentPath = window.location.pathname
   const isHomePage = currentPath === '/'
-  const isStaffDashboard = currentPath === '/dashboard'
   const isHrArea = currentPath.startsWith('/hr/')
   const isHornbillArea = currentPath.startsWith('/hornbill')
-  const showHrMenu = (isStaffDashboard || isHrArea) && canSeeHr
-  const showHornbillMenu = (isStaffDashboard || isHornbillArea) && (canSeeHornbill || canManageAccess)
+  const showHrMenu = isHrArea && canSeeHr
+  const showHornbillMenu = isHornbillArea && (canSeeHornbill || canManageAccess)
   const isAdminArea = currentPath.startsWith('/admin') || isHrArea || isHornbillArea
   const has = (...keys: string[]) => keys.some(key => permissions.includes(key))
   const canSeeHr = has('hr.view', 'hr.reviewer', 'cot.reviewer', 'members.read', 'members.update')
