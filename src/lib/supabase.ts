@@ -180,3 +180,25 @@ export async function importCommunityConfiguration(configuration: CommunityConfi
     body: JSON.stringify({ config: configuration }),
   })
 }
+
+
+export type DiscordInvites = { members: string; public: string }
+
+export async function getPublicDiscordInvites(): Promise<DiscordInvites> {
+  const { url, key } = config()
+  const response = await fetch(`${url}/rest/v1/rpc/get_public_discord_invites`, {
+    method: 'POST',
+    headers: { apikey: key, 'Content-Type': 'application/json' },
+    body: '{}',
+  })
+  if (!response.ok) throw new Error('Discord invite links could not be loaded.')
+  const data = await response.json()
+  return { members: data.members ?? '', public: data.public ?? '' }
+}
+
+export async function saveDiscordInvites(links: DiscordInvites) {
+  return restRequest('rpc/update_discord_invites', {
+    method: 'POST',
+    body: JSON.stringify({ members_url: links.members.trim(), public_url: links.public.trim() }),
+  })
+}
