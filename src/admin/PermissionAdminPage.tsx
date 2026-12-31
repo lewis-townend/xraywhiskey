@@ -1,10 +1,9 @@
 import { useEffect,useState } from 'react'
-import { ArrowLeft,LayoutDashboard,LogOut,Plus,Pencil,Trash2,Save,Shield,History,RefreshCw } from 'lucide-react'
+import { ArrowLeft,LogOut,Pencil,Trash2,Save,Shield,History,RefreshCw } from 'lucide-react'
 import { getSession,getMyPermissions,signOut,listPermissionCatalog,savePermissionDefinition,deletePermissionDefinition,setPermissionRankAssignments,setPermissionGroupAssignments,listPermissionAuditLog,listRanks,getMemberProfileOptions } from '../lib/supabase'
 import type { PermissionDefinition,PermissionAuditEntry,CommunityRank,MemberProfileOptions } from '../lib/supabase'
 import BackToTop from '../components/BackToTop'
 
-const protectedKeys=['web.dev','super.admin']
 const emptyForm={permission_key:'',description:''}
 export default function PermissionAdminPage(){
  const [permissions,setPermissions]=useState<PermissionDefinition[]>([])
