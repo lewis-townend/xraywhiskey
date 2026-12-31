@@ -126,6 +126,7 @@ export type CommunityMember = {
   rank_id: string | null
   roblox_id?: string | null
   created_at: string
+  last_online?: string | null
   ranks?: { name: string; sort_id: number } | null
   services?: { name: string } | null
   divisions?: { name: string } | null
@@ -212,7 +213,7 @@ export async function getEditableMemberProfile(id: string): Promise<EditableMemb
 }
 function memberProfileUpdatePayload(profile: EditableMemberProfile, includeTrainingGroups: boolean) {
   const profileData: Record<string, unknown> = {
-    display_name: profile.display_name.trim(),
+    display_name: [profile.first_name, profile.last_name].map(value => value?.trim()).filter(Boolean).join(' '),
     first_name: profile.first_name?.trim() || '',
     last_name: profile.last_name?.trim() || '',
     rank_id: profile.rank_id,
@@ -595,5 +596,5 @@ export async function createHornbillOrganisationRecord(entity: 'services' | 'div
 }
 
 export async function listHrMembers(): Promise<CommunityMember[]> {
-  return restRequest('profiles?select=id,display_name,rank_id,created_at,ranks(name,sort_id),services(name),divisions(name)&order=display_name.asc')
+  return restRequest('profiles?select=id,display_name,rank_id,created_at,last_online,ranks(name,sort_id),services(name),divisions(name)&order=display_name.asc')
 }
