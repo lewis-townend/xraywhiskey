@@ -149,7 +149,7 @@ as $
     select pap.permission_key
     from public.protected_account_permissions pap
     where pap.profile_id = (select auth.uid())
-  ) keys;
+  ) keys; 
 $;
 
 create or replace function public.set_super_admin_account(target_profile_id uuid)
