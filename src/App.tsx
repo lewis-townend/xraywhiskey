@@ -98,6 +98,7 @@ function App() {
           </a>
 
           <div className="hidden items-center gap-8 lg:flex">
+            <a href="#platform" className="text-sm font-semibold text-[#66738c] transition hover:text-[#176d69]">Platform</a>
             <a href="#about" className="text-sm font-semibold text-[#66738c] transition hover:text-[#2459d6]">About</a>
             <a href="#services" className="text-sm font-semibold text-[#66738c] transition hover:text-[#2459d6]">Services</a>
             <a href="/news" className="text-sm font-semibold text-[#66738c] transition hover:text-[#2459d6]">News</a>
@@ -120,7 +121,7 @@ function App() {
           <div className="border-t border-[#e8edf7] bg-white px-5 py-5 shadow-xl lg:hidden">
             <div className="mx-auto flex max-w-7xl flex-col gap-1">
               {[
-                ['About', '#about'], ['Services', '#services'], ['News', '/news'],
+                ['Platform', '#platform'], ['About', '#about'], ['Services', '#services'], ['News', '/news'],
                 ['How to join', '#application'], ['Member dashboard', '/members'], ['Member login', '/account'],
               ].map(([label, href]) => <a key={label} href={href} onClick={closeMenu} className="rounded-xl px-3 py-3 text-sm font-semibold text-[#53627d] hover:bg-[#f3f6fc]">{label}</a>)}
               <a href={communityUrl} target="_blank" rel="noreferrer" className="mt-2 rounded-xl bg-[#2459d6] px-4 py-3 text-center text-sm font-bold text-white">Join the community</a>
