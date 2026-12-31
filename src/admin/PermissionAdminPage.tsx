@@ -41,15 +41,10 @@ export default function PermissionAdminPage(){
  async function saveAssignments(){if(!selected)return;setBusy(true);setError('');setNotice('');try{await Promise.all([setPermissionRankAssignments(selected.id,selected.rank_ids),setPermissionGroupAssignments(selected.id,selected.user_group_ids)]);await load();setSelected(null);setNotice('Rank and user-group assignments saved and recorded in the audit log.')}catch(e){setError(e instanceof Error?e.message:'Could not save assignments.')}finally{setBusy(false)}}
  async function saveSuperAdmin(){setBusy(true);setError('');setNotice('');try{await setSuperAdminAccount(superAdminProfileId||null);await load();setNotice('Protected Super Administrator assignment updated and recorded in the audit log.')}catch(e){setError(e instanceof Error?e.message:'Could not update the protected account assignment.')}finally{setBusy(false)}}
  async function logout(){await signOut();window.location.href='/account'}
- return <main className="wyrp-page page-enter admin-page admin-layout">
+ return <main className="min-h-screen bg-slate-50 page-enter admin-page">
   <a className="wyrp-skip" href="#permission-main">Skip to main content</a>
-  <aside className="admin-sidebar">
-   <a href="/" className="flex items-center gap-3 text-sm font-extrabold tracking-tight"><span className="grid h-10 w-10 place-items-center bg-blue-600 text-white">WY</span><span>WEST YORKSHIRE<br/><small>ADMINISTRATION</small></span></a>
-   <p>WORKSPACE</p><nav aria-label="Administration navigation"><button onClick={()=>window.location.href='/admin'}><LayoutDashboard size={17}/> Overview</button><button aria-current="page"><Shield size={17}/> Permissions</button></nav>
-   <div><div><p className="truncate text-sm font-bold">Access management</p><p className="text-xs">Permission administration</p></div><button onClick={logout} className="admin-signout"><LogOut size={16}/> <span>Sign out</span></button></div>
-  </aside>
-  <div className="admin-layout__main">
-   <header className="admin-topbar"><div><p>WYRP CONTROL CENTRE</p><h1>Permissions management</h1></div><div className="admin-topbar__actions"><div className="admin-topbar__primary-actions"><a href="/admin"><ArrowLeft size={15}/> Administration</a></div><div className="admin-topbar__icon-actions"><button className="admin-icon-button" aria-label="Refresh" onClick={()=>void refresh()}><RefreshCw size={17}/></button></div></div></header>
+  <div className="w-full">
+   <header className="admin-topbar"><div><p>HORNBILL WORKSPACE</p><h1>Permissions management</h1></div><div className="admin-topbar__actions"><div className="admin-topbar__primary-actions"><a href="/hornbill"><ArrowLeft size={15}/> Administration</a></div><div className="admin-topbar__icon-actions"><button className="admin-icon-button" aria-label="Refresh" onClick={()=>void refresh()}><RefreshCw size={17}/></button></div></div></header>
    <section id="permission-main" className="admin-content">
     <p className="text-sm font-bold text-slate-600">ACCESS CONTROL</p><h2>Manage permissions</h2><p className="max-w-3xl">Create permission keys, maintain descriptions and assign permissions to community ranks and user groups. Changes are enforced by the database, not just this interface.</p>
     {error&&<div role="alert" className="my-5 border-l-4 border-red-700 bg-slate-50 p-4">{error}</div>}{notice&&<div role="status" className="my-5 border-l-4 border-green-700 bg-slate-50 p-4">{notice}</div>}
