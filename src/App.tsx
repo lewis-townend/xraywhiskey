@@ -122,7 +122,7 @@ function App() {
   const closeMenu = () => setMenuOpen(false)
 
   return (
-    <main className="min-h-screen bg-[#F5F7FA] text-[#08090B]">
+    <main className="gov-shell gov-public min-h-screen bg-[#F5F7FA] text-[#08090B]">
       {/* Navigation */}
       <header className="sticky top-0 z-50 border-b border-black/[0.06] bg-[#F5F7FA]/90 backdrop-blur-xl">
         <nav className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4 lg:px-8">
