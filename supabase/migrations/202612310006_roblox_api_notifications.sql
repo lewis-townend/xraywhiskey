@@ -48,6 +48,9 @@ begin
   if target_roblox_user_id !~ '^[0-9]{1,20}$' then
     raise exception 'Enter a valid numeric Roblox UserId.';
   end if;
+  if not exists (select 1 from public.profiles where roblox_id = target_roblox_user_id) then
+    raise exception 'No WYRP member account is linked to that Roblox UserId.';
+  end if;
   if notification_style not between 1 and 3 then
     raise exception 'Notification style must be 1, 2 or 3.';
   end if;
@@ -83,6 +86,9 @@ begin
     'robloxUserId', p.roblox_id,
     'memberId', p.id,
     'displayName', p.display_name,
+    'discordId', p.discord_id,
+    'serviceId', p.service_id,
+    'divisionId', p.division_id,
     'rank', r.name,
     'rankSortId', r.sort_id,
     'permissionLevel', r.roblox_permission_level,
