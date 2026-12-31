@@ -68,7 +68,7 @@ export default function HrMembersPage() {
     (myProfile?.ranks?.sort_id != null && rank.sort_id > myProfile.ranks.sort_id)
   ))
 
-  return <main className="min-h-[80vh] bg-slate-50 text-slate-900">
+  return <main className="wyrp-page page-enter member-workspace">
     <section className="bg-slate-950 text-white"><div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 py-8 lg:px-8"><div><p className="text-xs font-bold tracking-[.2em] text-sky-300">HUMAN RESOURCES</p><h1 className="mt-2 text-3xl font-black">Members</h1><p className="mt-1 text-sm text-slate-300">Member directory and profile management.</p></div><button type="button" onClick={() => void refresh()} className="inline-flex min-h-11 items-center gap-2 border border-slate-600 px-4 text-sm font-bold hover:bg-slate-800"><RefreshCw size={16}/> Refresh</button></div></section>
     <div className="mx-auto max-w-7xl space-y-5 px-5 py-8 lg:px-8">
       {error && <p role="alert" className="border border-red-200 bg-red-50 p-4 text-sm text-red-800">{error}</p>}
