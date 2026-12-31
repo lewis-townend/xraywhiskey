@@ -584,3 +584,7 @@ export async function createHornbillOrganisationRecord(entity: 'services' | 'div
     body: JSON.stringify({ p_entity: entity, p_name: name, p_abbreviation: abbreviation, p_service_id: serviceId ?? null }),
   })
 }
+
+export async function listHrMembers(): Promise<CommunityMember[]> {
+  return restRequest('profiles?select=id,display_name,rank_id,created_at,ranks(name,sort_id),services(name),divisions(name)&order=display_name.asc')
+}
