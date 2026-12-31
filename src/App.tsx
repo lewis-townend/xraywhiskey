@@ -120,7 +120,8 @@ const reveal = {
 function App() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [openDropdown, setOpenDropdown] = useState<string | null>(null)
-  const [publicDiscordUrl, setPublicDiscordUrl] = useState('')\n  const [latestNews, setLatestNews] = useState<NewsArticle[]>([])
+  const [publicDiscordUrl, setPublicDiscordUrl] = useState('')
+  const [latestNews, setLatestNews] = useState<NewsArticle[]>([])
   useEffect(() => { void getPublicDiscordInvites().then((links) => setPublicDiscordUrl(links.public)).catch(() => {}); void listNewsArticles('public').then(setLatestNews).catch(() => {}) }, [])
 
   const closeMenu = () => {
