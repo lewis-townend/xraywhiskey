@@ -4,7 +4,7 @@ import logo from '../assets/logo.png'
 
 export function SiteHeader() {
   const [open,setOpen] = useState(false)
-  const links = [['Home','/'],['News','/news'],['Discord','/discord'],['Members','/members'],['Member login','/account']]
+  const links = [['Home','/'],['News','/news'],['Discord','/discord'],['Members','/members'],['Engageats','/engageats'],['Member login','/account']]
   return <><a className="wyrp-skip" href="#main-content">Skip to main content</a><header className="wyrp-header">
     <div className="wyrp-header__inner">
       <a className="wyrp-brand" href="/" aria-label="West Yorkshire Roleplay home"><img src={logo} alt=""/><span>WEST YORKSHIRE<small>ROLEPLAY</small></span></a>
