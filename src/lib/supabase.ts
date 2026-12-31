@@ -446,3 +446,60 @@ export async function setSuperAdminAccount(profileId: string | null) {
     body: JSON.stringify({ target_profile_id: profileId }),
   })
 }
+
+
+export type RecruitmentStage = 'submitted' | 'cot_review' | 'hr_review' | 'interview' | 'accepted' | 'rejected'
+export type RecruitmentApplication = {
+  id: string
+  applicant_profile_id: string
+  application_data: Record<string, unknown>
+  stage: RecruitmentStage
+  created_at: string
+  updated_at: string
+  closed_at: string | null
+}
+export type RecruitmentApplicationComment = {
+  id: string
+  author_profile_id: string
+  author_name: string
+  visibility: 'public' | 'hr_private'
+  comment: string
+  created_at: string
+}
+export type RecruitmentApplicationHistoryEntry = {
+  id: string
+  actor_profile_id: string | null
+  actor_name: string
+  from_stage: RecruitmentStage | null
+  to_stage: RecruitmentStage
+  note: string
+  created_at: string
+}
+export async function submitRecruitmentApplication(applicationData: Record<string, unknown>): Promise<string> {
+  return restRequest('rpc/submit_recruitment_application', {
+    method: 'POST', body: JSON.stringify({ application_data: applicationData }),
+  })
+}
+export async function listRecruitmentApplications(): Promise<RecruitmentApplication[]> {
+  return restRequest('rpc/list_recruitment_applications', { method: 'POST', body: '{}' })
+}
+export async function moveRecruitmentApplication(id: string, stage: RecruitmentStage, note = '') {
+  return restRequest('rpc/move_recruitment_application', {
+    method: 'POST', body: JSON.stringify({ application_id: id, new_stage: stage, transition_note: note }),
+  })
+}
+export async function addRecruitmentApplicationComment(id: string, comment: string, visibility: 'public' | 'hr_private' = 'public') {
+  return restRequest('rpc/add_recruitment_application_comment', {
+    method: 'POST', body: JSON.stringify({ application_id: id, comment_text: comment, comment_visibility: visibility }),
+  })
+}
+export async function listRecruitmentApplicationComments(id: string): Promise<RecruitmentApplicationComment[]> {
+  return restRequest('rpc/list_recruitment_application_comments', {
+    method: 'POST', body: JSON.stringify({ target_application_id: id }),
+  })
+}
+export async function listRecruitmentApplicationHistory(id: string): Promise<RecruitmentApplicationHistoryEntry[]> {
+  return restRequest('rpc/list_recruitment_application_history', {
+    method: 'POST', body: JSON.stringify({ target_application_id: id }),
+  })
+}
