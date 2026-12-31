@@ -54,7 +54,7 @@ export default function AccountPage() {
   return (
     <main className="gov-shell gov-account min-h-screen bg-[#F5F7FA] text-[#08090B]">
       <SiteHeader />
-      <div className="account-content">
+      <div id="main-content" className="account-content">
         <a href="/" className="mb-10 inline-flex items-center gap-2 text-sm font-semibold text-gray-500 hover:text-blue-600"><ArrowLeft size={16}/> Back to website</a>
         <div className="account-card rounded-lg border border-black/[0.07] bg-white p-7 shadow-xl shadow-slate-900/[0.04] sm:p-9">
           <div className="mb-7 flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-blue-600"><ShieldCheck size={24}/></div>
