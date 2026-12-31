@@ -63,16 +63,3 @@ export function SiteHeader() {
 export function SiteFooter() {
   return <footer className="wyrp-footer"><div className="wyrp-footer__inner"><div><strong>West Yorkshire Roleplay</strong><p className="mt-2 text-base">Community information and member services.</p></div><nav className="wyrp-footer__links" aria-label="Footer navigation"><a href="/">Home</a><a href="/news">News</a><a href="/discord">Discord</a><a href="/account">Member account</a></nav></div></footer>
 }
-
-/* Header workspace dropdowns */
-.wyrp-nav-dropdown { position:relative; }
-.wyrp-nav-dropdown > summary { cursor:pointer; list-style:none; padding:8px 10px; font-weight:700; }
-.wyrp-nav-dropdown > summary::-webkit-details-marker { display:none; }
-.wyrp-nav-dropdown > summary::after { content:'⌄'; margin-left:6px; }
-.wyrp-nav-dropdown[open] > summary { background:rgba(255,255,255,.12); }
-.wyrp-nav-dropdown__menu { position:absolute; top:100%; left:0; z-index:80; display:grid; min-width:190px; padding:6px; border:1px solid #b1b4b6; background:#fff; color:#0b0c0c; box-shadow:0 8px 20px #0002; }
-.wyrp-nav-dropdown__menu a { display:block; padding:10px 12px; color:#0b0c0c; text-decoration:none; white-space:nowrap; }
-.wyrp-nav-dropdown__menu a:hover,.wyrp-nav-dropdown__menu a:focus { background:#f1f5f9; text-decoration:underline; }
-.wyrp-mobile-nav details { border-top:1px solid #505a5f; padding:10px 0; color:#fff; }
-.wyrp-mobile-nav details summary { cursor:pointer; padding:8px 0; font-weight:800; }
-.wyrp-mobile-nav details a { display:block; padding:9px 12px; }
