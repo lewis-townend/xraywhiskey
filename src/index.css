@@ -576,3 +576,17 @@ a:has(> svg) > svg {
 }
 .home-member-workspace svg { flex:0 0 auto; }
 .home-member-workspace:hover { border-color:var(--link-hover); }
+
+/* Match the community joining link to the other homepage call-to-action buttons. */
+.home-join-community-wrap { margin-top:24px; }
+.home-join-community {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  min-height:48px;
+  padding:11px 18px;
+  white-space:nowrap;
+}
+.home-join-community svg { flex:0 0 auto; }
+.home-join-community:hover { border-color:var(--link-hover); }
