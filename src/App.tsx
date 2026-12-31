@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { ArrowRight, ArrowUpRight, ShieldCheck, Users, ClipboardList, Newspaper, Link2, Building2 } from 'lucide-react'
 import BackToTop from './components/BackToTop'
 import { SiteFooter, SiteHeader } from './components/SiteChrome'
+import logo from './assets/logo.png'
 import { getPublicDiscordInvites, listNewsArticles } from './lib/supabase'
 import type { NewsArticle } from './lib/supabase'
 
@@ -40,7 +41,7 @@ export default function App() {
             <p className="text-base text-[#505a5f]">Built for organised, friendly and structured roleplay.</p>
           </div>
           <aside className="home-hero__visual" aria-label="Community overview">
-            <img src="/logo.png" alt="West Yorkshire Roleplay logo" onError={e=>{e.currentTarget.style.display='none'}}/>
+            <img src={logo} alt="West Yorkshire Roleplay logo"/>
             <p className="wyrp-caption">THE WYRP COMMUNITY</p>
             <h2>Four services. One community.</h2>
             <ul className="home-service-list">{services.map(([code,name,desc])=><li key={code}><strong>{name}</strong><span>{code} · {desc}</span></li>)}</ul>
