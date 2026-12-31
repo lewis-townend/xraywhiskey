@@ -163,7 +163,8 @@ button:disabled { cursor: not-allowed; opacity: .6; }
 
 
 /* WYRP administration service: a separate staff workspace built from GOV.UK service patterns. */
-.admin-page { display:block; min-height:100vh; background:#fff; }
+.admin-page.admin-layout { display:grid; grid-template-columns:230px minmax(0,1fr); min-height:100vh; background:#fff; }
+.admin-page { min-height:100vh; background:#fff; }
 .admin-page .admin-layout__main { min-width:0; min-height:100vh; background:#fff; }
 .admin-page .admin-sidebar { position:sticky; top:0; align-self:start; height:100vh; min-height:650px; overflow-y:auto; display:flex; flex-direction:column; gap:0; padding:0 0 18px; background:#f3f2f1; border-right:1px solid #b1b4b6; }
 .admin-page .admin-sidebar > a:first-child { display:flex; align-items:center; gap:12px; margin:0 0 24px!important; padding:22px 18px; background:#0b0c0c; color:#fff!important; font-size:16px; line-height:1.25; }
