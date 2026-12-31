@@ -763,6 +763,34 @@ a:has(> svg) > svg {
 .member-workspace input[type=checkbox],
 .member-workspace input[type=radio] { width:20px; height:20px; accent-color:var(--action); }
 .member-workspace button { border-radius:0; }
+.member-workspace [class*="rounded-"] { border-radius:0; }
+.member-workspace [class*="shadow"] { box-shadow:none; }
+.member-workspace button[class*="bg-sky-800"],
+.member-workspace button[class*="bg-blue-600"],
+.member-workspace button[class*="bg-emerald-600"] {
+  min-height:44px;
+  padding:10px 16px;
+  border:0;
+  border-bottom:2px solid #002d18;
+  background:var(--action);
+  color:#fff;
+  font-size:16px;
+  font-weight:700;
+}
+.member-workspace button[class*="bg-sky-800"]:hover,
+.member-workspace button[class*="bg-blue-600"]:hover,
+.member-workspace button[class*="bg-emerald-600"]:hover { background:var(--action-hover); }
+.member-workspace button[class*="border-slate"],
+.member-workspace button[class*="border-red"] {
+  min-height:40px;
+  padding:8px 12px;
+  border:1px solid var(--border);
+  background:#fff;
+  color:var(--ink);
+  font-weight:700;
+}
+.member-workspace button[class*="border-slate"]:hover,
+.member-workspace button[class*="border-red"]:hover { background:var(--panel); }
 .member-workspace button.wyrp-button,
 .member-workspace .wyrp-button {
   display:inline-flex;
@@ -834,7 +862,6 @@ a:has(> svg) > svg {
 .member-workspace [class*="text-slate-600"] { color:var(--muted); }
 .member-workspace [role="alert"] { border-left:5px solid #d4351c; background:var(--panel); color:var(--ink); }
 .member-workspace [role="status"] { border-left:5px solid var(--action); background:var(--panel); color:var(--ink); }
-.member-workspace .sticky { position:relative; top:auto; }
 .member-workspace nav[aria-label="Hornbill workspace"] {
   width:min(calc(100% - 40px),var(--wide-width));
   margin:0 auto;
