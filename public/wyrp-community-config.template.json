@@ -1,28 +1,7 @@
 {
   "Services": [],
   "Divisions": [],
-  "UserGroups": [
-    {
-      "ID": "member",
-      "Name": "Member",
-      "Abbreviation": "MEM",
-      "Permissions": []
-    }
-  ],
+  "UserGroups": [],
   "TrainingGroups": [],
-  "Members": [
-    {
-      "FirstName": "Example",
-      "LastName": "Member",
-      "Email": "member@example.com",
-      "RobloxID": "123456",
-      "DiscordID": "123456789012345678",
-      "ServiceID": null,
-      "DivisionID": null,
-      "UserGroups": ["member"],
-      "TrainingGroups": [],
-      "LastOnline": null,
-      "CivScore": 0
-    }
-  ]
+  "Members": []
 }
