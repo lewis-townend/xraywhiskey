@@ -15,7 +15,8 @@ export default function AdminDashboard() {
   const [profile, setProfile] = useState<any>(null)
   const [permissions, setPermissions] = useState<string[]>([])
   const [ranks, setRanks] = useState<CommunityRank[]>([])
-  const [members, setMembers] = useState<CommunityMember[]>([])\n  const [privacyRequests, setPrivacyRequests] = useState<(PrivacyRequest & { profile_id: string; profiles?: { display_name: string; email?: string } })[]>([])
+  const [members, setMembers] = useState<CommunityMember[]>([])
+  const [privacyRequests, setPrivacyRequests] = useState<(PrivacyRequest & { profile_id: string; profiles?: { display_name: string; email?: string } })[]>([])
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -44,7 +45,8 @@ export default function AdminDashboard() {
         myPermissions.includes('ranks.read') || myProfile?.ranks?.name === 'WEBDEV' ? listRanks() : Promise.resolve([]),
         myPermissions.includes('members.read') || myProfile?.ranks?.name === 'WEBDEV' ? listMembers() : Promise.resolve([]),
       ])
-      setRanks(rankRows); setMembers(memberRows)\n      if (myPermissions.includes('members.read') || myProfile?.ranks?.name === 'WEBDEV') setPrivacyRequests(await listPrivacyRequests())
+      setRanks(rankRows); setMembers(memberRows)
+      if (myPermissions.includes('members.read') || myProfile?.ranks?.name === 'WEBDEV') setPrivacyRequests(await listPrivacyRequests())
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not load the dashboard.')
     } finally { setLoading(false) }
@@ -157,7 +159,8 @@ export default function AdminDashboard() {
 
   const nav = useMemo(() => [
     { id: 'overview' as const, label: 'Overview', icon: LayoutDashboard, show: true },
-    { id: 'members' as const, label: 'Members', icon: Users, show: can('members.read') },\n    { id: 'privacy' as const, label: 'Privacy requests', icon: Shield, show: can('members.read') },
+    { id: 'members' as const, label: 'Members', icon: Users, show: can('members.read') },
+    { id: 'privacy' as const, label: 'Privacy requests', icon: Shield, show: can('members.read') },
     { id: 'ranks' as const, label: 'Ranks', icon: Shield, show: can('ranks.read') },
     { id: 'configuration' as const, label: 'JSON configuration', icon: FileJson, show: can('configuration.manage') },
     { id: 'settings' as const, label: 'Settings', icon: Link2, show: can('settings.manage') },
@@ -220,7 +223,8 @@ export default function AdminDashboard() {
               <div className="border-b border-slate-100 p-5"><h2 className="font-extrabold">Member privacy requests</h2><p className="mt-1 text-sm text-slate-500">Review requests for personal data access and erasure. A request is not an automatic deletion.</p></div>
               {privacyRequests.length ? <div className="overflow-x-auto"><table className="w-full min-w-[760px] text-left text-sm"><thead className="bg-slate-50 text-xs uppercase tracking-wider text-slate-500"><tr><th className="px-5 py-3">Member</th><th className="px-5 py-3">Request</th><th className="px-5 py-3">Submitted</th><th className="px-5 py-3">Details</th><th className="px-5 py-3">Status</th></tr></thead><tbody className="divide-y divide-slate-100">{privacyRequests.map(request=><tr key={request.id}><td className="px-5 py-4"><p className="font-bold">{request.profiles?.display_name ?? 'Member'}</p><p className="text-xs text-slate-500">{request.profiles?.email ?? ''}</p></td><td className="px-5 py-4 font-semibold">{request.request_type === 'erasure' ? 'Data erasure' : 'Data access'}</td><td className="px-5 py-4 text-slate-500">{new Date(request.created_at).toLocaleDateString()}</td><td className="max-w-xs whitespace-normal px-5 py-4 text-slate-600">{request.details || '—'}</td><td className="px-5 py-4"><select aria-label={`Status for request from ${request.profiles?.display_name ?? 'member'}`} value={request.status} disabled={busy} onChange={async e=>{setBusy(true);setError('');setNotice('');try{await setPrivacyRequestStatus(request.id,e.target.value as PrivacyRequest['status']);setPrivacyRequests(await listPrivacyRequests());setNotice('Privacy request status updated.')}catch(err){setError(err instanceof Error?err.message:'Could not update request.')}finally{setBusy(false)}}} className="rounded-md border border-slate-300 bg-white px-2 py-2 text-xs"><option value="submitted">Submitted</option><option value="under_review">Under review</option><option value="completed">Completed</option><option value="declined">Declined</option></select></td></tr>)}</tbody></table></div> : <p className="p-8 text-center text-sm text-slate-500">There are no privacy requests.</p>}
             </article>}
-\n            {tab === 'settings' && can('settings.manage') && (
+
+            {tab === 'settings' && can('settings.manage') && (
               <form onSubmit={saveSettings} className="max-w-3xl space-y-6 rounded-2xl border border-slate-200 bg-white p-6">
                 <div><h2 className="text-2xl font-extrabold">Discord settings</h2><p className="mt-2 text-sm text-slate-500">Manage the public invite and the private members invite used by the Discord page.</p></div>
                 <label className="block text-sm font-bold text-slate-700">Public Discord invite
