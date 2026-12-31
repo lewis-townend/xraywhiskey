@@ -218,13 +218,21 @@ export async function updateMemberProfileAdmin(profile: EditableMemberProfile) {
   return restRequest('rpc/update_member_profile_admin', {
     method: 'POST',
     body: JSON.stringify({
-      target_profile_id: profile.id, display_name: profile.display_name.trim(),
-      first_name: profile.first_name?.trim() || null, last_name: profile.last_name?.trim() || null,
-      new_rank_id: profile.rank_id, new_roblox_id: profile.roblox_id?.trim() || null,
-      new_discord_id: profile.discord_id?.trim() || null, new_service_id: profile.service_id,
-      new_division_id: profile.division_id, new_civ_score: profile.civ_score,
-      new_last_online: profile.last_online, new_user_group_ids: profile.user_group_ids,
-      new_training_group_ids: profile.training_group_ids,
+      target_profile_id: profile.id,
+      profile_data: {
+        display_name: profile.display_name.trim(),
+        first_name: profile.first_name?.trim() || '',
+        last_name: profile.last_name?.trim() || '',
+        rank_id: profile.rank_id,
+        roblox_id: profile.roblox_id?.trim() || '',
+        discord_id: profile.discord_id?.trim() || '',
+        service_id: profile.service_id,
+        division_id: profile.division_id,
+        civ_score: profile.civ_score,
+        last_online: profile.last_online,
+        user_group_ids: profile.user_group_ids,
+        training_group_ids: profile.training_group_ids,
+      },
     }),
   })
 }
