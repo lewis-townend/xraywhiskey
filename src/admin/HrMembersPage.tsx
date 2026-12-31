@@ -27,7 +27,7 @@ export default function HrMembersPage() {
     setLoading(true); setError('')
     try {
       const [myPermissions, profile, rows] = await Promise.all([getMyPermissions(), getMyProfile(), listHrMembers()])
-      if (!myPermissions.some(key => ['hr.view','members.read','web.dev','super.admin'].includes(key))) throw new Error('HR member-directory access is required.')
+      if (!myPermissions.some(key => ['hr.view','members.read','members.update','web.dev','super.admin'].includes(key))) throw new Error('HR member-directory access is required.')
       setPermissions(myPermissions); setMyProfile(profile); setMembers(rows)
       if (myPermissions.includes('members.update') || myPermissions.includes('web.dev') || myPermissions.includes('super.admin')) {
         const [rankRows, memberOptions] = await Promise.all([listRanks(), getMemberProfileOptions()])
