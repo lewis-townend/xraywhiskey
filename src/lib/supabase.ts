@@ -86,3 +86,69 @@ export async function getMyProfile() {
   const rows = await response.json()
   return rows[0] ?? null
 }
+
+
+export type CommunityRank = {
+  id: string
+  name: string
+  sort_id: number
+  description: string
+  is_system: boolean
+}
+
+export type CommunityMember = {
+  id: string
+  display_name: string
+  rank_id: string | null
+  created_at: string
+  ranks?: { name: string; sort_id: number } | null
+}
+
+async function restRequest(path: string, options: RequestInit = {}) {
+  const session = getSession()
+  if (!session?.access_token) throw new Error('Please sign in to continue.')
+  const { url, key } = config()
+  const response = await fetch(`${url}/rest/v1/${path}`, {
+    ...options,
+    headers: {
+      apikey: key,
+      Authorization: `Bearer ${session.access_token}`,
+      'Content-Type': 'application/json',
+      ...(options.headers ?? {}),
+    },
+  })
+  if (!response.ok) {
+    const data = await response.json().catch(() => ({}))
+    throw new Error(data.message || data.details || data.hint || 'The request could not be completed.')
+  }
+  if (response.status === 204) return null
+  return response.json()
+}
+
+export async function getMyPermissions(): Promise<string[]> {
+  const profile = await getMyProfile()
+  if (!profile?.rank_id) return []
+  const rows = await restRequest(`rank_permissions?select=permissions(permission_key)&rank_id=eq.${profile.rank_id}`)
+  return rows.map((row: { permissions?: { permission_key?: string } }) => row.permissions?.permission_key).filter(Boolean)
+}
+
+export async function listRanks(): Promise<CommunityRank[]> {
+  return restRequest('ranks?select=id,name,sort_id,description,is_system&order=sort_id.asc')
+}
+
+export async function listMembers(): Promise<CommunityMember[]> {
+  return restRequest('profiles?select=id,display_name,rank_id,created_at,ranks(name,sort_id)&order=created_at.desc')
+}
+
+export async function saveRank(rank: { name: string; sort_id: number; description: string }, id?: string) {
+  const path = id ? `ranks?id=eq.${id}` : 'ranks'
+  return restRequest(path, {
+    method: id ? 'PATCH' : 'POST',
+    headers: { Prefer: 'return=representation' },
+    body: JSON.stringify({ name: rank.name.trim(), sort_id: rank.sort_id, description: rank.description.trim(), is_system: false }),
+  })
+}
+
+export async function deleteRank(id: string) {
+  return restRequest(`ranks?id=eq.${id}`, { method: 'DELETE', headers: { Prefer: 'return=minimal' } })
+}
