@@ -205,7 +205,6 @@ export default function RecruitmentAdminPage() {
   async function logout() { await signOut(); window.location.href = '/account' }
 
   return <main className="wyrp-page page-enter admin-layout member-workspace">
-    <a className="wyrp-skip" href="#recruitment-main">Skip to main content</a>
     <aside className="admin-sidebar">
       <a href="/" className="flex items-center gap-3 text-sm font-extrabold tracking-tight"><span className="grid h-10 w-10 place-items-center bg-blue-600 text-white">WY</span><span>WEST YORKSHIRE<br/><small>ENGAGEATS</small></span></a>
       <p>ENGAGEATS WORKSPACE</p>
@@ -234,7 +233,7 @@ export default function RecruitmentAdminPage() {
           <p className="mt-1 text-sm text-slate-600">{reviewerNotifications.filter(item => !item.read_at).length} unread notification(s)</p>
           <ul className="mt-3 space-y-2">{reviewerNotifications.map(item => <li key={item.id} className={`flex flex-wrap items-center justify-between gap-3 border p-3 ${item.read_at ? 'border-slate-200' : 'border-blue-300 bg-blue-50'}`}>
             <div><p className="text-sm font-bold">{item.title}</p><p className="mt-1 text-sm">{item.message}</p><p className="mt-1 text-xs text-slate-500">{dateLabel(item.created_at)}</p></div>
-            <button type="button" onClick={() => void openReviewerNotification(item)} className="text-sm font-bold text-blue-800 underline">Open application</button>
+            <button type="button" onClick={() => void openReviewerNotification(item)} className="wyrp-button wyrp-button--secondary">Open application</button>
           </li>)}</ul>
         </section>}
         {loading ? <p>Loading applications…</p> : !canAccess ? <section className="border border-slate-400 p-5"><h3>Access restricted</h3><p>You need the COT reviewer or HR reviewer permission to access this area.</p></section> : <>
