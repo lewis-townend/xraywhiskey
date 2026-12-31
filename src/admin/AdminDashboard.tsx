@@ -42,11 +42,11 @@ export default function AdminDashboard() {
         try { setDiscordLinks(await getPublicDiscordInvites()) } catch { /* settings can still be opened and saved */ }
       }
       const [rankRows, memberRows] = await Promise.all([
-        myPermissions.includes('ranks.read') || myProfile?.ranks?.name === 'WEBDEV' ? listRanks() : Promise.resolve([]),
-        myPermissions.includes('members.read') || myProfile?.ranks?.name === 'WEBDEV' ? listMembers() : Promise.resolve([]),
+        myPermissions.includes('ranks.read') || myProfile?.ranks?.name === 'Web Developer' ? listRanks() : Promise.resolve([]),
+        myPermissions.includes('members.read') || myProfile?.ranks?.name === 'Web Developer' ? listMembers() : Promise.resolve([]),
       ])
       setRanks(rankRows); setMembers(memberRows)
-      if (myPermissions.includes('members.read') || myProfile?.ranks?.name === 'WEBDEV') setPrivacyRequests(await listPrivacyRequests())
+      if (myPermissions.includes('members.read') || myProfile?.ranks?.name === 'Web Developer') setPrivacyRequests(await listPrivacyRequests())
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not load the dashboard.')
     } finally { setLoading(false) }
