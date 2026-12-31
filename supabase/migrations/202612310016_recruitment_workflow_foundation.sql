@@ -45,6 +45,7 @@ as $$
 declare new_id uuid; actor uuid := (select auth.uid());
 begin
   if actor is null then raise exception 'Sign in before submitting an application.'; end if;
+  if not public.has_permission('applicant') then raise exception 'Your account is not currently eligible to submit an application.'; end if;
   if jsonb_typeof(coalesce(application_data, '{}'::jsonb)) <> 'object' then raise exception 'Application details must be an object.'; end if;
   if exists(select 1 from public.recruitment_applications a where a.applicant_profile_id = actor and a.stage not in ('accepted','rejected')) then
     raise exception 'You already have an application being reviewed.';
@@ -58,15 +59,16 @@ end;
 $$;
 
 create or replace function public.list_recruitment_applications()
-returns setof public.recruitment_applications language plpgsql stable security definer set search_path = ''
+returns table(id uuid, applicant_profile_id uuid, applicant_name text, application_data jsonb, stage text, created_at timestamptz, updated_at timestamptz, closed_at timestamptz)
+language plpgsql stable security definer set search_path = ''
 as $$
 declare actor uuid := (select auth.uid());
 begin
   if actor is null then raise exception 'Sign in to view applications.'; end if;
   if not (public.has_permission('cot.reviewer') or public.has_permission('hr.reviewer') or public.has_permission('web.dev') or public.has_permission('super.admin')) then
-    return query select a.* from public.recruitment_applications a where a.applicant_profile_id = actor order by a.created_at desc;
+    return query select a.id, a.applicant_profile_id, coalesce(p.display_name,'Applicant'), a.application_data, a.stage, a.created_at, a.updated_at, a.closed_at from public.recruitment_applications a left join public.profiles p on p.id = a.applicant_profile_id where a.applicant_profile_id = actor order by a.created_at desc;
   else
-    return query select a.* from public.recruitment_applications a order by a.created_at desc;
+    return query select a.id, a.applicant_profile_id, coalesce(p.display_name,'Applicant'), a.application_data, a.stage, a.created_at, a.updated_at, a.closed_at from public.recruitment_applications a left join public.profiles p on p.id = a.applicant_profile_id order by a.created_at desc;
   end if;
 end;
 $$;
