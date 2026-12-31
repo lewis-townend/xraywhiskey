@@ -84,7 +84,7 @@ function App() {
   const communityUrl = publicDiscordUrl || '/discord'
 
   return (
-    <main id="home" className="min-h-screen overflow-hidden bg-[#f8faff] text-[#17233d] selection:bg-blue-100 selection:text-blue-900">
+    <main id="main-content" className="gov-shell gov-public min-h-screen overflow-hidden bg-white text-[#0b0c0c] selection:bg-yellow-100 selection:text-black">\n      <a className="wyrp-skip-link" href="#main-content">Skip to main content</a>
       <header className="sticky top-0 z-50 border-b border-[#e8edf7]/80 bg-[#f8faff]/85 backdrop-blur-2xl">
         <nav className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-8">
           <a href="#home" onClick={closeMenu} className="flex items-center gap-3">
