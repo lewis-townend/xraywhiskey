@@ -51,7 +51,7 @@ export function SiteHeader() {
   const canSeeHr = has('hr.view', 'hr.reviewer', 'cot.reviewer', 'members.read', 'members.update')
   const canSeeHornbill = has('hornbill.access', 'web.dev', 'super.admin')
   const canManageAccess = has('permission.edit', 'usergroup.manage')
-  const links = [['Home','/'],['News','/news'],['Discord','/discord'],['Members','/members'],['Engageats','/engageats'],['Member login','/account']]
+  const links = [['News','/news'],['Discord','/discord'],['Members','/members'],['Engageats','/engageats'],['Member login','/account']]
   return <><a className="wyrp-skip" href="#main-content">Skip to main content</a><header className="wyrp-header">
     <div className="wyrp-header__inner">
       <a className="wyrp-brand" href="/" aria-label="West Yorkshire Roleplay home"><img src={logo} alt=""/><span>WEST YORKSHIRE<small>ROLEPLAY</small></span></a>
