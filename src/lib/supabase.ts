@@ -354,3 +354,45 @@ export async function linkRobloxMember(profileId: string, robloxUserId: string) 
     body: JSON.stringify({ target_profile_id: profileId, target_roblox_user_id: robloxUserId.trim() }),
   })
 }
+
+
+export type NewsArticle = {
+  id: string
+  title: string
+  description: string
+  cover_image_url: string
+  body_markdown: string
+  audience: 'public' | 'members'
+  is_published: boolean
+  created_at: string
+  updated_at: string
+}
+
+export async function listNewsArticles(audience?: 'public' | 'members'): Promise<NewsArticle[]> {
+  const { url, key } = config()
+  const session = getSession()
+  const params = new URLSearchParams({
+    select: 'id,title,description,cover_image_url,body_markdown,audience,is_published,created_at,updated_at',
+    is_published: 'eq.true',
+    order: 'created_at.desc',
+  })
+  if (audience) params.set('audience', `eq.${audience}`)
+  const response = await fetch(`${url}/rest/v1/news_articles?${params}`, {
+    headers: { apikey: key, ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}) },
+  })
+  if (!response.ok) throw new Error('Latest news could not be loaded.')
+  return response.json()
+}
+
+export async function listAllNewsArticles(): Promise<NewsArticle[]> {
+  return restRequest('news_articles?select=id,title,description,cover_image_url,body_markdown,audience,is_published,created_at,updated_at&order=created_at.desc')
+}
+export async function saveNewsArticle(article: Partial<NewsArticle> & Pick<NewsArticle, 'title' | 'description' | 'cover_image_url' | 'body_markdown' | 'audience' | 'is_published'>) {
+  const payload = { title: article.title.trim(), description: article.description.trim(), cover_image_url: article.cover_image_url.trim(), body_markdown: article.body_markdown, audience: article.audience, is_published: article.is_published, updated_at: new Date().toISOString() }
+  if (article.id) return restRequest(`news_articles?id=eq.${article.id}`, { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify(payload) })
+  const session = await getValidSession()
+  return restRequest('news_articles', { method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ ...payload, created_by: session.user.id }) })
+}
+export async function deleteNewsArticle(id: string) {
+  return restRequest(`news_articles?id=eq.${id}`, { method: 'DELETE' })
+}
