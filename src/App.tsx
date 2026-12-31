@@ -72,7 +72,7 @@ export default function App() {
         <div className="wyrp-main wyrp-main--wide">
           <p className="wyrp-caption">HOW TO JOIN</p><h2>Start with the community</h2>
           <ol className="wyrp-list wyrp-steps"><li><span className="wyrp-step-number" aria-hidden="true">1</span><span>Visit our Discord community and read the information provided.</span></li><li><span className="wyrp-step-number" aria-hidden="true">2</span><span>Learn about the available services and community expectations.</span></li><li><span className="wyrp-step-number" aria-hidden="true">3</span><span>Follow the recruitment information shared by the team.</span></li><li><span className="wyrp-step-number" aria-hidden="true">4</span><span>Once accepted, use the member area to access community information.</span></li></ol>
-          <a className="wyrp-button" href="/discord">View Discord information</a>
+          <div className="wyrp-button-row"><a className="wyrp-button" href="/apply">Apply to join WYRP <ArrowRight size={18} className="inline"/></a><a className="wyrp-button wyrp-button--secondary" href="/discord">View Discord information</a></div>
         </div>
       </section>
       <section className="wyrp-section">
