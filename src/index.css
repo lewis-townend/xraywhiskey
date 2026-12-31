@@ -421,3 +421,21 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
   .gov-admin > div > header a:hover,
   .gov-public footer a:hover { transform: none !important; }
 }
+
+/* Keep the floating hero status card readable against its white surface. */
+.gov-public #home .hero-status-card {
+  color: #0b0c0c !important;
+  background: #fff !important;
+}
+.gov-public #home .hero-status-card p:first-child {
+  color: #0b0c0c !important;
+}
+.gov-public #home .hero-status-card p:last-child {
+  color: #505a5f !important;
+}
+.gov-public #home .hero-status-card .bg-blue-50 {
+  background: #eaf2f8 !important;
+}
+.gov-public #home .hero-status-card .text-blue-600 {
+  color: #1d70b8 !important;
+}
