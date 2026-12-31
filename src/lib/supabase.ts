@@ -529,3 +529,22 @@ export async function listRecruitmentApplicationHistory(id: string): Promise<Rec
     method: 'POST', body: JSON.stringify({ target_application_id: id }),
   })
 }
+
+
+export type RecruitmentNotification = {
+  id: string
+  application_id: string
+  notification_type: 'stage_update' | 'public_comment' | 'interview_update'
+  title: string
+  message: string
+  created_at: string
+  read_at: string | null
+}
+export async function listMyRecruitmentNotifications(): Promise<RecruitmentNotification[]> {
+  return restRequest('rpc/list_my_recruitment_notifications', { method: 'POST', body: '{}' })
+}
+export async function markRecruitmentNotificationRead(id: string): Promise<boolean> {
+  return restRequest('rpc/mark_recruitment_notification_read', {
+    method: 'POST', body: JSON.stringify({ target_notification_id: id }),
+  })
+}
