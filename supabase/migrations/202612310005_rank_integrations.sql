@@ -141,8 +141,8 @@ do $$
 declare function_sql text;
 begin
   function_sql := pg_get_functiondef('public.import_community_config(jsonb)'::regprocedure);
-  function_sql := replace(function_sql, "r.name='WEBDEV'", "r.sort_id=0");
-  function_sql := replace(function_sql, "r.name = 'WEBDEV'", "r.sort_id = 0");
+  function_sql := replace(function_sql, 'r.name=''WEBDEV''', 'r.sort_id=0');
+  function_sql := replace(function_sql, 'r.name = ''WEBDEV''', 'r.sort_id = 0');
   execute function_sql;
 end;
 $$;
