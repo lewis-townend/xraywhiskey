@@ -166,7 +166,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 begin
   if new.rank_id is distinct from old.rank_id
      and not public.has_permission('members.update') then
@@ -174,7 +174,7 @@ begin
   end if;
   return new;
 end;
-$;
+$$;
 
 drop trigger if exists protect_profile_rank_before_update on public.profiles;
 create trigger protect_profile_rank_before_update
