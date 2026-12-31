@@ -504,9 +504,9 @@ function App() {
       <section className="section-padding bg-white">
         <div className="mx-auto max-w-7xl px-6 lg:px-8">
           <div className="mb-10 flex flex-wrap items-end justify-between gap-4"><div><p className="section-label">WHAT'S HAPPENING</p><h2 className="section-heading">Latest News</h2><p className="mt-4 text-sm leading-7 text-gray-500">The latest announcements and updates from West Yorkshire Roleplay.</p></div><a href="/news" className="inline-flex items-center gap-2 text-sm font-bold text-[#2563EB]">All news <FontAwesomeIcon icon={faArrowRight}/></a></div>
-          <div className="grid gap-6 md:grid-cols-2">{latestNews.length ? latestNews.slice(0,2).map(article=><article key={article.id} className="overflow-hidden rounded-2xl border border-slate-200 bg-[#F5F7FA]"><img src={article.cover_image_url} alt="" className="aspect-video w-full object-cover"/><div className="p-6"><h3 className="text-xl font-extrabold">{article.title}</h3><p className="mt-3 text-sm leading-7 text-gray-500">{article.description}</p><a href={`/news?id=${article.id}`} className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-[#2563EB]">Read more <FontAwesomeIcon icon={faArrowRight}/></a></div></article>)}</div>
+          {latestNews.length ? <div className="grid gap-6 md:grid-cols-2">{latestNews.slice(0,2).map(article=><article key={article.id} className="overflow-hidden rounded-2xl border border-slate-200 bg-[#F5F7FA]"><img src={article.cover_image_url} alt="" className="aspect-video w-full object-cover"/><div className="p-6"><h3 className="text-xl font-extrabold">{article.title}</h3><p className="mt-3 text-sm leading-7 text-gray-500">{article.description}</p><a href={`/news?id=${article.id}`} className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-[#2563EB]">Read more <FontAwesomeIcon icon={faArrowRight}/></a></div></article>)}</div> : <div className="rounded-2xl border border-dashed border-slate-300 bg-[#F5F7FA] p-8 text-sm text-gray-500">There are no public news articles yet. Check back soon for the latest updates.</div>}
         </div>
-      </section>}
+      </section>
 
       {/* Application */}
       <section id="application" className="section-padding">
