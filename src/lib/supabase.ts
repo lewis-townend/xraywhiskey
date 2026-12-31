@@ -137,7 +137,7 @@ export async function getMyPermissions(): Promise<string[]> {
     : []
   const rankKeys = rankRows.map((row: { permissions?: { permission_key?: string } }) => row.permissions?.permission_key)
   const groupKeys = groupRows.map((row: { permissions?: { permission_key?: string } }) => row.permissions?.permission_key)
-  return [...new Set([...rankKeys, ...groupKeys].filter((key): key is string => Boolean(key)))
+  return [...new Set([...rankKeys, ...groupKeys].filter((key): key is string => Boolean(key)))];
 }
 
 export async function listRanks(): Promise<CommunityRank[]> {
