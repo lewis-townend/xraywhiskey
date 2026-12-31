@@ -10,7 +10,7 @@ export function SiteHeader() {
         </a>
         <nav aria-label="Main navigation" className="flex flex-wrap items-center gap-5 text-sm font-bold">
           <a href="/">Home</a>
-          <a href="/discord">Discord</a>
+          <a href="/discord">Discord</a>\n          <a href="/news">News</a>\n          <a href="/members">Member dashboard</a>
           <a href="/account">Member account <ArrowUpRight size={13} className="inline"/></a>
         </nav>
       </div>
