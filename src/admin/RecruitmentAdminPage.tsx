@@ -4,6 +4,7 @@ import { ArrowLeft, ClipboardList, History, LogOut, MessageSquare, RefreshCw, Se
 import {
   addRecruitmentApplicationComment, getMyPermissions, getSession, listRecruitmentApplications,
   listRecruitmentApplicationComments, listRecruitmentApplicationHistory, moveRecruitmentApplication,
+  scheduleRecruitmentInterview,
   signOut,
 } from '../lib/supabase'
 import type {
@@ -20,6 +21,12 @@ const stageLabels: Record<RecruitmentStage, string> = {
   rejected: 'Rejected',
 }
 const dateLabel = (value: string) => new Date(value).toLocaleString()
+const toLocalDateTimeInput = (value: string | null) => {
+  if (!value) return ''
+  const date = new Date(value)
+  const local = new Date(date.getTime() - date.getTimezoneOffset() * 60000)
+  return local.toISOString().slice(0, 16)
+}
 
 export default function RecruitmentAdminPage() {
   const [applications, setApplications] = useState<RecruitmentApplication[]>([])
@@ -30,6 +37,9 @@ export default function RecruitmentAdminPage() {
   const [comment, setComment] = useState('')
   const [visibility, setVisibility] = useState<'public' | 'hr_private'>('public')
   const [transitionNote, setTransitionNote] = useState('')
+  const [interviewAt, setInterviewAt] = useState('')
+  const [interviewLocation, setInterviewLocation] = useState('')
+  const [interviewDetails, setInterviewDetails] = useState('')
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -64,8 +74,14 @@ export default function RecruitmentAdminPage() {
   }, [])
 
   useEffect(() => {
-    if (selectedId) loadDetail(selectedId).catch(e => setError(e instanceof Error ? e.message : 'Could not load application history.'))
-  }, [selectedId])
+    if (selectedId) {
+      loadDetail(selectedId).catch(e => setError(e instanceof Error ? e.message : 'Could not load application history.'))
+      const application = applications.find(item => item.id === selectedId)
+      setInterviewAt(toLocalDateTimeInput(application?.interview_at ?? null))
+      setInterviewLocation(application?.interview_location ?? '')
+      setInterviewDetails(application?.interview_details ?? '')
+    }
+  }, [selectedId, applications])
 
   async function refresh() {
     setBusy(true); setError(''); setNotice('')
@@ -84,6 +100,19 @@ export default function RecruitmentAdminPage() {
       await loadDetail(selected.id)
       setNotice('Application moved to ' + stageLabels[next] + '.')
     } catch (e) { setError(e instanceof Error ? e.message : 'Could not update application stage.') }
+    finally { setBusy(false) }
+  }
+
+  async function saveInterview() {
+    if (!selected || !interviewAt) return
+    setBusy(true); setError(''); setNotice('')
+    try {
+      const scheduledAt = new Date(interviewAt)
+      if (Number.isNaN(scheduledAt.getTime())) throw new Error('Enter a valid interview date and time.')
+      await scheduleRecruitmentInterview(selected.id, scheduledAt.toISOString(), interviewLocation, interviewDetails)
+      await load()
+      setNotice('Interview details saved and made visible to the applicant.')
+    } catch (e) { setError(e instanceof Error ? e.message : 'Could not save interview details.') }
     finally { setBusy(false) }
   }
 
@@ -155,6 +184,23 @@ export default function RecruitmentAdminPage() {
                     </div>
                   </div>}
                 </section>
+                {(selected.stage === 'hr_review' || selected.stage === 'interview') && canHr && <section className="border border-slate-300 bg-white p-5">
+                  <h3>Interview scheduling</h3>
+                  <p className="mt-1 text-sm text-slate-600">Set or update the interview details. The applicant can see these details on their application page.</p>
+                  <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                    <label className="block text-sm font-bold">Date and time
+                      <input type="datetime-local" required value={interviewAt} onChange={e => setInterviewAt(e.target.value)} className="mt-2 block w-full border border-slate-300 p-3 text-sm" disabled={busy}/>
+                    </label>
+                    <label className="block text-sm font-bold">Location or meeting method
+                      <input maxLength={500} value={interviewLocation} onChange={e => setInterviewLocation(e.target.value)} placeholder="For example, Discord voice interview" className="mt-2 block w-full border border-slate-300 p-3 text-sm" disabled={busy}/>
+                    </label>
+                  </div>
+                  <label className="mt-4 block text-sm font-bold">Instructions for the applicant
+                    <textarea rows={3} maxLength={3000} value={interviewDetails} onChange={e => setInterviewDetails(e.target.value)} className="mt-2 block w-full border border-slate-300 p-3 text-sm" disabled={busy}/>
+                  </label>
+                  {selected.interview_at && <p className="mt-3 text-sm text-slate-700">Currently scheduled: <strong>{dateLabel(selected.interview_at)}</strong>{selected.interview_location ? ` · ${selected.interview_location}` : ''}</p>}
+                  <button type="button" onClick={() => void saveInterview()} disabled={busy || !interviewAt} className="wyrp-button mt-4">Save interview details</button>
+                </section>}
                 <section className="border border-slate-300 bg-white p-5">
                   <h3 className="flex items-center gap-2"><MessageSquare size={18}/> Comments</h3>
                   <div className="mt-4 space-y-3">{comments.map(item => <article key={item.id} className="border border-slate-200 p-3"><div className="flex flex-wrap justify-between gap-2"><strong className="text-sm">{item.author_name}</strong><span className="text-xs text-slate-500">{item.visibility === 'hr_private' ? 'HR / COT only' : 'Visible to applicant'} · {dateLabel(item.created_at)}</span></div><p className="mt-2 whitespace-pre-wrap text-sm">{item.comment}</p></article>)}{!comments.length && <p className="text-sm text-slate-600">No comments yet.</p>}</div>
