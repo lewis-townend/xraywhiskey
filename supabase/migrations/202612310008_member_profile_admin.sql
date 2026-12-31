@@ -85,10 +85,15 @@ begin
   end if;
 
   if not is_webdev and exists (
-    select 1 from jsonb_array_elements_text(coalesce(profile_data->'user_group_ids','[]'::jsonb)) g(id)
+    select 1
+    from jsonb_array_elements_text(coalesce(profile_data->'user_group_ids','[]'::jsonb)) g(id)
     join public.user_group_permissions ugp on ugp.user_group_id=g.id
+    where not exists (
+      select 1 from public.profile_user_groups current_group
+      where current_group.profile_id=target_profile_id and current_group.user_group_id=g.id
+    )
   ) then
-    raise exception 'Only the Web Developer can assign user groups that grant permissions.';
+    raise exception 'Only the Web Developer can assign new user groups that grant permissions.';
   end if;
 
   update public.profiles set
