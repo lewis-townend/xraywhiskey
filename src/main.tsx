@@ -19,7 +19,7 @@ const route = window.location.pathname.replace(/\/$/, '') || '/'
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <>
-      {route === '/account' ? <AccountPage /> : route === '/profile' ? <ProfilePage /> : route === '/admin/news' ? <NewsAdminPage /> : route === '/admin/permissions' ? <PermissionAdminPage /> : route === '/admin/applications' ? <RecruitmentAdminPage /> : route === '/admin' ? <AdminDashboard /> : route === '/discord' ? <DiscordPage /> : route === '/apply' ? <ApplyPage /> : route === '/members' ? <MemberDashboard /> : route === '/news' ? <NewsPage /> : <App />}
+      {route === '/account' ? <AccountPage /> : route === '/profile' ? <ProfilePage /> : route === '/admin/news' ? <NewsAdminPage /> : route === '/admin/permissions' ? <PermissionAdminPage /> : route === '/engateats' ? <RecruitmentAdminPage /> : route === '/admin' ? <AdminDashboard /> : route === '/discord' ? <DiscordPage /> : route === '/apply' ? <ApplyPage /> : route === '/members' ? <MemberDashboard /> : route === '/news' ? <NewsPage /> : <App />}
       <BackToTop />
     </>
   </React.StrictMode>,
