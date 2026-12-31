@@ -21,7 +21,8 @@ import {
 } from '@fortawesome/free-solid-svg-icons'
 import logo from './assets/logo.png'
 import BackToTop from './components/BackToTop'
-import { getPublicDiscordInvites, listNewsArticles } from './lib/supabase'\nimport type { NewsArticle } from './lib/supabase'
+import { getPublicDiscordInvites, listNewsArticles } from './lib/supabase'
+import type { NewsArticle } from './lib/supabase'
 
 
 const services = [
