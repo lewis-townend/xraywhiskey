@@ -204,7 +204,7 @@ export default function RecruitmentAdminPage() {
 
   async function logout() { await signOut(); window.location.href = '/account' }
 
-  return <main className="wyrp-page page-enter admin-page admin-layout">
+  return <main className="wyrp-page page-enter admin-page admin-layout member-workspace">
     <a className="wyrp-skip" href="#recruitment-main">Skip to main content</a>
     <aside className="admin-sidebar">
       <a href="/" className="flex items-center gap-3 text-sm font-extrabold tracking-tight"><span className="grid h-10 w-10 place-items-center bg-blue-600 text-white">WY</span><span>WEST YORKSHIRE<br/><small>ENGAGEATS</small></span></a>
@@ -215,8 +215,8 @@ export default function RecruitmentAdminPage() {
       </nav>
       <div><div><p className="truncate text-sm font-bold">Engageats</p><p className="text-xs">Application management</p></div><button onClick={() => void logout()} className="admin-signout"><LogOut size={16}/> <span>Sign out</span></button></div>
     </aside>
-    <div className="admin-layout__main">
-      <header className="admin-topbar">
+    <div className="admin-layout__main member-workspace__body">
+      <header className="admin-topbar member-workspace__hero">
         <div><p>WYRP ENGAGEATS</p><h1>Engageats</h1></div>
         <div className="admin-topbar__actions">
           <div className="admin-topbar__primary-actions"><a href="/"><ArrowLeft size={15}/> Website</a></div>
