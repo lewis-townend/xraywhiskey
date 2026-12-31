@@ -275,3 +275,17 @@ a:hover { color: var(--wyrp-blue-dark); text-decoration-thickness: 3px; }
 .gov-admin section form h3 { color: var(--wyrp-black) !important; }
 .gov-admin section article p,
 .gov-admin section form p { color: inherit; }
+
+/* Public homepage polish: keep navigation and CTA links clean, without browser-default underlines. */
+#home a,
+#home a:hover,
+#home a:visited {
+  text-decoration: none;
+}
+#home a:focus-visible {
+  outline: 3px solid #f5c84b;
+  outline-offset: 4px;
+}
+#home a:not([class]):hover {
+  text-decoration: none;
+}
