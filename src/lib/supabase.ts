@@ -498,6 +498,17 @@ export async function scheduleRecruitmentInterview(id: string, scheduledAt: stri
     }),
   })
 }
+export async function decideRecruitmentApplication(id: string, decision: 'accepted' | 'rejected', applicantMessage = '', reviewerNote = '') {
+  return restRequest('rpc/decide_recruitment_application', {
+    method: 'POST',
+    body: JSON.stringify({
+      target_application_id: id,
+      decision,
+      applicant_message: applicantMessage.trim(),
+      reviewer_note: reviewerNote.trim(),
+    }),
+  })
+}
 export async function moveRecruitmentApplication(id: string, stage: RecruitmentStage, note = '') {
   return restRequest('rpc/move_recruitment_application', {
     method: 'POST', body: JSON.stringify({ application_id: id, new_stage: stage, transition_note: note }),
