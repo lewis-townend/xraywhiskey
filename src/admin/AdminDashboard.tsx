@@ -217,7 +217,7 @@ export default function AdminDashboard() {
     { id: 'roblox' as const, label: 'Roblox tools', icon: Bell, show: can('notifications.send') },
   ].filter(item => item.show), [permissions])
 
-  if (loading) return <main className="gov-shell gov-admin grid min-h-screen place-items-center bg-[#f3f2f1] text-sm font-semibold text-slate-600"><div className="rounded-lg border-t-4 border-[#1d70b8] bg-white px-8 py-7 shadow-sm">Loading community dashboard…</div></main>
+  if (loading) return <main className="admin-loading"><div className="admin-loading__panel"><span className="admin-loading__bar"/>Loading community dashboard…</div></main>
 
   return (
     <main className="wyrp-page page-enter admin-page admin-layout">
@@ -245,7 +245,7 @@ export default function AdminDashboard() {
           </div>
         </header>
 
-        <div className="admin-mobile-nav"><div className="flex gap-2 overflow-x-auto">{nav.map(item => <button key={item.id} onClick={() => setTab(item.id)} className={`whitespace-nowrap rounded-lg px-3 py-2 text-xs font-bold ${tab === item.id ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600'}`}>{item.label}</button>)}</div></div>
+        <div className="admin-mobile-nav"><div className="flex gap-2 overflow-x-auto">{nav.map(item => <button key={item.id} onClick={() => setTab(item.id)} aria-current={tab === item.id ? 'page' : undefined} className={`whitespace-nowrap rounded-lg px-3 py-2 text-xs font-bold ${tab === item.id ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600'}`}>{item.label}</button>)}</div></div>
 
         <section id="admin-main-content" className="admin-content">
           {error && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
