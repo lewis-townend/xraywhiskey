@@ -228,3 +228,35 @@ export async function saveDiscordInvites(links: DiscordInvites) {
     body: JSON.stringify({ members_url: links.members.trim(), public_url: links.public.trim() }),
   })
 }
+
+
+export type MemberProfile = {
+  id: string
+  display_name: string
+  email?: string | null
+  rank_id?: string | null
+  ranks?: { name: string; sort_id: number } | null
+}
+export type PrivacyRequest = {
+  id: string
+  request_type: 'access' | 'erasure'
+  details: string
+  status: 'submitted' | 'under_review' | 'completed' | 'declined'
+  created_at: string
+}
+export async function updateMyDisplayName(displayName: string) {
+  const session = await getValidSession()
+  return restRequest(`profiles?id=eq.${session.user.id}`, {
+    method: 'PATCH', headers: { Prefer: 'return=minimal' },
+    body: JSON.stringify({ display_name: displayName.trim() }),
+  })
+}
+export async function submitPrivacyRequest(requestType: 'access' | 'erasure', details: string) {
+  return restRequest('rpc/submit_privacy_request', {
+    method: 'POST', body: JSON.stringify({ request_type: requestType, details: details.trim() }),
+  })
+}
+export async function getMyPrivacyRequests(): Promise<PrivacyRequest[]> {
+  const session = await getValidSession()
+  return restRequest(`privacy_requests?select=id,request_type,details,status,created_at&profile_id=eq.${session.user.id}&order=created_at.desc`)
+}
