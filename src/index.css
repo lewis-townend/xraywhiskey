@@ -356,3 +356,30 @@ button:disabled { cursor: not-allowed; opacity: .6; }
   .admin-page .admin-topbar__actions { align-items:flex-start; }
   .admin-page .admin-topbar__primary-actions { flex-wrap:wrap; }
 }
+
+
+/* Keep the community CTA on one line, with its external-link icon after the label. */
+.wyrp-nav .wyrp-nav__join {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  white-space:nowrap;
+}
+.wyrp-nav__join svg {
+  display:block;
+  flex:none;
+  margin:0;
+}
+.wyrp-mobile-nav > a:last-child {
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  width:max-content;
+  white-space:nowrap;
+}
+.wyrp-mobile-nav > a:last-child svg {
+  display:block;
+  flex:none;
+  margin:0;
+}
