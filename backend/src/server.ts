@@ -1,4 +1,3 @@
-
 import express from 'express'
 import cors from 'cors'
 import helmet from 'helmet'
@@ -16,6 +15,10 @@ import { logger } from './middleware/logger.js'
 import { errorHandler } from './middleware/errorHandler.js'
 
 const app = express()
+
+// Trust the single local forwarding proxy used by the development tunnel.
+// Do not trust every forwarded hop, as that can allow spoofed client IPs.
+app.set('trust proxy', 1)
 
 // Initialise database
 initialiseDatabase()
