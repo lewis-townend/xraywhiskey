@@ -214,8 +214,8 @@ begin
   if exists (
     select 1 from public.protected_account_permissions pap
     where pap.profile_id = old.id and pap.permission_key = 'web.dev'
-  ) and (select auth.uid()) is distinct from old.id then
-    raise exception 'The protected Web Developer account cannot be modified or removed by another account.';
+  ) then
+    raise exception 'The protected Web Developer account profile cannot be modified or removed.';
   end if;
   if tg_op = 'DELETE' then
     return old;
