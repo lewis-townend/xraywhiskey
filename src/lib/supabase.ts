@@ -104,7 +104,7 @@ export async function signOut() {
 export async function getMyProfile() {
   const session = getSession()
   if (!session?.access_token) return null
-  const rows = await restRequest(`profiles?select=id,display_name,rank_id,ranks(name,sort_id)&id=eq.${session.user.id}`)
+  const rows = await restRequest(`profiles?select=id,display_name,email,rank_id,ranks(name,sort_id)&id=eq.${session.user.id}`)
   return rows[0] ?? null
 }
 
@@ -259,4 +259,13 @@ export async function submitPrivacyRequest(requestType: 'access' | 'erasure', de
 export async function getMyPrivacyRequests(): Promise<PrivacyRequest[]> {
   const session = await getValidSession()
   return restRequest(`privacy_requests?select=id,request_type,details,status,created_at&profile_id=eq.${session.user.id}&order=created_at.desc`)
+}
+
+export async function listPrivacyRequests(): Promise<(PrivacyRequest & { profile_id: string; profiles?: { display_name: string; email?: string } })[]> {
+  return restRequest('privacy_requests?select=id,profile_id,request_type,details,status,created_at,profiles(display_name,email)&order=created_at.desc')
+}
+export async function setPrivacyRequestStatus(id: string, status: PrivacyRequest['status']) {
+  return restRequest('rpc/update_privacy_request_status', {
+    method: 'POST', body: JSON.stringify({ request_id: id, new_status: status }),
+  })
 }
