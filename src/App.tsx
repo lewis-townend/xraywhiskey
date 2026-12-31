@@ -49,7 +49,7 @@ export default function App() {
         </div>
       </section>
       <section className="wyrp-section">
-        <div className="wyrp-main">
+        <div className="wyrp-main wyrp-main--wide">
           <p className="wyrp-caption">ABOUT THE COMMUNITY</p><h2>Roleplay built around teamwork</h2>
           <p className="wyrp-lead">West Yorkshire Roleplay brings together players who enjoy emergency services roleplay in a structured community.</p>
           <p>Our website provides information for visitors and a connected workspace for members and authorised staff. It brings member administration, service assignments, permissions, announcements and Roblox integration into one place.</p>
@@ -64,13 +64,13 @@ export default function App() {
         </div>
       </section>
       <section className="wyrp-section">
-        <div className="wyrp-main">
+        <div className="wyrp-main wyrp-main--wide">
           <p className="wyrp-caption">OUR SERVICES</p><h2>Find your place in WYRP</h2>
           <div className="wyrp-grid">{services.map(([code,name,desc])=><article className="wyrp-panel" key={code}><p className="wyrp-caption">{code}</p><h3>{name}</h3><p>{desc}</p></article>)}</div>
         </div>
       </section>
       <section className="wyrp-section">
-        <div className="wyrp-main">
+        <div className="wyrp-main wyrp-main--wide">
           <p className="wyrp-caption">HOW TO JOIN</p><h2>Start with the community</h2>
           <ol className="wyrp-list"><li>Visit our Discord community and read the information provided.</li><li>Learn about the available services and community expectations.</li><li>Follow the recruitment information shared by the team.</li><li>Once accepted, use the member area to access community information.</li></ol>
           <a className="wyrp-button" href="/discord">View Discord information</a>
