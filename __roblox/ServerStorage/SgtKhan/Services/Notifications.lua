@@ -28,10 +28,29 @@ local function getTemplate(style)
 	end
 
 	local child = StreamInstance:FindFirstChild(key, true)
-	if child and child:IsA("GuiObject") then
+	if child then
 		return child
 	end
 
+	-- Fallback: search the whole SgtKhan tree in case Shared/Stream was
+	-- duplicated or the templates were placed in a sibling folder.
+	local root = ServerStorage:FindFirstChild("SgtKhan")
+	local fallback = root and root:FindFirstChild(key, true)
+	if fallback then
+		warn("[WYRP] Found " .. key .. " outside Shared.Stream at " .. fallback:GetFullName())
+		return fallback
+	end
+
+	local children = {}
+	for _, item in ipairs(StreamInstance:GetDescendants()) do
+		table.insert(children, item:GetFullName() .. " [" .. item.ClassName .. "]")
+	end
+	for _, item in ipairs(StreamInstance:GetChildren()) do
+		table.insert(children, item:GetFullName() .. " [" .. item.ClassName .. "]")
+	end
+	warn("[WYRP] Could not find " .. key .. ". Stream path: " .. StreamInstance:GetFullName()
+		.. " (" .. StreamInstance.ClassName .. "). Contents: "
+		.. (#children > 0 and table.concat(children, ", ") or "<no descendants or children>"))
 	return nil
 end
 
