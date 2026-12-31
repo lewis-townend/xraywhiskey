@@ -239,6 +239,7 @@ export default function AdminDashboard() {
           <div><p className="text-xs font-bold tracking-[.16em] text-blue-600">WYRP CONTROL CENTRE</p><h1 className="mt-1 text-xl font-extrabold tracking-tight">{tab === 'overview' ? 'Overview' : tab === 'members' ? 'Members' : tab === 'ranks' ? 'Rank management' : tab === 'settings' ? 'Settings' : tab === 'privacy' ? 'Privacy requests' : tab === 'roblox' ? 'Roblox tools' : 'JSON configuration'}</h1></div>
           <div className="admin-topbar__actions">
             <div className="admin-topbar__primary-actions">
+              {(can('permission.edit') || can('usergroup.manage')) && <a href="/admin/permissions" className="admin-action-button"><Shield size={16}/> Permissions</a>}
               {profile?.ranks?.name === 'Web Developer' && <a href="/admin/news" className="admin-action-button"><Newspaper size={16}/> Manage news</a>}
               <a href="/" className="admin-action-button"><ArrowLeft size={15}/> Website</a>
             </div>
