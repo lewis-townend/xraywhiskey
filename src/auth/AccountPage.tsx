@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { ArrowLeft, LockKeyhole, ShieldCheck, UserRound } from 'lucide-react'
 import { getMyProfile, getSession, signIn, signOut, signUp } from '../lib/supabase'
+import BackToTop from '../components/BackToTop'
 
 type Profile = { display_name: string; ranks?: { name: string; sort_id: number } | null }
 
@@ -90,6 +91,7 @@ export default function AccountPage() {
         </div>
         <p className="mt-6 flex items-center justify-center gap-2 text-center text-xs text-gray-400"><UserRound size={13}/> West Yorkshire Roleplay community portal</p>
       </div>
+      <BackToTop />
     </main>
   )
 }
