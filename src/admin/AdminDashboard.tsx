@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { ArrowLeft, LayoutDashboard, Users, Shield, Plus, Pencil, Trash2, LogOut, RefreshCw, X, Save, FileJson, Download, Upload, Link2, Bell } from 'lucide-react'
+import { ArrowLeft, LayoutDashboard, Users, Shield, Plus, Pencil, Trash2, LogOut, RefreshCw, X, Save, FileJson, Download, Upload, Link2, Bell, Newspaper } from 'lucide-react'
 import { deleteRank, getMyPermissions, getMyProfile, listMembers, listRanks, signOut, saveRank, listPrivacyRequests, setPrivacyRequestStatus, sendRobloxNotification, linkRobloxMember, getMemberProfileOptions, getEditableMemberProfile, updateMemberProfileAdmin } from '../lib/supabase'
 import { exportCommunityConfiguration, importCommunityConfiguration, getPublicDiscordInvites, saveDiscordInvites } from '../lib/supabase'
 import type { CommunityConfiguration, CommunityMember, CommunityRank, PrivacyRequest, EditableMemberProfile, MemberProfileOptions } from '../lib/supabase'
