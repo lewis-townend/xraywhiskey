@@ -24,6 +24,7 @@ export default function AdminDashboard() {
   const [form, setForm] = useState<RankForm>(emptyForm)
   const [configuration, setConfiguration] = useState<CommunityConfiguration | null>(null)
   const [configFileName, setConfigFileName] = useState('')
+  const [configJson, setConfigJson] = useState(JSON.stringify({ Services: [], Divisions: [], UserGroups: [], TrainingGroups: [], Members: [] }, null, 2))
   const [configBusy, setConfigBusy] = useState(false)
 
   const can = (permission: string) => permissions.includes(permission)
@@ -83,7 +84,9 @@ export default function AdminDashboard() {
     setConfigBusy(true); setError(''); setNotice('')
     try {
       const data = await exportCommunityConfiguration()
-      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
+      const json = JSON.stringify(data, null, 2)
+      setConfigJson(json)
+      const blob = new Blob([json], { type: 'application/json' })
       const url = window.URL.createObjectURL(blob)
       const link = document.createElement('a')
       link.href = url; link.download = 'wyrp-community-config.json'; link.click()
@@ -97,28 +100,40 @@ export default function AdminDashboard() {
     if (!file) return
     setError(''); setNotice('')
     try {
-      const parsed = JSON.parse(await file.text()) as CommunityConfiguration
+      const raw = await file.text()
+      const parsed = JSON.parse(raw) as CommunityConfiguration
       if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('The file must contain a JSON object.')
       for (const key of ['Services', 'Divisions', 'UserGroups', 'TrainingGroups', 'Members']) {
         if (parsed[key as keyof CommunityConfiguration] !== undefined && !Array.isArray(parsed[key as keyof CommunityConfiguration])) {
           throw new Error(`${key} must be an array.`)
         }
       }
-      setConfiguration({
+      const normalized = {
         Services: parsed.Services ?? [], Divisions: parsed.Divisions ?? [],
         UserGroups: parsed.UserGroups ?? [], TrainingGroups: parsed.TrainingGroups ?? [], Members: parsed.Members ?? [],
-      })
+      }
+      setConfiguration(normalized)
+      setConfigJson(JSON.stringify(normalized, null, 2))
       setConfigFileName(file.name)
       setNotice('JSON parsed. Review the record counts before applying the merge.')
     } catch (e) { setConfiguration(null); setConfigFileName(''); setError(e instanceof Error ? e.message : 'Invalid JSON file.') }
   }
 
   async function applyConfig() {
-    if (!configuration) return
+    let parsed: CommunityConfiguration
+    try {
+      const value = JSON.parse(configJson)
+      if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('The JSON must be an object.')
+      for (const key of ['Services', 'Divisions', 'UserGroups', 'TrainingGroups', 'Members']) {
+        if (value[key] !== undefined && !Array.isArray(value[key])) throw new Error(`${key} must be an array.`)
+      }
+      parsed = { Services: value.Services ?? [], Divisions: value.Divisions ?? [], UserGroups: value.UserGroups ?? [], TrainingGroups: value.TrainingGroups ?? [], Members: value.Members ?? [] }
+      setConfiguration(parsed)
+    } catch (e) { setError(e instanceof Error ? e.message : 'Invalid JSON.'); return }
     if (!window.confirm('Merge this configuration into WYRP? Matching IDs will be updated, new records added, and records omitted from the file will remain unchanged. Member group assignments included in the file will be replaced.')) return
     setConfigBusy(true); setError(''); setNotice('')
     try {
-      await importCommunityConfiguration(configuration)
+      await importCommunityConfiguration(parsed)
       setNotice('Configuration merged successfully. Existing records omitted from the file were left unchanged.')
       setConfiguration(null); setConfigFileName('')
       await refresh()
@@ -210,48 +225,49 @@ export default function AdminDashboard() {
                 </div>
 
                 <div className="rounded-2xl border border-slate-200 bg-white p-6">
-                  <h3 className="font-extrabold">Import configuration</h3>
+                  <h3 className="font-extrabold">Community JSON editor</h3>
                   <p className="mt-2 text-sm text-slate-500">
-                    Select an edited JSON file to preview and merge its records.
+                    Add or edit Services, Divisions, UserGroups, TrainingGroups and Members below.
+                    Use stable IDs to update existing records; new IDs create records. Omitted records are left unchanged.
                   </p>
-                  <label className="mt-4 block text-sm font-semibold">
-                    Choose JSON file
-                    <input
-                      type="file"
-                      accept=".json,application/json"
+                  <div className="mt-4 flex flex-wrap items-center gap-3">
+                    <label className="text-xs font-bold text-slate-600">
+                      Import a JSON file
+                      <input type="file" accept=".json,application/json" disabled={configBusy}
+                        onChange={e => void readConfigFile(e.target.files?.[0])}
+                        className="mt-2 block max-w-full text-sm" />
+                    </label>
+                    <button type="button" onClick={() => {
+                      setConfigJson(JSON.stringify({ Services: [], Divisions: [], UserGroups: [], TrainingGroups: [], Members: [] }, null, 2))
+                      setConfigFileName('')
+                      setConfiguration(null)
+                      setError('')
+                    }} className="rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50">
+                      Load blank template
+                    </button>
+                  </div>
+                  <label className="mt-5 block text-xs font-bold text-slate-600">
+                    Configuration JSON
+                    <textarea
+                      value={configJson}
+                      onChange={e => setConfigJson(e.target.value)}
+                      spellCheck={false}
+                      rows={22}
                       disabled={configBusy}
-                      onChange={e => void readConfigFile(e.target.files?.[0])}
-                      className="mt-2 block w-full text-sm"
+                      className="mt-2 w-full rounded-xl border border-slate-300 bg-slate-950 p-4 font-mono text-xs leading-6 text-emerald-100 outline-none focus:border-blue-500"
                     />
                   </label>
-
-                  {configFileName && configuration && (
-                    <div className="mt-5 rounded-xl bg-slate-50 p-4">
-                      <p className="font-bold">{configFileName}</p>
-                      <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
-                        {Object.entries({
-                          Services: configuration.Services.length,
-                          Divisions: configuration.Divisions.length,
-                          UserGroups: configuration.UserGroups.length,
-                          TrainingGroups: configuration.TrainingGroups.length,
-                          Members: configuration.Members.length,
-                        }).map(([name, count]) => (
-                          <div key={name} className="rounded-lg bg-white p-3">
-                            <p className="text-xs text-slate-500">{name}</p>
-                            <p className="mt-1 text-xl font-extrabold">{count}</p>
-                          </div>
-                        ))}
-                      </div>
-                      <button
-                        onClick={() => void applyConfig()}
-                        disabled={configBusy}
-                        className="mt-5 inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 text-sm font-bold text-white disabled:opacity-50"
-                      >
-                        <Upload size={16} />
-                        {configBusy ? 'Applying...' : 'Apply merge'}
-                      </button>
-                    </div>
-                  )}
+                  <p className="mt-2 text-xs text-slate-500">
+                    Required fields for Services, Divisions, UserGroups and TrainingGroups: ID, Name, Abbreviation.
+                    Divisions may also include ServiceID. UserGroups may include a Permissions array.
+                    Members are matched to existing accounts by Email.
+                  </p>
+                  {configFileName && <p className="mt-2 text-xs text-slate-500">Loaded file: {configFileName}</p>}
+                  <button onClick={() => void applyConfig()} disabled={configBusy || !configJson.trim()}
+                    className="mt-5 inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 text-sm font-bold text-white disabled:opacity-50">
+                    <Upload size={16} />
+                    {configBusy ? 'Applying...' : 'Validate and apply merge'}
+                  </button>
                 </div>
               </div>
             )}
