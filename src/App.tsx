@@ -21,8 +21,8 @@ import {
 } from '@fortawesome/free-solid-svg-icons'
 import logo from './assets/logo.png'
 import BackToTop from './components/BackToTop'
+import { getPublicDiscordInvites } from './lib/supabase'
 
-const DISCORD_URL = 'https://discord.gg/REPLACE_ME'
 
 const services = [
   {
@@ -119,6 +119,8 @@ const reveal = {
 function App() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [openDropdown, setOpenDropdown] = useState<string | null>(null)
+  const [publicDiscordUrl, setPublicDiscordUrl] = useState('')
+  useState(() => { void getPublicDiscordInvites().then((links) => setPublicDiscordUrl(links.public)).catch(() => {}) })
 
   const closeMenu = () => {
     setMenuOpen(false)
@@ -167,13 +169,13 @@ function App() {
                 <a href="#whitelist">Whitelisting</a>
                 <a href="#application">Application process</a>
                 <a href="/account">Member login</a>
-                <a href={DISCORD_URL} target="_blank" rel="noreferrer">Discord community ↗</a>
+                <a href="/discord">Discord community ↗</a>
               </div>
             </details>
           </div>
 
           <a
-            href={DISCORD_URL}
+            href={publicDiscordUrl || '#discord'}
             target="_blank"
             rel="noreferrer"
             className="hidden items-center gap-2 rounded-xl bg-[#2563EB] px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-700 hover:-translate-y-0.5 md:flex"
@@ -214,7 +216,7 @@ function App() {
                   <a href="/account" onClick={closeMenu}>Member login</a>
                 </div>
               </details>
-              <a href={DISCORD_URL} target="_blank" rel="noreferrer" className="primary-button">
+              <a href="/discord" className="primary-button">
                 Join our community <FontAwesomeIcon icon={faArrowRight} />
               </a>
             </div>
@@ -253,7 +255,7 @@ function App() {
             </motion.p>
 
             <motion.div variants={reveal} className="mt-10 flex flex-wrap gap-4">
-              <a href={DISCORD_URL} target="_blank" rel="noreferrer" className="primary-button">
+              <a href="/discord" className="primary-button">
                 Join the community
                 <FontAwesomeIcon icon={faArrowRight} />
               </a>
@@ -532,7 +534,7 @@ function App() {
             <p className="mx-auto mt-5 max-w-xl leading-7 text-blue-100">
               Join our Discord, find out more about West Yorkshire RPC and take your first step towards applying.
             </p>
-            <a href={DISCORD_URL} target="_blank" rel="noreferrer" className="mt-9 inline-flex items-center gap-3 rounded-xl bg-white px-7 py-4 text-sm font-bold text-[#2563EB] transition hover:-translate-y-1 hover:shadow-lg">
+            <a href="/discord" className="mt-9 inline-flex items-center gap-3 rounded-xl bg-white px-7 py-4 text-sm font-bold text-[#2563EB] transition hover:-translate-y-1 hover:shadow-lg">
               Join our Discord
               <FontAwesomeIcon icon={faArrowRight} />
             </a>
@@ -551,7 +553,7 @@ function App() {
             <a href="#about" className="nav-link">About</a>
             <a href="#services" className="nav-link">Services</a>
             <a href="#application" className="nav-link">Apply</a>
-            <a href={DISCORD_URL} target="_blank" rel="noreferrer" className="nav-link">Discord</a>
+            <a href="/discord" className="nav-link">Discord</a>
           </div>
           <p className="text-xs text-gray-400">© {new Date().getFullYear()} West Yorkshire Roleplay.</p>
         </div>
