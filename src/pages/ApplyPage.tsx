@@ -109,9 +109,9 @@ export default function ApplyPage() {
   return <div className="wyrp-page page-enter">
     <SiteHeader/>
     <main id="main-content" className="wyrp-main">
-      <nav className="wyrp-breadcrumb"><a href="/">Home</a> / Recruitment application</nav>
+      <nav className="wyrp-breadcrumb"><a href="/">Home</a> / Engageats application</nav>
       <p className="wyrp-caption">JOIN WEST YORKSHIRE ROLEPLAY</p>
-      <h1>Recruitment application</h1>
+      <h1>Engageats application</h1>
       <p className="wyrp-lead">Tell the recruitment team a little about yourself and the roleplay service you are interested in.</p>
       {!session ? <section className="wyrp-panel mt-6">
         <h2>Sign in to apply</h2>
