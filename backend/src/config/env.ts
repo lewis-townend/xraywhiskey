@@ -15,6 +15,10 @@ const envSchema = z.object({
   JWT_SECRET: z.string().min(32),
 
   JWT_EXPIRES_IN: z.string().default('1d'),
+
+  SUPABASE_URL: z.string().url().optional(),
+  SUPABASE_SERVICE_ROLE_KEY: z.string().min(20).optional(),
+  WYRP_ROBLOX_API_KEY: z.string().min(32).optional(),
 })
 
 const parsedEnv = envSchema.safeParse(process.env)
