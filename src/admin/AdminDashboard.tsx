@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { ArrowLeft, LayoutDashboard, Users, Shield, Plus, Pencil, Trash2, LogOut, RefreshCw, X, Save, FileJson, Download, Upload, Link2, Bell } from 'lucide-react'
-import { deleteRank, getMyPermissions, getMyProfile, listMembers, listRanks, signOut, saveRank, listPrivacyRequests, setPrivacyRequestStatus, sendRobloxNotification, linkRobloxMember } from '../lib/supabase'
+import { deleteRank, getMyPermissions, getMyProfile, listMembers, listRanks, signOut, saveRank, listPrivacyRequests, setPrivacyRequestStatus, sendRobloxNotification, linkRobloxMember, getMemberProfileOptions, getEditableMemberProfile, updateMemberProfileAdmin } from '../lib/supabase'
 import { exportCommunityConfiguration, importCommunityConfiguration, getPublicDiscordInvites, saveDiscordInvites } from '../lib/supabase'
-import type { CommunityConfiguration, CommunityMember, CommunityRank, PrivacyRequest } from '../lib/supabase'
+import type { CommunityConfiguration, CommunityMember, CommunityRank, PrivacyRequest, EditableMemberProfile, MemberProfileOptions } from '../lib/supabase'
 import BackToTop from '../components/BackToTop'
 
 type Tab = 'overview' | 'members' | 'ranks' | 'configuration' | 'settings' | 'privacy' | 'roblox'
@@ -35,6 +35,8 @@ export default function AdminDashboard() {
   const [notificationStyle, setNotificationStyle] = useState('1')
   const [notificationTitle, setNotificationTitle] = useState('WYRP notification test')
   const [notificationDescription, setNotificationDescription] = useState('This is a test notification from the WYRP website.')
+  const [memberEditor, setMemberEditor] = useState<EditableMemberProfile | null>(null)
+  const [memberOptions, setMemberOptions] = useState<MemberProfileOptions>({ services: [], divisions: [], userGroups: [], trainingGroups: [] })
 
   const can = (permission: string) => permissions.includes(permission)
   const isAdmin = can('ranks.read') || can('members.read') || can('pages.manage') || can('features.manage') || can('configuration.manage') || can('settings.manage') || can('notifications.send')
@@ -154,6 +156,28 @@ export default function AdminDashboard() {
     finally { setConfigBusy(false) }
   }
 
+  async function openMemberEditor(memberId: string) {
+    setBusy(true); setError(''); setNotice('')
+    try {
+      const [details, options] = await Promise.all([getEditableMemberProfile(memberId), getMemberProfileOptions()])
+      setMemberEditor(details); setMemberOptions(options)
+    } catch (e) { setError(e instanceof Error ? e.message : 'Could not load member profile.') }
+    finally { setBusy(false) }
+  }
+
+  async function saveMemberEditor(event: React.FormEvent) {
+    event.preventDefault()
+    if (!memberEditor) return
+    setBusy(true); setError(''); setNotice('')
+    try {
+      await updateMemberProfileAdmin(memberEditor)
+      setNotice('Member profile updated.')
+      setMemberEditor(null)
+      await refresh()
+    } catch (e) { setError(e instanceof Error ? e.message : 'Could not update member profile.') }
+    finally { setBusy(false) }
+  }
+
   async function submitRobloxNotification(event: React.FormEvent) {
     event.preventDefault(); setBusy(true); setError(''); setNotice('')
     try {
@@ -237,7 +261,29 @@ export default function AdminDashboard() {
               </div>
             </>}
 
-            {tab === 'members' && can('members.read') && <article className="overflow-hidden rounded-2xl border border-slate-200 bg-white"><div className="flex items-center justify-between border-b border-slate-100 p-5"><div><h2 className="font-extrabold">Community members</h2><p className="mt-1 text-xs text-slate-500">{members.length} accounts</p></div></div><div className="overflow-x-auto"><table className="w-full min-w-[560px] text-left text-sm"><thead className="bg-slate-50 text-xs uppercase tracking-wider text-slate-400"><tr><th className="px-5 py-3">Member</th><th className="px-5 py-3">Current rank</th><th className="px-5 py-3">Joined</th></tr></thead><tbody className="divide-y divide-slate-100">{members.map(member=><tr key={member.id}><td className="px-5 py-4 font-bold">{member.display_name}</td><td className="px-5 py-4"><span className="rounded-lg bg-blue-50 px-2.5 py-1 text-xs font-bold text-blue-700">{member.ranks?.name ?? 'Unranked'}</span></td><td className="px-5 py-4 text-slate-500">{new Date(member.created_at).toLocaleDateString()}</td></tr>)}</tbody></table>{members.length===0 && <p className="p-8 text-center text-sm text-slate-500">No member profiles found.</p>}</div></article>}
+            {tab === 'members' && can('members.read') && <div className="space-y-5">
+              {memberEditor && <form onSubmit={saveMemberEditor} className="space-y-5 rounded-2xl border border-blue-100 bg-white p-5 shadow-sm">
+                <div className="flex items-center justify-between"><div><h2 className="font-extrabold">Edit member profile</h2><p className="mt-1 text-xs text-slate-500">Account email: {memberEditor.email || 'Not available'} (managed by account sign-in)</p></div><button type="button" onClick={()=>setMemberEditor(null)} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100" aria-label="Close editor"><X size={18}/></button></div>
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  <label className="text-xs font-bold text-slate-600">Display name<input required maxLength={80} value={memberEditor.display_name} onChange={e=>setMemberEditor({...memberEditor,display_name:e.target.value})} className="mt-2 w-full rounded-xl border border-slate-200 px-3 py-3 text-sm"/></label>
+                  <label className="text-xs font-bold text-slate-600">First name<input value={memberEditor.first_name || ''} onChange={e=>setMemberEditor({...memberEditor,first_name:e.target.value})} className="mt-2 w-full rounded-xl border border-slate-200 px-3 py-3 text-sm"/></label>
+                  <label className="text-xs font-bold text-slate-600">Last name<input value={memberEditor.last_name || ''} onChange={e=>setMemberEditor({...memberEditor,last_name:e.target.value})} className="mt-2 w-full rounded-xl border border-slate-200 px-3 py-3 text-sm"/></label>
+                  <label className="text-xs font-bold text-slate-600">Rank<select value={memberEditor.rank_id || ''} onChange={e=>setMemberEditor({...memberEditor,rank_id:e.target.value || null})} className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm"><option value="">Unranked</option>{ranks.filter(r=>r.name!=='Web Developer' && r.sort_id > (profile?.ranks?.sort_id ?? -1)).map(r=><option key={r.id} value={r.id}>{r.name}</option>)}</select><span className="mt-1 block font-normal text-slate-400">Only ranks below your own are available.</span></label>
+                  <label className="text-xs font-bold text-slate-600">Service<select value={memberEditor.service_id || ''} onChange={e=>setMemberEditor({...memberEditor,service_id:e.target.value || null,division_id:null})} className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm"><option value="">No service</option>{memberOptions.services.map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
+                  <label className="text-xs font-bold text-slate-600">Division<select value={memberEditor.division_id || ''} onChange={e=>setMemberEditor({...memberEditor,division_id:e.target.value || null})} className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm"><option value="">No division</option>{memberOptions.divisions.filter(x=>!memberEditor.service_id || !x.service_id || x.service_id===memberEditor.service_id).map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
+                  <label className="text-xs font-bold text-slate-600">Roblox User ID<input value={memberEditor.roblox_id || ''} onChange={e=>setMemberEditor({...memberEditor,roblox_id:e.target.value})} inputMode="numeric" className="mt-2 w-full rounded-xl border border-slate-200 px-3 py-3 text-sm"/></label>
+                  <label className="text-xs font-bold text-slate-600">Discord User ID<input value={memberEditor.discord_id || ''} onChange={e=>setMemberEditor({...memberEditor,discord_id:e.target.value})} className="mt-2 w-full rounded-xl border border-slate-200 px-3 py-3 text-sm"/></label>
+                  <label className="text-xs font-bold text-slate-600">Civilian score<input type="number" value={memberEditor.civ_score} onChange={e=>setMemberEditor({...memberEditor,civ_score:Number(e.target.value)})} className="mt-2 w-full rounded-xl border border-slate-200 px-3 py-3 text-sm"/></label>
+                  <label className="text-xs font-bold text-slate-600 lg:col-span-3">Last online (ISO date/time; blank clears it)<input value={memberEditor.last_online || ''} onChange={e=>setMemberEditor({...memberEditor,last_online:e.target.value || null})} placeholder="2026-12-31T16:00:00Z" className="mt-2 w-full rounded-xl border border-slate-200 px-3 py-3 text-sm"/></label>
+                </div>
+                <div className="grid gap-5 md:grid-cols-2">
+                  <fieldset><legend className="mb-2 text-sm font-extrabold">User groups</legend><div className="grid gap-2 sm:grid-cols-2">{memberOptions.userGroups.map(g=><label key={g.id} className="flex items-center gap-2 rounded-lg bg-slate-50 p-2 text-xs"><input type="checkbox" checked={memberEditor.user_group_ids.includes(g.id)} onChange={e=>setMemberEditor({...memberEditor,user_group_ids:e.target.checked?[...memberEditor.user_group_ids,g.id]:memberEditor.user_group_ids.filter(id=>id!==g.id)})}/>{g.name}</label>)}</div><p className="mt-2 text-xs text-slate-400">Groups granting permissions can only be assigned by Web Developer.</p></fieldset>
+                  <fieldset><legend className="mb-2 text-sm font-extrabold">Training groups</legend><div className="grid gap-2 sm:grid-cols-2">{memberOptions.trainingGroups.map(g=><label key={g.id} className="flex items-center gap-2 rounded-lg bg-slate-50 p-2 text-xs"><input type="checkbox" checked={memberEditor.training_group_ids.includes(g.id)} onChange={e=>setMemberEditor({...memberEditor,training_group_ids:e.target.checked?[...memberEditor.training_group_ids,g.id]:memberEditor.training_group_ids.filter(id=>id!==g.id)})}/>{g.name}</label>)}</div></fieldset>
+                </div>
+                <button disabled={busy || !memberEditor.display_name.trim()} className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-bold text-white disabled:opacity-50"><Save size={15}/>{busy?'Saving…':'Save member profile'}</button>
+              </form>}
+              <article className="overflow-hidden rounded-2xl border border-slate-200 bg-white"><div className="flex items-center justify-between border-b border-slate-100 p-5"><div><h2 className="font-extrabold">Community members</h2><p className="mt-1 text-xs text-slate-500">{members.length} accounts</p></div></div><div className="overflow-x-auto"><table className="w-full min-w-[700px] text-left text-sm"><thead className="bg-slate-50 text-xs uppercase tracking-wider text-slate-400"><tr><th className="px-5 py-3">Member</th><th className="px-5 py-3">Current rank</th><th className="px-5 py-3">Joined</th><th className="px-5 py-3 text-right">Actions</th></tr></thead><tbody className="divide-y divide-slate-100">{members.map(member=><tr key={member.id}><td className="px-5 py-4 font-bold">{member.display_name}</td><td className="px-5 py-4"><span className="rounded-lg bg-blue-50 px-2.5 py-1 text-xs font-bold text-blue-700">{member.ranks?.name ?? 'Unranked'}</span></td><td className="px-5 py-4 text-slate-500">{new Date(member.created_at).toLocaleDateString()}</td><td className="px-5 py-4 text-right">{can('members.update') && <button disabled={busy} onClick={()=>void openMemberEditor(member.id)} className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50 disabled:opacity-50"><Pencil size={14}/> Edit profile</button>}</td></tr>)}</tbody></table>{members.length===0 && <p className="p-8 text-center text-sm text-slate-500">No member profiles found.</p>}</div></article>
+            </div>}
 
             {tab === 'ranks' && can('ranks.read') && <div className="space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-extrabold">Community ranks</h2><p className="mt-1 text-sm text-slate-500">Manage rank names, ordering, Discord role IDs and Roblox game permission levels.</p></div>{can('ranks.create') && <button onClick={startCreate} className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-sm font-bold text-white hover:bg-blue-700"><Plus size={16}/> Create rank</button>}</div>
