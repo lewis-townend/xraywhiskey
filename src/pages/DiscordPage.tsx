@@ -5,20 +5,17 @@ import BackToTop from '../components/BackToTop'
 import { SiteFooter, SiteHeader } from '../components/SiteChrome'
 
 export default function DiscordPage() {
-  const [links, setLinks] = useState({ members: '', public: '' })
-  const [loading, setLoading] = useState(true)
-  useEffect(() => { void getPublicDiscordInvites().then(setLinks).catch(() => {}).finally(() => setLoading(false)) }, [])
-  return <main className="gov-shell gov-public min-h-screen bg-[#f5f7fa] text-[#0b0c0c]">
-    <SiteHeader />
-    <section id="main-content" className="discord-content">
-      <p className="text-xs font-extrabold tracking-[.2em] text-blue-700">STAY CONNECTED</p>
-      <h1 className="mt-4 text-4xl font-extrabold tracking-tight sm:text-5xl">Join our Discord community.</h1>
-      <p className="mt-5 max-w-2xl text-lg leading-8 text-slate-600">Choose the right space below. The public server is for visitors and people interested in WYRP. The members server is for existing community members.</p>
-      <div className="discord-grid">
-        <article className="discord-card"><div className="grid h-12 w-12 place-items-center rounded-xl bg-blue-50 text-blue-700"><Globe2 size={24}/></div><h2 className="mt-6 text-2xl font-extrabold">Public Discord</h2><p className="mt-3 min-h-20 leading-7 text-slate-600">Meet the community, ask questions and learn more about joining West Yorkshire Roleplay.</p><a href={links.public || undefined} target="_blank" rel="noreferrer" aria-disabled={!links.public || loading} className="mt-6 inline-flex items-center gap-2 rounded-lg bg-blue-700 px-5 py-3 font-bold text-white hover:bg-blue-800 aria-disabled:opacity-50">{loading?'Loading invite…':'Join public Discord'} <ArrowUpRight size={17}/></a></article>
-        <article className="discord-card"><div className="grid h-12 w-12 place-items-center rounded-xl bg-slate-100 text-slate-800"><Users size={24}/></div><h2 className="mt-6 text-2xl font-extrabold">Members Discord</h2><p className="mt-3 min-h-20 leading-7 text-slate-600">For approved WYRP members to stay connected and access member community spaces.</p><a href={links.members || undefined} target="_blank" rel="noreferrer" aria-disabled={!links.members || loading} className="mt-6 inline-flex items-center gap-2 rounded-lg bg-slate-900 px-5 py-3 font-bold text-white hover:bg-slate-700 aria-disabled:opacity-50">{loading?'Loading invite…':'Join members Discord'} <ArrowUpRight size={17}/></a></article>
-      </div>
-      {!loading && (!links.public || !links.members) && <p className="discord-notice">Discord invites have not been configured yet. Please contact a community administrator.</p>}
-    </section><SiteFooter/><BackToTop/>
-  </main>
+  const [links,setLinks]=useState({members:'',public:''})
+  const [loading,setLoading]=useState(true)
+  useEffect(()=>{void getPublicDiscordInvites().then(setLinks).catch(()=>{}).finally(()=>setLoading(false))},[])
+  return <div className="wyrp-page page-enter"><SiteHeader/><main id="main-content" className="wyrp-main">
+    <nav className="wyrp-breadcrumb"><a href="/">Home</a> / Discord</nav>
+    <p className="wyrp-caption">WEST YORKSHIRE ROLEPLAY</p><h1>Discord community</h1>
+    <p className="wyrp-lead">Our Discord servers are where visitors and members can connect with the community.</p>
+    <div className="wyrp-grid">
+      <section className="discord-choice"><Globe2 size={30}/><h2>Public Discord</h2><p>Meet the community, ask questions and learn more about joining West Yorkshire Roleplay.</p><a className="wyrp-button" href={links.public||undefined} target="_blank" rel="noreferrer" aria-disabled={!links.public||loading}>{loading?'Loading invite…':'Join public Discord'} <ArrowUpRight className="inline" size={17}/></a></section>
+      <section className="discord-choice"><Users size={30}/><h2>Members Discord</h2><p>For approved WYRP members to stay connected and access member community spaces.</p><a className="wyrp-button wyrp-button--secondary" href={links.members||undefined} target="_blank" rel="noreferrer" aria-disabled={!links.members||loading}>{loading?'Loading invite…':'Join members Discord'} <ArrowUpRight className="inline" size={17}/></a></section>
+    </div>
+    {!loading&&(!links.public||!links.members)&&<p className="wyrp-alert">Discord invites have not been configured yet. Please contact a community administrator.</p>}
+  </main><SiteFooter/><BackToTop/></div>
 }
