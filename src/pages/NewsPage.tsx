@@ -26,7 +26,7 @@ export default function NewsPage() {
  useEffect(()=>{listNewsArticles().then(setArticles).catch(e=>setError(e instanceof Error?e.message:'News could not be loaded.')).finally(()=>setLoading(false))},[])
  const article=id?articles.find(item=>item.id===id):null
  const visible=audience==='members'?articles.filter(item=>item.audience==='members'):articles.filter(item=>item.audience==='public')
- return <div className="wyrp-page page-enter"><SiteHeader/><main id="main-content" className="wyrp-main">
+ return <div className="wyrp-page page-enter"><main id="main-content" className="wyrp-main">
   <nav className="wyrp-breadcrumb"><a href="/">Home</a> / News</nav>
   {article?<><a href="/news" className="inline-flex items-center gap-2"><ArrowLeft size={16}/> All news</a><article className="mt-7"><p className="wyrp-caption">COMMUNITY NEWS</p><h1>{article.title}</h1><p className="wyrp-lead">{article.description}</p>{article.cover_image_url&&<img className="mb-8 w-full" src={article.cover_image_url} alt=""/>}<ArticleBody markdown={article.body_markdown}/></article></>:<>
    <p className="wyrp-caption">WEST YORKSHIRE ROLEPLAY</p><h1>News and updates</h1><p className="wyrp-lead">Announcements and information from across the community.</p>
