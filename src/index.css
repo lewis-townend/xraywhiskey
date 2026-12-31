@@ -562,3 +562,17 @@ a:has(> svg) > svg {
 }
 .home-news-all svg { flex:0 0 auto; }
 .home-news-all:hover { border-color:var(--link-hover); }
+
+/* Match the member workspace call-to-action to the homepage news archive button. */
+.home-member-workspace-wrap { margin-top:24px; }
+.home-member-workspace {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  min-height:48px;
+  padding:11px 18px;
+  white-space:nowrap;
+}
+.home-member-workspace svg { flex:0 0 auto; }
+.home-member-workspace:hover { border-color:var(--link-hover); }
