@@ -169,6 +169,7 @@ function App() {
                 <a href="#whitelist">Whitelisting</a>
                 <a href="#application">Application process</a>
                 <a href="/account">Member login</a>
+                <a href="/members">Member dashboard</a>
                 <a href="/discord">Discord community ↗</a>
               </div>
             </details>
@@ -214,6 +215,7 @@ function App() {
                   <a href="#whitelist" onClick={closeMenu}>Whitelisting</a>
                   <a href="#application" onClick={closeMenu}>Application process</a>
                   <a href="/account" onClick={closeMenu}>Member login</a>
+                  <a href="/members" onClick={closeMenu}>Member dashboard</a>
                 </div>
               </details>
               <a href={publicDiscordUrl || "/discord"} target="_blank" rel="noreferrer" className="primary-button">
