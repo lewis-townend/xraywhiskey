@@ -4,6 +4,7 @@ import App from './App'
 import AccountPage from './auth/AccountPage'
 import AdminDashboard from './admin/AdminDashboard'
 import NewsAdminPage from './admin/NewsAdminPage'
+import PermissionAdminPage from './admin/PermissionAdminPage'
 import DiscordPage from './pages/DiscordPage'
 import MemberDashboard from './pages/MemberDashboard'
 import NewsPage from './pages/NewsPage'
@@ -16,7 +17,7 @@ const route = window.location.pathname.replace(/\/$/, '') || '/'
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <>
-      {route === '/account' ? <AccountPage /> : route === '/profile' ? <ProfilePage /> : route === '/admin/news' ? <NewsAdminPage /> : route === '/admin' ? <AdminDashboard /> : route === '/discord' ? <DiscordPage /> : route === '/members' ? <MemberDashboard /> : route === '/news' ? <NewsPage /> : <App />}
+      {route === '/account' ? <AccountPage /> : route === '/profile' ? <ProfilePage /> : route === '/admin/news' ? <NewsAdminPage /> : route === '/admin/permissions' ? <PermissionAdminPage /> : route === '/admin' ? <AdminDashboard /> : route === '/discord' ? <DiscordPage /> : route === '/members' ? <MemberDashboard /> : route === '/news' ? <NewsPage /> : <App />}
       <BackToTop />
     </>
   </React.StrictMode>,
