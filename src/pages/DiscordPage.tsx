@@ -10,7 +10,7 @@ export default function DiscordPage() {
   useEffect(() => { void getPublicDiscordInvites().then(setLinks).catch(() => {}).finally(() => setLoading(false)) }, [])
   return <main className="gov-shell gov-public min-h-screen bg-[#f5f7fa] text-[#0b0c0c]">
     <SiteHeader />
-    <section className="discord-content">
+    <section id="main-content" className="discord-content">
       <p className="text-xs font-extrabold tracking-[.2em] text-blue-700">STAY CONNECTED</p>
       <h1 className="mt-4 text-4xl font-extrabold tracking-tight sm:text-5xl">Join our Discord community.</h1>
       <p className="mt-5 max-w-2xl text-lg leading-8 text-slate-600">Choose the right space below. The public server is for visitors and people interested in WYRP. The members server is for existing community members.</p>
