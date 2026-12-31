@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
 import { ArrowLeft, LayoutDashboard, Users, Shield, Plus, Pencil, Trash2, LogOut, RefreshCw, X, Save, FileJson, Download, Upload, Link2 } from 'lucide-react'
-import { deleteRank, getMyPermissions, getMyProfile, listMembers, listRanks, signOut, saveRank } from '../lib/supabase'
+import { deleteRank, getMyPermissions, getMyProfile, listMembers, listRanks, signOut, saveRank, listPrivacyRequests, setPrivacyRequestStatus } from '../lib/supabase'
 import { exportCommunityConfiguration, importCommunityConfiguration, getPublicDiscordInvites, saveDiscordInvites } from '../lib/supabase'
-import type { CommunityConfiguration, CommunityMember, CommunityRank } from '../lib/supabase'
+import type { CommunityConfiguration, CommunityMember, CommunityRank, PrivacyRequest } from '../lib/supabase'
 import BackToTop from '../components/BackToTop'
 
-type Tab = 'overview' | 'members' | 'ranks' | 'configuration' | 'settings'
+type Tab = 'overview' | 'members' | 'ranks' | 'configuration' | 'settings' | 'privacy'
 type RankForm = { name: string; sort_id: string; description: string }
 
 const emptyForm: RankForm = { name: '', sort_id: '100', description: '' }
@@ -15,7 +15,7 @@ export default function AdminDashboard() {
   const [profile, setProfile] = useState<any>(null)
   const [permissions, setPermissions] = useState<string[]>([])
   const [ranks, setRanks] = useState<CommunityRank[]>([])
-  const [members, setMembers] = useState<CommunityMember[]>([])
+  const [members, setMembers] = useState<CommunityMember[]>([])\n  const [privacyRequests, setPrivacyRequests] = useState<(PrivacyRequest & { profile_id: string; profiles?: { display_name: string; email?: string } })[]>([])
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -44,7 +44,7 @@ export default function AdminDashboard() {
         myPermissions.includes('ranks.read') || myProfile?.ranks?.name === 'WEBDEV' ? listRanks() : Promise.resolve([]),
         myPermissions.includes('members.read') || myProfile?.ranks?.name === 'WEBDEV' ? listMembers() : Promise.resolve([]),
       ])
-      setRanks(rankRows); setMembers(memberRows)
+      setRanks(rankRows); setMembers(memberRows)\n      if (myPermissions.includes('members.read') || myProfile?.ranks?.name === 'WEBDEV') setPrivacyRequests(await listPrivacyRequests())
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not load the dashboard.')
     } finally { setLoading(false) }
@@ -157,7 +157,7 @@ export default function AdminDashboard() {
 
   const nav = useMemo(() => [
     { id: 'overview' as const, label: 'Overview', icon: LayoutDashboard, show: true },
-    { id: 'members' as const, label: 'Members', icon: Users, show: can('members.read') },
+    { id: 'members' as const, label: 'Members', icon: Users, show: can('members.read') },\n    { id: 'privacy' as const, label: 'Privacy requests', icon: Shield, show: can('members.read') },
     { id: 'ranks' as const, label: 'Ranks', icon: Shield, show: can('ranks.read') },
     { id: 'configuration' as const, label: 'JSON configuration', icon: FileJson, show: can('configuration.manage') },
     { id: 'settings' as const, label: 'Settings', icon: Link2, show: can('settings.manage') },
@@ -181,7 +181,7 @@ export default function AdminDashboard() {
 
       <div className="md:pl-64">
         <header className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-200 bg-white/90 px-5 py-4 backdrop-blur md:px-9">
-          <div><p className="text-xs font-bold tracking-[.16em] text-blue-600">WYRP CONTROL CENTRE</p><h1 className="mt-1 text-xl font-extrabold tracking-tight">{tab === 'overview' ? 'Overview' : tab === 'members' ? 'Members' : tab === 'ranks' ? 'Rank management' : tab === 'settings' ? 'Settings' : 'JSON configuration'}</h1></div>
+          <div><p className="text-xs font-bold tracking-[.16em] text-blue-600">WYRP CONTROL CENTRE</p><h1 className="mt-1 text-xl font-extrabold tracking-tight">{tab === 'overview' ? 'Overview' : tab === 'members' ? 'Members' : tab === 'ranks' ? 'Rank management' : tab === 'settings' ? 'Settings' : tab === 'privacy' ? 'Privacy requests' : 'JSON configuration'}</h1></div>
           <div className="flex items-center gap-2">
             <button onClick={() => void refresh()} className="rounded-xl border border-slate-200 p-2.5 text-slate-500 hover:bg-slate-50" aria-label="Refresh"><RefreshCw size={17}/></button>
             <a href="/" className="hidden items-center gap-2 rounded-xl border border-slate-200 px-3 py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-50 sm:flex"><ArrowLeft size={14}/> Website</a>
@@ -215,7 +215,12 @@ export default function AdminDashboard() {
               <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white"><div className="overflow-x-auto"><table className="w-full min-w-[600px] text-left text-sm"><thead className="bg-slate-50 text-xs uppercase tracking-wider text-slate-400"><tr><th className="px-5 py-3">Sort</th><th className="px-5 py-3">Rank</th><th className="px-5 py-3">Description</th><th className="px-5 py-3">Type</th><th className="px-5 py-3 text-right">Actions</th></tr></thead><tbody className="divide-y divide-slate-100">{ranks.map(rank=><tr key={rank.id}><td className="px-5 py-4 font-mono text-slate-500">{rank.sort_id}</td><td className="px-5 py-4 font-bold">{rank.name}</td><td className="max-w-sm px-5 py-4 text-slate-500">{rank.description || '—'}</td><td className="px-5 py-4"><span className={`rounded-lg px-2 py-1 text-[11px] font-bold ${rank.is_system?'bg-slate-100 text-slate-500':'bg-emerald-50 text-emerald-700'}`}>{rank.is_system?'System':'Custom'}</span></td><td className="px-5 py-4"><div className="flex justify-end gap-2">{!rank.is_system && can('ranks.update') && <button onClick={()=>startEdit(rank)} className="rounded-lg border border-slate-200 p-2 text-slate-500 hover:bg-slate-50" aria-label={`Edit ${rank.name}`}><Pencil size={15}/></button>}{!rank.is_system && can('ranks.delete') && <button disabled={busy} onClick={()=>void removeRank(rank)} className="rounded-lg border border-red-100 p-2 text-red-500 hover:bg-red-50" aria-label={`Delete ${rank.name}`}><Trash2 size={15}/></button>}</div></td></tr>)}</tbody></table></div></div>
             </div>}
 
-            {tab === 'settings' && can('settings.manage') && (
+
+            {tab === 'privacy' && can('members.read') && <article className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+              <div className="border-b border-slate-100 p-5"><h2 className="font-extrabold">Member privacy requests</h2><p className="mt-1 text-sm text-slate-500">Review requests for personal data access and erasure. A request is not an automatic deletion.</p></div>
+              {privacyRequests.length ? <div className="overflow-x-auto"><table className="w-full min-w-[760px] text-left text-sm"><thead className="bg-slate-50 text-xs uppercase tracking-wider text-slate-500"><tr><th className="px-5 py-3">Member</th><th className="px-5 py-3">Request</th><th className="px-5 py-3">Submitted</th><th className="px-5 py-3">Details</th><th className="px-5 py-3">Status</th></tr></thead><tbody className="divide-y divide-slate-100">{privacyRequests.map(request=><tr key={request.id}><td className="px-5 py-4"><p className="font-bold">{request.profiles?.display_name ?? 'Member'}</p><p className="text-xs text-slate-500">{request.profiles?.email ?? ''}</p></td><td className="px-5 py-4 font-semibold">{request.request_type === 'erasure' ? 'Data erasure' : 'Data access'}</td><td className="px-5 py-4 text-slate-500">{new Date(request.created_at).toLocaleDateString()}</td><td className="max-w-xs whitespace-normal px-5 py-4 text-slate-600">{request.details || '—'}</td><td className="px-5 py-4"><select aria-label={`Status for request from ${request.profiles?.display_name ?? 'member'}`} value={request.status} disabled={busy} onChange={async e=>{setBusy(true);setError('');setNotice('');try{await setPrivacyRequestStatus(request.id,e.target.value as PrivacyRequest['status']);setPrivacyRequests(await listPrivacyRequests());setNotice('Privacy request status updated.')}catch(err){setError(err instanceof Error?err.message:'Could not update request.')}finally{setBusy(false)}}} className="rounded-md border border-slate-300 bg-white px-2 py-2 text-xs"><option value="submitted">Submitted</option><option value="under_review">Under review</option><option value="completed">Completed</option><option value="declined">Declined</option></select></td></tr>)}</tbody></table></div> : <p className="p-8 text-center text-sm text-slate-500">There are no privacy requests.</p>}
+            </article>}
+\n            {tab === 'settings' && can('settings.manage') && (
               <form onSubmit={saveSettings} className="max-w-3xl space-y-6 rounded-2xl border border-slate-200 bg-white p-6">
                 <div><h2 className="text-2xl font-extrabold">Discord settings</h2><p className="mt-2 text-sm text-slate-500">Manage the public invite and the private members invite used by the Discord page.</p></div>
                 <label className="block text-sm font-bold text-slate-700">Public Discord invite
