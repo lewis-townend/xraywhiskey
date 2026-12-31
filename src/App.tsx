@@ -21,7 +21,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons'
 import logo from './assets/logo.png'
 import BackToTop from './components/BackToTop'
-import { getPublicDiscordInvites } from './lib/supabase'
+import { getPublicDiscordInvites, listNewsArticles } from './lib/supabase'\nimport type { NewsArticle } from './lib/supabase'
 
 
 const services = [
@@ -119,8 +119,8 @@ const reveal = {
 function App() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [openDropdown, setOpenDropdown] = useState<string | null>(null)
-  const [publicDiscordUrl, setPublicDiscordUrl] = useState('')
-  useEffect(() => { void getPublicDiscordInvites().then((links) => setPublicDiscordUrl(links.public)).catch(() => {}) }, [])
+  const [publicDiscordUrl, setPublicDiscordUrl] = useState('')\n  const [latestNews, setLatestNews] = useState<NewsArticle[]>([])
+  useEffect(() => { void getPublicDiscordInvites().then((links) => setPublicDiscordUrl(links.public)).catch(() => {}); void listNewsArticles('public').then(setLatestNews).catch(() => {}) }, [])
 
   const closeMenu = () => {
     setMenuOpen(false)
@@ -499,6 +499,14 @@ function App() {
           </div>
         </div>
       </section>
+
+      {/* Latest public news */}
+      {latestNews.length > 0 && <section className="section-padding bg-white">
+        <div className="mx-auto max-w-7xl px-6 lg:px-8">
+          <div className="mb-10 flex flex-wrap items-end justify-between gap-4"><div><p className="section-label">WHAT'S HAPPENING</p><h2 className="section-heading">Latest News</h2><p className="mt-4 text-sm leading-7 text-gray-500">The latest announcements and updates from West Yorkshire Roleplay.</p></div><a href="/news" className="inline-flex items-center gap-2 text-sm font-bold text-[#2563EB]">All news <FontAwesomeIcon icon={faArrowRight}/></a></div>
+          <div className="grid gap-6 md:grid-cols-2">{latestNews.slice(0,2).map(article=><article key={article.id} className="overflow-hidden rounded-2xl border border-slate-200 bg-[#F5F7FA]"><img src={article.cover_image_url} alt="" className="aspect-video w-full object-cover"/><div className="p-6"><h3 className="text-xl font-extrabold">{article.title}</h3><p className="mt-3 text-sm leading-7 text-gray-500">{article.description}</p><a href={`/news?id=${article.id}`} className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-[#2563EB]">Read more <FontAwesomeIcon icon={faArrowRight}/></a></div></article>)}</div>
+        </div>
+      </section>}
 
       {/* Application */}
       <section id="application" className="section-padding">
