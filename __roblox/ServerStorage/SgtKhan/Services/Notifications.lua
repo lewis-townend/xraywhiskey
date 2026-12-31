@@ -17,17 +17,21 @@ local Notifications = {}
 
 local function getTemplate(style)
 	local key = "NotificationStyle" .. tostring(style)
-	if type(Stream) == "table" and Stream[key] then
-		return Stream[key]
-	end
 
-	local streamModule = StreamInstance
-	if streamModule then
-		local child = streamModule:FindFirstChild(key)
-		if child then
-			return child
+	-- Stream may be a ModuleScript returning a template table, or a Folder
+	-- containing templates (sometimes nested in subfolders).
+	if type(Stream) == "table" then
+		local template = Stream[key]
+		if typeof(template) == "Instance" then
+			return template
 		end
 	end
+
+	local child = StreamInstance:FindFirstChild(key, true)
+	if child and child:IsA("GuiObject") then
+		return child
+	end
+
 	return nil
 end
 
