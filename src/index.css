@@ -203,3 +203,75 @@ a:hover { color: var(--wyrp-blue-dark); text-decoration-thickness: 3px; }
   *,*::before,*::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
 
+/* Admin contrast and navigation corrections */
+/* Keep the control-centre navigation legible without changing public pages. */
+.gov-admin aside nav button {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: .7rem .8rem !important;
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  color: #e5e7eb !important;
+  text-align: left;
+  font-weight: 600;
+}
+.gov-admin aside nav button:hover {
+  background: #202326 !important;
+  border-color: #3b4248 !important;
+  color: #fff !important;
+}
+.gov-admin aside nav button[class*="bg-blue-50"] {
+  background: var(--wyrp-blue) !important;
+  border-color: #5ba0d7 !important;
+  color: #fff !important;
+}
+.gov-admin aside > div > div {
+  background: #1c1f22 !important;
+  border: 1px solid #343a40 !important;
+  border-radius: 6px !important;
+  color: #fff !important;
+}
+.gov-admin aside > div > div p:first-child { color: #fff !important; }
+.gov-admin aside > div > div p:last-child { color: #9bc9ef !important; }
+.gov-admin aside > div > button {
+  min-height: 42px;
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  color: #e5e7eb !important;
+}
+.gov-admin aside > div > button:hover {
+  background: #202326 !important;
+  border-color: #3b4248 !important;
+  color: #fff !important;
+}
+.gov-admin > div > header {
+  min-height: 72px;
+  border-bottom: 1px solid #343a40 !important;
+}
+.gov-admin > div > header button,
+.gov-admin > div > header a {
+  min-height: 40px;
+  background: #1c1f22 !important;
+  border: 1px solid #505a5f !important;
+  border-radius: 6px !important;
+  color: #fff !important;
+}
+.gov-admin > div > header button:hover,
+.gov-admin > div > header a:hover {
+  background: #30363b !important;
+}
+.gov-admin > div > header button svg,
+.gov-admin > div > header a svg { color: #fff !important; }
+.gov-admin section > div > article,
+.gov-admin section > article,
+.gov-admin section form {
+  background: #fff !important;
+  color: var(--wyrp-black) !important;
+}
+.gov-admin section article h2,
+.gov-admin section article h3,
+.gov-admin section form h2,
+.gov-admin section form h3 { color: var(--wyrp-black) !important; }
+.gov-admin section article p,
+.gov-admin section form p { color: inherit; }
