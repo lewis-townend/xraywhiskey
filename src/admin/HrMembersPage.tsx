@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Pencil, RefreshCw, Search, Users, X, Save } from 'lucide-react'
 import {
   getEditableMemberProfile, getMemberProfileOptions, getMyPermissions, getMyProfile,
-  getSession, listHrMembers, listRanks, updateMemberProfileAdmin,
+  getSession, listHrMembers, listRanks, updateMemberProfileHr,
   type CommunityMember, type CommunityRank, type EditableMemberProfile, type MemberProfileOptions,
 } from '../lib/supabase'
 
@@ -56,7 +56,7 @@ export default function HrMembersPage() {
     if (!editor || !canEdit) return
     setBusy(true); setError(''); setNotice('')
     try {
-      await updateMemberProfileAdmin(editor)
+      await updateMemberProfileHr(editor)
       setEditor(null); setNotice('Member profile updated successfully.')
       await refresh()
     } catch (e) { setError(e instanceof Error ? e.message : 'Could not update this member profile.') }
