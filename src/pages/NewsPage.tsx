@@ -2,7 +2,7 @@ import { useEffect,useState } from 'react'
 import { ArrowLeft,ArrowRight,Newspaper } from 'lucide-react'
 import { listNewsArticles } from '../lib/supabase'
 import type { NewsArticle } from '../lib/supabase'
-import { SiteHeader,SiteFooter } from '../components/SiteChrome'
+import { SiteFooter } from '../components/SiteChrome'
 import BackToTop from '../components/BackToTop'
 
 function ArticleBody({markdown}:{markdown:string}) {
