@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import { ArrowLeft, ArrowRight, Newspaper } from 'lucide-react'
 import { listNewsArticles } from '../lib/supabase'
 import type { NewsArticle } from '../lib/supabase'
-import { SiteHeader, SiteFooter } from '../components/SiteChrome'\nimport BackToTop from '../components/BackToTop'
+import { SiteHeader, SiteFooter } from '../components/SiteChrome'
+import BackToTop from '../components/BackToTop'
 
 function ArticleBody({ markdown }: { markdown: string }) {
   return <div className="space-y-5 text-base leading-8 text-slate-700">{markdown.split(/\n\s*\n/).filter(Boolean).map((raw, index) => {
@@ -25,7 +26,7 @@ export default function NewsPage() {
   useEffect(() => { listNewsArticles().then(setArticles).catch(e=>setError(e instanceof Error ? e.message : 'News could not be loaded.')).finally(()=>setLoading(false)) }, [])
   const article = id ? articles.find(item=>item.id===id) : null
   const visible = audience === 'members' ? articles.filter(item=>item.audience==='members') : articles.filter(item=>item.audience==='public')
-  return <main id="main-content" className="gov-shell min-h-screen bg-[#f5f7fb] text-slate-900"><SiteHeader/><div className="mx-auto max-w-6xl px-5 py-10 sm:px-8 lg:py-14">
+  return <main className="gov-shell min-h-screen bg-[#f5f7fb] text-slate-900"><SiteHeader/><div id="main-content" className="mx-auto max-w-6xl px-5 py-10 sm:px-8 lg:py-14">
     <a href="/" className="mb-7 inline-flex items-center gap-2 text-sm font-bold text-blue-700 hover:underline"><ArrowLeft size={16}/> Back to website</a>
     {loading ? <p className="rounded-2xl bg-white p-8 text-sm text-slate-500">Loading news…</p> : error ? <p role="alert" className="rounded-xl bg-red-50 p-5 text-sm text-red-700">{error}</p> : article ? <article className="mx-auto max-w-4xl overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
       <img src={article.cover_image_url} alt="" className="aspect-video w-full object-cover"/>
