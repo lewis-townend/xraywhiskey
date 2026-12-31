@@ -84,6 +84,20 @@ create trigger on_auth_user_created_wyrp
   after insert on auth.users
   for each row execute procedure public.handle_new_user();
 
+-- Backfill accounts that existed before this migration was installed.
+insert into public.profiles (id, display_name, rank_id)
+select
+  u.id,
+  coalesce(nullif(trim(u.raw_user_meta_data ->> 'display_name'), ''), 'Member'),
+  r.id
+from auth.users u
+join public.ranks r
+  on r.name = case
+    when lower(coalesce(u.email, '')) = 'lewis.s.townend@icloud.com' then 'WEBDEV'
+    else 'MEMBER'
+  end
+on conflict (id) do nothing;
+
 create or replace function public.has_permission(required_permission text)
 returns boolean
 language sql
