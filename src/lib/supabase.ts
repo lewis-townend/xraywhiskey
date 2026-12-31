@@ -429,3 +429,20 @@ export async function setPermissionGroupAssignments(id: string, groupIds: string
 export async function listPermissionAuditLog(): Promise<PermissionAuditEntry[]> {
   return restRequest('rpc/list_permission_audit_log', { method: 'POST', body: '{}' })
 }
+
+
+export type ProtectedAccountOption = {
+  profile_id: string
+  display_name: string
+  rank_name: string
+  is_super_admin: boolean
+}
+export async function listSuperAdminAccountOptions(): Promise<ProtectedAccountOption[]> {
+  return restRequest('rpc/list_super_admin_account_options', { method: 'POST', body: '{}' })
+}
+export async function setSuperAdminAccount(profileId: string | null) {
+  return restRequest('rpc/set_super_admin_account', {
+    method: 'POST',
+    body: JSON.stringify({ target_profile_id: profileId }),
+  })
+}
