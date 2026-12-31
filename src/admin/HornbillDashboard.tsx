@@ -90,8 +90,8 @@ export default function HornbillDashboard() {
     return []
   }, [overview, tab])
 
-  if (loading) return <main className="min-h-[70vh] bg-slate-50 p-8"><p className="mx-auto max-w-5xl text-sm font-semibold text-slate-600">Loading Hornbill workspace…</p></main>
-  if (error && !overview) return <main className="min-h-[70vh] bg-slate-50 p-8"><section className="mx-auto max-w-3xl border border-red-200 bg-white p-6"><h1 className="text-xl font-extrabold">Hornbill unavailable</h1><p className="mt-2 text-sm text-red-700">{error}</p><a href="/account" className="mt-4 inline-flex underline">Return to account</a></section></main>
+  if (loading) return <main className="wyrp-page page-enter member-workspace"><div className="member-workspace__content"><p>Loading Hornbill workspace…</p></div></main>
+  if (error && !overview) return <main className="wyrp-page page-enter member-workspace"><div className="member-workspace__content"><section><h1>Hornbill unavailable</h1><p>{error}</p><a href="/account">Return to account</a></section></div></main>
 
   return <main className="wyrp-page page-enter member-workspace">
     <section className="member-workspace__hero">
