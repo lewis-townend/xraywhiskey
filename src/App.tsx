@@ -118,8 +118,15 @@ const reveal = {
 
 function App() {
   const [menuOpen, setMenuOpen] = useState(false)
+  const [openDropdown, setOpenDropdown] = useState<string | null>(null)
 
-  const closeMenu = () => setMenuOpen(false)
+  const closeMenu = () => {
+    setMenuOpen(false)
+    setOpenDropdown(null)
+  }
+  const toggleDropdown = (name: string) => {
+    setOpenDropdown((current) => current === name ? null : name)
+  }
 
   return (
     <main className="gov-shell gov-public min-h-screen bg-[#F5F7FA] text-[#08090B]">
@@ -144,8 +151,8 @@ function App() {
 
           <div className="desktop-navigation hidden items-center gap-7 md:flex">
             <a href="#about" className="nav-link">About</a>
-            <details className="nav-dropdown">
-              <summary>Our services <FontAwesomeIcon icon={faChevronDown} /></summary>
+            <details className="nav-dropdown" open={openDropdown === "services"}>
+              <summary onClick={(event) => { event.preventDefault(); toggleDropdown("services") }}>Our services <FontAwesomeIcon icon={faChevronDown} /></summary>
               <div className="nav-dropdown-panel" role="group" aria-label="Our services">
                 <a href="#services">All services</a>
                 <a href="#services">West Yorkshire Police</a>
@@ -154,8 +161,8 @@ function App() {
                 <a href="#services">Force Control Room</a>
               </div>
             </details>
-            <details className="nav-dropdown">
-              <summary>Join WYRP <FontAwesomeIcon icon={faChevronDown} /></summary>
+            <details className="nav-dropdown" open={openDropdown === "join"}>
+              <summary onClick={(event) => { event.preventDefault(); toggleDropdown("join") }}>Join WYRP <FontAwesomeIcon icon={faChevronDown} /></summary>
               <div className="nav-dropdown-panel" role="group" aria-label="Join WYRP">
                 <a href="#whitelist">Whitelisting</a>
                 <a href="#application">Application process</a>
@@ -189,8 +196,8 @@ function App() {
           <div className="border-t border-black/5 bg-[#F5F7FA] px-6 py-5 md:hidden">
             <div className="flex flex-col gap-5">
               <a href="#about" onClick={closeMenu} className="mobile-nav-link">About WYRP</a>
-              <details className="mobile-nav-dropdown">
-                <summary>Our services <FontAwesomeIcon icon={faChevronDown} /></summary>
+              <details className="mobile-nav-dropdown" open={openDropdown === "services"}>
+                <summary onClick={(event) => { event.preventDefault(); toggleDropdown("services") }}>Our services <FontAwesomeIcon icon={faChevronDown} /></summary>
                 <div>
                   <a href="#services" onClick={closeMenu}>All services</a>
                   <a href="#services" onClick={closeMenu}>West Yorkshire Police</a>
@@ -199,8 +206,8 @@ function App() {
                   <a href="#services" onClick={closeMenu}>Force Control Room</a>
                 </div>
               </details>
-              <details className="mobile-nav-dropdown">
-                <summary>Join WYRP <FontAwesomeIcon icon={faChevronDown} /></summary>
+              <details className="mobile-nav-dropdown" open={openDropdown === "join"}>
+                <summary onClick={(event) => { event.preventDefault(); toggleDropdown("join") }}>Join WYRP <FontAwesomeIcon icon={faChevronDown} /></summary>
                 <div>
                   <a href="#whitelist" onClick={closeMenu}>Whitelisting</a>
                   <a href="#application" onClick={closeMenu}>Application process</a>
