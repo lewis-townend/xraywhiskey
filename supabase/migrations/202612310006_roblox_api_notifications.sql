@@ -86,21 +86,27 @@ begin
     'rank', r.name,
     'rankSortId', r.sort_id,
     'permissionLevel', r.roblox_permission_level,
-    'permissions', (
-      select coalesce(jsonb_agg(distinct all_permissions.permission_key), '[]'::jsonb)
-      from (
-        select perm.permission_key
-        from public.rank_permissions rp
-        join public.permissions perm on perm.id = rp.permission_id
-        where rp.rank_id = r.id
-        union
-        select perm.permission_key
-        from public.profile_user_groups pug
-        join public.user_group_permissions ugp on ugp.user_group_id = pug.user_group_id
-        join public.permissions perm on perm.id = ugp.permission_id
-        where pug.profile_id = p.id
-      ) all_permissions
-    )
+    'permissions', case
+      when r.name = 'Web Developer' then (
+        select coalesce(jsonb_agg(perm.permission_key order by perm.permission_key), '[]'::jsonb)
+        from public.permissions perm
+      )
+      else (
+        select coalesce(jsonb_agg(distinct all_permissions.permission_key), '[]'::jsonb)
+        from (
+          select perm.permission_key
+          from public.rank_permissions rp
+          join public.permissions perm on perm.id = rp.permission_id
+          where rp.rank_id = r.id
+          union
+          select perm.permission_key
+          from public.profile_user_groups pug
+          join public.user_group_permissions ugp on ugp.user_group_id = pug.user_group_id
+          join public.permissions perm on perm.id = ugp.permission_id
+          where pug.profile_id = p.id
+        ) all_permissions
+      )
+    end
   )
   into result
   from public.profiles p
