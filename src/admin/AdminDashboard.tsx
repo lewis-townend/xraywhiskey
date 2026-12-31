@@ -220,8 +220,8 @@ export default function AdminDashboard() {
   if (loading) return <main className="gov-shell gov-admin grid min-h-screen place-items-center bg-[#f3f2f1] text-sm font-semibold text-slate-600"><div className="rounded-lg border-t-4 border-[#1d70b8] bg-white px-8 py-7 shadow-sm">Loading community dashboard…</div></main>
 
   return (
-    <main className="wyrp-page page-enter admin-page">
-      <a className="wyrp-skip-link" href="#admin-main-content">Skip to main content</a>
+    <main className="wyrp-page page-enter admin-page admin-layout">
+      <a className="wyrp-skip" href="#admin-main-content">Skip to main content</a>
       <aside className="admin-sidebar">
         <a href="/" className="mb-10 flex items-center gap-3 text-sm font-extrabold tracking-tight"><span className="grid h-10 w-10 place-items-center rounded-xl bg-blue-600 text-white">WY</span><span>WEST YORKSHIRE<br/><small className="text-[10px] tracking-[.2em] text-slate-400">ADMINISTRATION</small></span></a>
         <p className="mb-3 text-[10px] font-extrabold tracking-[.2em] text-slate-400">WORKSPACE</p>
