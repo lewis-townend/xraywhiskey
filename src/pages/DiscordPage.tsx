@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react'
 import { ArrowUpRight, Users, Globe2 } from 'lucide-react'
 import { getPublicDiscordInvites } from '../lib/supabase'
-import BackToTop from '../components/BackToTop'
+import BackToTop from '../components/BackToTop'\nimport { SiteFooter, SiteHeader } from '../components/SiteChrome'
 
 export default function DiscordPage() {
   const [links, setLinks] = useState({ members: '', public: '' })
   const [loading, setLoading] = useState(true)
   useEffect(() => { void getPublicDiscordInvites().then(setLinks).catch(() => {}).finally(() => setLoading(false)) }, [])
   return <main className="gov-shell gov-public min-h-screen bg-[#f5f7fa] text-[#0b0c0c]">
-    <header className="border-b border-slate-200 bg-white"><nav className="mx-auto flex max-w-5xl items-center justify-between px-6 py-5"><a href="/" className="font-extrabold tracking-tight">WEST YORKSHIRE ROLEPLAY</a><a href="/" className="text-sm font-bold text-blue-700 hover:underline">Back to website</a></nav></header>
+    <SiteHeader />
     <section className="discord-content">
       <p className="text-xs font-extrabold tracking-[.2em] text-blue-700">STAY CONNECTED</p>
       <h1 className="mt-4 text-4xl font-extrabold tracking-tight sm:text-5xl">Join our Discord community.</h1>
@@ -18,6 +18,6 @@ export default function DiscordPage() {
         <article className="discord-card"><div className="grid h-12 w-12 place-items-center rounded-xl bg-slate-100 text-slate-800"><Users size={24}/></div><h2 className="mt-6 text-2xl font-extrabold">Members Discord</h2><p className="mt-3 min-h-20 leading-7 text-slate-600">For approved WYRP members to stay connected and access member community spaces.</p><a href={links.members || undefined} target="_blank" rel="noreferrer" aria-disabled={!links.members || loading} className="mt-6 inline-flex items-center gap-2 rounded-lg bg-slate-900 px-5 py-3 font-bold text-white hover:bg-slate-700 aria-disabled:opacity-50">{loading?'Loading invite…':'Join members Discord'} <ArrowUpRight size={17}/></a></article>
       </div>
       {!loading && (!links.public || !links.members) && <p className="discord-notice">Discord invites have not been configured yet. Please contact a community administrator.</p>}
-    </section><BackToTop/>
+    </section><SiteFooter/><BackToTop/>
   </main>
 }
