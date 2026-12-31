@@ -439,3 +439,22 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
 .gov-public #home .hero-status-card .text-blue-600 {
   color: #1d70b8 !important;
 }
+
+
+/* Consistent typography across public, account, admin and Discord pages. */
+.gov-shell .font-black,
+.gov-shell .font-extrabold,
+.gov-shell h1,
+.gov-shell h2,
+.gov-shell h3 {
+  font-weight: 700 !important;
+}
+.gov-shell .font-bold { font-weight: 700 !important; }
+.gov-shell .font-semibold { font-weight: 600 !important; }
+.gov-shell .font-medium { font-weight: 500 !important; }
+.gov-shell h1 { letter-spacing: -.02em; }
+.gov-shell h2 { letter-spacing: -.015em; }
+.gov-shell h3 { letter-spacing: -.01em; }
+.gov-shell small,
+.gov-shell .text-xs { font-weight: 500; }
+.gov-shell .section-label { font-weight: 700; }
