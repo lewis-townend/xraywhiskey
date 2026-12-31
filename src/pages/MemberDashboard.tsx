@@ -17,8 +17,8 @@ export default function MemberDashboard() {
   if(!getSession()){window.location.href='/account';return}
   Promise.all([getMyProfile(),listNewsArticles('members')]).then(([member,articles])=>{setProfile(member);setNews(articles)}).catch(e=>setError(e instanceof Error?e.message:'Dashboard could not be loaded.')).finally(()=>setLoading(false))
  },[])
- if(loading)return <div className="wyrp-page"><SiteHeader/><main id="main-content" className="wyrp-main"><h1>Member dashboard</h1><p>Loading your member dashboard…</p></main><SiteFooter/></div>
- return <div className="wyrp-page page-enter"><SiteHeader/><main id="main-content" className="wyrp-main wyrp-main--wide">
+ if(loading)return <div className="wyrp-page"><main id="main-content" className="wyrp-main"><h1>Member dashboard</h1><p>Loading your member dashboard…</p></main><SiteFooter/></div>
+ return <div className="wyrp-page page-enter"><main id="main-content" className="wyrp-main wyrp-main--wide">
   <nav className="wyrp-breadcrumb"><a href="/">Home</a> / Member dashboard</nav>
   <p className="wyrp-caption">MEMBER SERVICES</p><h1>Welcome back, {profile?.display_name||'member'}.</h1>
   <section className="member-welcome"><p>Your community at a glance. Keep up with the latest updates and everything happening across WYRP.</p><p><strong>Current rank:</strong> {profile?.ranks?.name||'Member'}</p><a className="wyrp-button" href="/profile"><UserRound size={17} className="inline"/> View your profile</a></section>
