@@ -239,3 +239,45 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
 .gov-public #whitelist .section-label,
 .gov-public #whitelist .section-heading .text-blue-400 { color: #93c5fd !important; }
 .back-to-top-progress { background: #1d70b8 !important; }
+
+
+/* Application call-to-action: calm, high-contrast service styling */
+.gov-public #application .application-cta {
+  margin-top: 3rem !important;
+  padding: 2.5rem 2rem !important;
+  border: 1px solid #505a5f !important;
+  border-left: 8px solid #1d70b8 !important;
+  border-radius: 0 !important;
+  background: #0b0c0c !important;
+  color: #fff !important;
+  text-align: left !important;
+}
+.gov-public #application .application-cta > p:first-child {
+  color: #b1d7ee !important;
+}
+.gov-public #application .application-cta > h2 {
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  color: #fff !important;
+}
+.gov-public #application .application-cta > p:not(:first-child) {
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  color: #e5e7eb !important;
+}
+.gov-public #application .application-cta > a {
+  margin-top: 1.5rem !important;
+  border-radius: 0 !important;
+  background: #fff !important;
+  color: #003078 !important;
+  box-shadow: 0 2px 0 #b1b4b6;
+}
+.gov-public #application .application-cta > a:hover {
+  background: #f3f2f1 !important;
+  color: #0b0c0c !important;
+}
+@media (max-width: 640px) {
+  .gov-public #application .application-cta {
+    padding: 2rem 1.25rem !important;
+  }
+}
