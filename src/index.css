@@ -547,3 +547,53 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
 @media (prefers-reduced-motion: reduce) {
   .gov-admin section article:hover,.gov-admin aside nav button:hover { transform: none !important; }
 }
+
+
+/* GOV.UK-inspired admin and profile: restrained colour, clear hierarchy, modest rounding. */
+.gov-admin aside {
+  width: 264px !important; background: #f3f2f1 !important; color: #0b0c0c !important;
+  border-right: 1px solid #b1b4b6 !important; box-shadow: none !important;
+}
+.gov-admin aside a,.gov-admin aside p,.gov-admin aside button { color: #0b0c0c !important; }
+.gov-admin aside small { color: #505a5f !important; }
+.gov-admin aside a > span:first-child { background: #1d70b8 !important; border-radius: 6px !important; box-shadow: none !important; }
+.gov-admin aside nav button {
+  border-radius: 6px !important; color: #1d70b8 !important;
+  text-decoration: underline; text-underline-offset: 3px;
+}
+.gov-admin aside nav button:hover { background: #e8f1f8 !important; color: #003078 !important; }
+.gov-admin aside nav button[class*="bg-blue-50"] {
+  background: #dbeaf4 !important; color: #0b0c0c !important;
+  box-shadow: inset 4px 0 #1d70b8 !important; text-decoration: none;
+}
+.gov-admin aside > div:last-child { border-color: #b1b4b6 !important; }
+.gov-admin aside > div:last-child > div {
+  background: #fff !important; border: 1px solid #b1b4b6 !important; border-radius: 6px !important;
+}
+.gov-admin aside > div:last-child > div p:first-child { color: #0b0c0c !important; }
+.gov-admin aside > div:last-child > div p:last-child { color: #1d70b8 !important; }
+.gov-admin aside > div:last-child > button { color: #1d70b8 !important; border-radius: 6px !important; }
+.gov-admin aside > div:last-child > button:hover { background: #e8f1f8 !important; }
+.gov-admin section article,.gov-admin section form,.gov-admin section [class*="rounded-2xl"] {
+  border-radius: 6px !important; box-shadow: 0 1px 2px rgba(11,12,12,.08) !important;
+}
+.gov-admin section article:hover { transform: none; box-shadow: 0 2px 5px rgba(11,12,12,.12) !important; }
+.gov-admin section button,.gov-admin > div > header button,.gov-admin > div > header a { border-radius: 6px !important; }
+.gov-admin section button[class*="bg-blue-600"] { background: #00703c !important; }
+.gov-admin section button[class*="bg-blue-600"]:hover { background: #005a30 !important; }
+.gov-admin section input,.gov-admin section textarea { border-radius: 4px !important; }
+.gov-admin section input:focus,.gov-admin section textarea:focus {
+  outline: 3px solid #ffdd00 !important; outline-offset: 0 !important; border-color: #0b0c0c !important;
+}
+.gov-admin section button:focus-visible,.gov-admin a:focus-visible {
+  outline: 3px solid #ffdd00 !important; outline-offset: 2px !important; box-shadow: 0 0 0 2px #0b0c0c !important;
+}
+.gov-admin > div > header p { color: #1d70b8 !important; }
+.gov-profile { padding-top: 2rem; }
+.gov-profile section { border-radius: 6px !important; box-shadow: 0 1px 2px rgba(11,12,12,.08); }
+.gov-profile button { border-radius: 6px !important; }
+.gov-profile input,.gov-profile select,.gov-profile textarea { border-radius: 4px !important; }
+.gov-profile input:focus,.gov-profile select:focus,.gov-profile textarea:focus,.gov-profile button:focus-visible,.gov-profile a:focus-visible {
+  outline: 3px solid #ffdd00 !important; outline-offset: 0 !important; border-color: #0b0c0c !important;
+}
+.gov-profile button:disabled { cursor: not-allowed; }
