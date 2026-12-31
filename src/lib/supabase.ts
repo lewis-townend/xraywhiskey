@@ -157,7 +157,7 @@ async function restRequest(path: string, options: RequestInit = {}) {
 export async function getMyPermissions(): Promise<string[]> {
   const profile = await getMyProfile()
   if (!profile?.rank_id) return []
-  if (profile.ranks?.name === 'Web Developer') return ['ranks.read', 'ranks.create', 'ranks.update', 'ranks.delete', 'members.read', 'members.update', 'pages.manage', 'features.manage', 'configuration.manage', 'settings.manage']
+  if (profile.ranks?.name === 'Web Developer') return ['ranks.read', 'ranks.create', 'ranks.update', 'ranks.delete', 'members.read', 'members.update', 'pages.manage', 'features.manage', 'configuration.manage', 'settings.manage', 'notifications.send']
   const rankRows = await restRequest(`rank_permissions?select=permissions(permission_key)&rank_id=eq.${profile.rank_id}`)
   const memberships = await restRequest(`profile_user_groups?select=user_group_id&profile_id=eq.${profile.id}`)
   const groupIds = memberships.map((row: { user_group_id: string }) => row.user_group_id)
@@ -271,5 +271,18 @@ export async function listPrivacyRequests(): Promise<(PrivacyRequest & { profile
 export async function setPrivacyRequestStatus(id: string, status: PrivacyRequest['status']) {
   return restRequest('rpc/update_privacy_request_status', {
     method: 'POST', body: JSON.stringify({ request_id: id, new_status: status }),
+  })
+}
+
+
+export async function sendRobloxNotification(robloxUserId: string, style: number, title: string, description: string) {
+  return restRequest('rpc/queue_roblox_notification', {
+    method: 'POST',
+    body: JSON.stringify({
+      target_roblox_user_id: robloxUserId.trim(),
+      notification_style: style,
+      notification_title: title.trim(),
+      notification_description: description.trim(),
+    }),
   })
 }
