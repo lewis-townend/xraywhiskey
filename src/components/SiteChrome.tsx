@@ -48,7 +48,7 @@ export function SiteHeader() {
   }
   const isAdminArea = window.location.pathname.startsWith('/admin') || window.location.pathname.startsWith('/hr/') || window.location.pathname.startsWith('/hornbill')
   const has = (...keys: string[]) => keys.some(key => permissions.includes(key))
-  const canSeeHr = has('hr.view', 'hr.reviewer', 'cot.reviewer')
+  const canSeeHr = has('hr.view', 'hr.reviewer', 'cot.reviewer', 'members.read')
   const canSeeHornbill = has('hornbill.access', 'web.dev', 'super.admin')
   const canManageAccess = has('permission.edit', 'usergroup.manage')
   const links = [['Home','/'],['News','/news'],['Discord','/discord'],['Members','/members'],['Engageats','/engageats'],['Member login','/account']]
