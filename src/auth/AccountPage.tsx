@@ -65,7 +65,7 @@ export default function AccountPage() {
                 <p className="text-xs font-semibold uppercase tracking-wider text-gray-400">Current rank</p>
                 <p className="mt-1 font-bold">{profile.ranks?.name ?? 'Pending setup'}</p>
               </div>
-              <a href="/admin" className="mt-7 block w-full rounded-xl bg-[#2563EB] px-5 py-3 text-center text-sm font-bold text-white hover:bg-blue-700">Open community dashboard</a>
+              <a href="/profile" className="mt-7 block w-full rounded-xl bg-[#00703c] px-5 py-3 text-center text-sm font-bold text-white hover:bg-green-800">View your profile</a>\n              <a href="/admin" className="mt-3 block w-full rounded-xl border border-slate-300 px-5 py-3 text-center text-sm font-bold text-slate-700 hover:bg-slate-50">Open community dashboard</a>
               <button onClick={logout} className="mt-3 w-full rounded-xl border border-gray-200 px-5 py-3 text-sm font-bold hover:bg-gray-50">Sign out</button>
             </>
           ) : (
