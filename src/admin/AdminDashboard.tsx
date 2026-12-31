@@ -166,7 +166,7 @@ export default function AdminDashboard() {
     { id: 'settings' as const, label: 'Settings', icon: Link2, show: can('settings.manage') },
   ].filter(item => item.show), [permissions])
 
-  if (loading) return <div className="grid min-h-screen place-items-center bg-[#f5f7fa] text-sm font-semibold text-slate-500">Loading community dashboard…</div>
+  if (loading) return <main className="gov-shell gov-admin grid min-h-screen place-items-center bg-[#f3f2f1] text-sm font-semibold text-slate-600"><div className="rounded-lg border-t-4 border-[#1d70b8] bg-white px-8 py-7 shadow-sm">Loading community dashboard…</div></main>
 
   return (
     <main className="gov-shell gov-admin min-h-screen bg-[#f5f7fa] text-slate-900">
