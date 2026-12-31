@@ -75,7 +75,9 @@ export default function ApplyPage() {
     if (!session) return
     const refreshNotifications = () => {
       if (document.visibilityState === 'visible') {
-        loadApplications().catch(() => {})
+        listMyRecruitmentNotifications()
+          .then(rows => setNotifications(rows.filter(item => item.notification_type !== 'reviewer_action')))
+          .catch(() => {})
       }
     }
     const timer = window.setInterval(refreshNotifications, 45000)
