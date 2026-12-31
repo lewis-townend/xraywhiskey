@@ -138,3 +138,123 @@ a:hover { color: var(--gov-blue-dark); text-decoration-thickness: 3px; }
 @media (prefers-reduced-motion:reduce) {
   *,*::before,*::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
 }
+
+
+/* WYRP visual repair: scoped overrides replace conflicting legacy utility styles. */
+:root {
+  --gov-blue: var(--wyrp-link);
+  --gov-blue-dark: var(--wyrp-link-dark);
+  --gov-green: var(--wyrp-action);
+  --gov-green-dark: var(--wyrp-action-dark);
+  --gov-focus: var(--wyrp-focus);
+}
+
+/* Homepage masthead: preserve white-on-black contrast and give navigation room. */
+.gov-public#home > header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  width: 100%;
+  background: #0b0c0c !important;
+  color: #fff !important;
+  border-bottom: 1px solid #343a40 !important;
+  backdrop-filter: none !important;
+}
+.gov-public#home > header > nav {
+  width: min(100% - 2.5rem, 1200px);
+  min-height: 76px;
+  margin-inline: auto;
+  padding: 0 !important;
+  gap: clamp(1rem, 2vw, 2rem);
+}
+.gov-public#home > header a,
+.gov-public#home > header a:visited,
+.gov-public#home > header a:hover {
+  color: #fff !important;
+}
+.gov-public#home > header a:focus-visible {
+  color: #0b0c0c !important;
+}
+.gov-public#home > header a[href]:not(:first-child) {
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+}
+.gov-public#home > header a[href]:not(:first-child):hover {
+  text-decoration-thickness: 3px;
+}
+.gov-public#home > header nav > a:last-child {
+  background: var(--wyrp-action) !important;
+  color: #fff !important;
+  padding: .8rem 1.1rem;
+  text-decoration: none;
+}
+.gov-public#home > header nav > a:last-child:hover {
+  background: var(--wyrp-action-dark) !important;
+}
+.gov-public#home > header button {
+  border: 2px solid #fff !important;
+  background: transparent !important;
+  color: #fff !important;
+}
+
+/* Improve readability without flattening the page's content hierarchy. */
+.gov-public#home {
+  overflow: clip !important;
+  color: #0b0c0c !important;
+}
+.gov-public#home > section {
+  scroll-margin-top: 5rem;
+}
+.gov-public#home > section p {
+  color: #505a5f;
+}
+.gov-public#home > section h1,
+.gov-public#home > section h2,
+.gov-public#home > section h3 {
+  color: #0b0c0c !important;
+}
+.gov-public#home > section a:not([class*="bg-"]) {
+  color: var(--wyrp-link) !important;
+}
+.gov-public#home > section:first-of-type {
+  background: #fff !important;
+}
+.gov-public#home > section:nth-of-type(even) {
+  background: #f3f2f1 !important;
+}
+.gov-public#home > section article {
+  background: #fff !important;
+  border: 1px solid #b1b4b6 !important;
+  border-top: 4px solid var(--wyrp-accent) !important;
+  box-shadow: none !important;
+}
+.gov-public#home > section article p {
+  color: #505a5f !important;
+}
+.gov-public#home > section a[class*="bg-"] {
+  background: var(--wyrp-action) !important;
+  color: #fff !important;
+  border-radius: 0 !important;
+  box-shadow: 0 2px 0 #002d18 !important;
+}
+.gov-public#home > section a[class*="bg-"]:hover {
+  background: var(--wyrp-action-dark) !important;
+}
+.gov-public#home > footer {
+  background: #f3f2f1 !important;
+  border-top: 1px solid #b1b4b6 !important;
+}
+.gov-public#home > footer a {
+  color: var(--wyrp-link) !important;
+}
+@media (max-width: 1023px) {
+  .gov-public#home > header > nav {
+    min-height: 68px;
+  }
+}
+@media (max-width: 767px) {
+  .gov-public#home > header > nav {
+    width: calc(100% - 2rem);
+    padding-block: .65rem !important;
+  }
+}
