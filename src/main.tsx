@@ -12,6 +12,7 @@ import ApplyPage from './pages/ApplyPage'
 import NewsPage from './pages/NewsPage'
 import ProfilePage from './pages/ProfilePage'
 import BackToTop from './components/BackToTop'
+import { SiteHeader } from './components/SiteChrome'
 import './index.css'
 
 const requestedRoute = window.location.pathname.replace(/\/$/, '') || '/'
@@ -22,6 +23,7 @@ const route = window.location.pathname.replace(/\/$/, '') || '/'
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <>
+      <SiteHeader />
       {route === '/account' ? <AccountPage /> : route === '/profile' ? <ProfilePage /> : route === '/admin/news' ? <NewsAdminPage /> : route === '/admin/permissions' ? <PermissionAdminPage /> : route === '/hr/engageats' ? <RecruitmentAdminPage /> : route === '/admin' ? <AdminDashboard /> : route === '/discord' ? <DiscordPage /> : route === '/engageats' ? <ApplyPage /> : route === '/members' ? <MemberDashboard /> : route === '/news' ? <NewsPage /> : <App />}
       <BackToTop />
     </>
