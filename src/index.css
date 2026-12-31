@@ -736,3 +736,123 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
   .gov-profile button:not(:disabled) { transition: none !important; }
   .gov-profile button:not(:disabled):hover { transform: none !important; }
 }
+
+
+/* Final page alignment: use the same WYRP homepage palette and geometry. */
+.gov-admin,
+.gov-profile {
+  background: #f3f2f1 !important;
+  color: #0b0c0c !important;
+}
+.gov-admin aside {
+  background: #0b0c0c !important;
+  color: #fff !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.gov-admin aside a,
+.gov-admin aside p,
+.gov-admin aside button,
+.gov-admin aside small { color: #fff !important; }
+.gov-admin aside nav button { border-radius: 2px !important; }
+.gov-admin aside nav button:hover,
+.gov-admin aside nav button[class*="bg-blue-50"] {
+  background: #1d70b8 !important;
+  color: #fff !important;
+  box-shadow: none !important;
+}
+.gov-admin aside > div:last-child > div { background: #202a30 !important; border: 0 !important; }
+.gov-admin > div > header {
+  background: #0b0c0c !important;
+  color: #fff !important;
+  border: 0 !important;
+  box-shadow: inset 0 -1px rgba(255,255,255,.18) !important;
+}
+.gov-admin > div > header h1,
+.gov-admin > div > header p { color: #fff !important; }
+.gov-admin > div > header button,
+.gov-admin > div > header a {
+  color: #fff !important;
+  border-color: rgba(255,255,255,.3) !important;
+  border-radius: 2px !important;
+}
+.gov-admin > div > div[class*="md:hidden"] { background: #0b0c0c !important; }
+.gov-admin > div > div[class*="md:hidden"] button {
+  border-radius: 2px !important;
+}
+.gov-admin section article,
+.gov-admin section form,
+.gov-admin section [class*="rounded-2xl"] {
+  border-radius: 2px !important;
+  box-shadow: 0 2px 0 rgba(11,12,12,.12) !important;
+  border-color: rgba(11,12,12,.12) !important;
+}
+.gov-admin section button,
+.gov-admin section a[class*="bg-"] {
+  border-radius: 2px !important;
+}
+.gov-admin section button[class*="bg-blue-600"],
+.gov-admin section button[class*="bg-emerald-600"] {
+  background: #00703c !important;
+  box-shadow: 0 2px 0 #002d18 !important;
+}
+.gov-admin section button[class*="bg-blue-600"]:hover,
+.gov-admin section button[class*="bg-emerald-600"]:hover {
+  background: #005a30 !important;
+}
+.gov-admin section input,
+.gov-admin section textarea,
+.gov-admin section select { border-radius: 0 !important; }
+.gov-admin section table th { background: #f3f2f1 !important; }
+.gov-admin section table tbody tr:hover { background: #eaf3f8 !important; }
+
+.gov-profile {
+  padding-top: 0 !important;
+  padding-bottom: 3rem !important;
+}
+.gov-profile > div { max-width: 896px !important; padding-top: 2rem; }
+.gov-profile > div > a:first-child {
+  color: #1d70b8 !important;
+  font-size: 16px;
+}
+.gov-profile > div > header {
+  border: 0 !important;
+  border-left: 8px solid #1d70b8 !important;
+  border-radius: 0 !important;
+  background: #fff !important;
+  color: #0b0c0c !important;
+  box-shadow: 0 2px 0 rgba(11,12,12,.12) !important;
+}
+.gov-profile > div > header p,
+.gov-profile > div > header h1,
+.gov-profile > div > header > p:last-child { color: #0b0c0c !important; }
+.gov-profile > div > header p:first-child { color: #1d70b8 !important; }
+.gov-profile section {
+  border: 0 !important;
+  border-top: 6px solid #1d70b8 !important;
+  border-radius: 0 !important;
+  background: #fff !important;
+  box-shadow: 0 2px 0 rgba(11,12,12,.12) !important;
+}
+.gov-profile section h2 { color: #0b0c0c !important; }
+.gov-profile section svg { color: #1d70b8 !important; }
+.gov-profile button:not(:disabled) {
+  border-radius: 2px !important;
+  background: #00703c !important;
+  box-shadow: 0 2px 0 #002d18 !important;
+}
+.gov-profile button:not(:disabled):hover { background: #005a30 !important; }
+.gov-profile input,
+.gov-profile select,
+.gov-profile textarea { border-radius: 0 !important; }
+.gov-profile input:focus,
+.gov-profile select:focus,
+.gov-profile textarea:focus {
+  outline: 3px solid #ffdd00 !important;
+  outline-offset: 0 !important;
+  box-shadow: inset 0 0 0 2px #0b0c0c !important;
+}
+@media (max-width: 767px) {
+  .gov-profile { padding: 0 1.25rem 2rem !important; }
+  .gov-profile > div { padding-top: 1.25rem; }
+}
