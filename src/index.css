@@ -281,3 +281,143 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
     padding: 2rem 1.25rem !important;
   }
 }
+
+/* Motion polish — restrained, responsive and accessible */
+.gov-public {
+  --motion-ease: cubic-bezier(.22,1,.36,1);
+}
+.gov-public > header {
+  transition: box-shadow .25s ease, background-color .25s ease;
+}
+.gov-public > header nav > a:first-child img {
+  transition: transform .35s var(--motion-ease), filter .35s ease;
+}
+.gov-public > header nav > a:first-child:hover img {
+  transform: rotate(-5deg) scale(1.06);
+  filter: drop-shadow(0 3px 8px rgba(255,255,255,.18));
+}
+.gov-public #home {
+  isolation: isolate;
+  background-image: radial-gradient(ellipse at 82% 18%, rgba(255,255,255,.13), transparent 38%),
+                    linear-gradient(125deg, #155a96 0%, #1d70b8 52%, #155a96 100%);
+  background-size: 160% 160%;
+  animation: hero-colour-drift 18s ease-in-out infinite alternate;
+}
+.gov-public #home .hero-glow {
+  display: block;
+  position: absolute;
+  width: min(42vw, 560px);
+  aspect-ratio: 1;
+  right: -8%;
+  top: 8%;
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,255,255,.09), transparent 68%);
+  animation: hero-orbit 16s ease-in-out infinite alternate;
+}
+.gov-public #home .hero-glow::before,
+.gov-public #home .hero-glow::after {
+  content: "";
+  position: absolute;
+  inset: 12%;
+  border: 1px solid rgba(255,255,255,.09);
+  border-radius: 50%;
+}
+.gov-public #home .hero-glow::after { inset: 25%; }
+.gov-public #home .primary-button,
+.gov-public #home .secondary-button,
+.gov-public #application .application-cta > a {
+  transition: transform .22s var(--motion-ease), box-shadow .22s ease, background-color .18s ease;
+}
+.gov-public #home .primary-button:hover,
+.gov-public #home .secondary-button:hover,
+.gov-public #application .application-cta > a:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 5px 0 rgba(0,0,0,.22);
+}
+.gov-public section:not(#home) .section-label {
+  display: inline-block;
+  transition: letter-spacing .25s ease;
+}
+.gov-public section:not(#home):hover .section-label { letter-spacing: .1em; }
+.gov-public section article,
+.gov-public section [class*="border-t"][class*="pt-7"],
+.gov-public #application .application-cta {
+  transition: transform .28s var(--motion-ease), box-shadow .28s ease, border-color .2s ease;
+}
+.gov-public section article:hover,
+.gov-public section [class*="border-t"][class*="pt-7"]:hover {
+  transform: translateY(-5px);
+}
+.gov-public #application .application-cta {
+  position: relative;
+  overflow: hidden;
+}
+.gov-public #application .application-cta::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 -45%;
+  width: 28%;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.07), transparent);
+  transform: skewX(-18deg);
+  animation: cta-sheen 8s ease-in-out infinite;
+}
+.gov-public footer a { transition: color .18s ease, transform .18s ease; }
+.gov-public footer a:hover { transform: translateY(-2px); }
+.gov-admin aside { transition: background-color .2s ease; }
+.gov-admin aside nav button { transition: transform .18s ease, background-color .18s ease; }
+.gov-admin aside nav button:hover { transform: translateX(3px); }
+.gov-admin section article,
+.gov-admin section form {
+  transition: transform .22s var(--motion-ease), box-shadow .22s ease;
+}
+.gov-admin section article:hover {
+  box-shadow: 0 5px 18px rgba(11,12,12,.07) !important;
+}
+.gov-admin > div > header button,
+.gov-admin > div > header a {
+  transition: transform .18s ease, background-color .18s ease;
+}
+.gov-admin > div > header button:hover,
+.gov-admin > div > header a:hover { transform: translateY(-2px); }
+.gov-account > div > div {
+  animation: account-card-enter .55s var(--motion-ease) both;
+}
+.gov-account > div > div > div:first-child {
+  transition: transform .25s var(--motion-ease);
+}
+.gov-account > div > div > div:first-child:hover { transform: rotate(-5deg) scale(1.05); }
+@keyframes hero-colour-drift {
+  from { background-position: 0% 50%; }
+  to { background-position: 100% 50%; }
+}
+@keyframes hero-orbit {
+  from { transform: translate3d(0,0,0) rotate(0deg) scale(.96); }
+  to { transform: translate3d(-18px,14px,0) rotate(9deg) scale(1.04); }
+}
+@keyframes cta-sheen {
+  0%, 68% { left: -45%; opacity: 0; }
+  74% { opacity: 1; }
+  88%, 100% { left: 130%; opacity: 0; }
+}
+@keyframes account-card-enter {
+  from { opacity: 0; transform: translateY(18px) scale(.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .gov-shell section article:nth-of-type(2n) { animation-delay: .07s; }
+  .gov-shell section article:nth-of-type(3n) { animation-delay: .13s; }
+  .gov-shell section article:nth-of-type(4n) { animation-delay: .19s; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gov-public #home,
+  .gov-public #home .hero-glow,
+  .gov-public #application .application-cta::after { animation: none !important; }
+  .gov-public section article:hover,
+  .gov-public section [class*="border-t"][class*="pt-7"]:hover,
+  .gov-admin aside nav button:hover,
+  .gov-admin > div > header button:hover,
+  .gov-admin > div > header a:hover,
+  .gov-public footer a:hover { transform: none !important; }
+}
