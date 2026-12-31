@@ -38,7 +38,7 @@ a:hover { color: var(--gov-blue-dark); text-decoration-thickness: 3px; }
 }
 .wyrp-site-header > div,.gov-public > header nav {
   width: min(100% - 2rem, var(--gov-width)); min-height: 64px; margin-inline: auto;
-  display: flex; align-items: center; justify-content: space-between; gap: 1.5rem;
+  align-items: center; justify-content: space-between; gap: 1.5rem;
 }
 .wyrp-site-header a,.gov-public > header nav a { color: #fff !important; }
 .wyrp-site-brand { display:flex; align-items:center; gap:.75rem; color:#fff !important; font-weight:700; text-decoration:none !important; line-height:1.2; }
@@ -48,7 +48,7 @@ a:hover { color: var(--gov-blue-dark); text-decoration-thickness: 3px; }
 .wyrp-site-header nav a:hover,.gov-public > header nav a:hover { text-decoration-thickness:3px; }
 .wyrp-skip-link { position:absolute; z-index:100; top:-100px; left:1rem; padding:.75rem 1rem; background:var(--gov-focus); color:var(--gov-black) !important; font-weight:700; }
 .wyrp-skip-link:focus { top:1rem; }
-.gov-shell main:not(#home) { animation: gov-page-enter .24s ease-out both; }
+.gov-shell:not(#home) { animation: gov-page-enter .24s ease-out both; }
 .gov-shell h1,.gov-shell h2,.gov-shell h3 { color:var(--gov-black); font-weight:700 !important; letter-spacing:-.02em; }
 .gov-shell h1 { font-size:clamp(2rem,4vw,3rem); line-height:1.12; }
 .gov-shell h2 { font-size:clamp(1.4rem,3vw,2rem); line-height:1.2; }
