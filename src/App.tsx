@@ -20,6 +20,7 @@ import {
   faClock,
 } from '@fortawesome/free-solid-svg-icons'
 import logo from './assets/logo.png'
+import BackToTop from './components/BackToTop'
 
 const DISCORD_URL = 'https://discord.gg/REPLACE_ME'
 
@@ -525,6 +526,7 @@ function App() {
           <p className="text-xs text-gray-400">© {new Date().getFullYear()} West Yorkshire Roleplay.</p>
         </div>
       </footer>
+      <BackToTop />
     </main>
   )
 }
