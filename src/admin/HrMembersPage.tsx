@@ -4,7 +4,6 @@ import { getMyPermissions, getSession, listMembers, type CommunityMember } from 
 
 export default function HrMembersPage() {
   const [members, setMembers] = useState<CommunityMember[]>([])
-  const [permissions, setPermissions] = useState<string[]>([])
   const [query, setQuery] = useState('')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -12,7 +11,7 @@ export default function HrMembersPage() {
     setLoading(true); setError('')
     try {
       const [myPermissions, rows] = await Promise.all([getMyPermissions(), listMembers()])
-      setPermissions(myPermissions); setMembers(rows)
+      setMembers(rows)
       if (!myPermissions.some(key => ['hr.view','members.read','web.dev','super.admin'].includes(key))) throw new Error('HR member-directory access is required.')
     } catch (e) { setError(e instanceof Error ? e.message : 'Could not load the member directory.') }
     finally { setLoading(false) }
