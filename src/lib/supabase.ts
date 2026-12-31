@@ -123,6 +123,8 @@ export type CommunityRank = {
 export type CommunityMember = {
   id: string
   display_name: string
+  first_name?: string | null
+  last_name?: string | null
   rank_id: string | null
   roblox_id?: string | null
   created_at: string
@@ -596,5 +598,5 @@ export async function createHornbillOrganisationRecord(entity: 'services' | 'div
 }
 
 export async function listHrMembers(): Promise<CommunityMember[]> {
-  return restRequest('profiles?select=id,display_name,rank_id,created_at,last_online,ranks(name,sort_id),services(name),divisions(name)&order=display_name.asc')
+  return restRequest('profiles?select=id,display_name,first_name,last_name,rank_id,created_at,last_online,ranks(name,sort_id),services(name),divisions(name)&order=display_name.asc')
 }
