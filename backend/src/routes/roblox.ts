@@ -1,5 +1,6 @@
 import { Router } from 'express'
 import { timingSafeEqual } from 'node:crypto'
+import { rateLimit, ipKeyGenerator } from 'express-rate-limit'
 import { env } from '../config/env.js'
 
 const router = Router()
@@ -41,6 +42,21 @@ router.use((req, res, next) => {
   }
   next()
 })
+
+// Roblox polls once per player every few seconds, so use a per-player
+// limit rather than the much lower general website API limit.
+const robloxUserLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 500,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  keyGenerator: (req) => {
+    const userId = String(req.body?.userId ?? '')
+    return userId ? `roblox-user:${userId}` : `roblox-ip:${ipKeyGenerator(req.ip ?? '')}`
+  },
+})
+
+router.use(robloxUserLimiter)
 
 router.post('/permissions', async (req, res) => {
   const userId = String(req.body?.userId ?? '')
