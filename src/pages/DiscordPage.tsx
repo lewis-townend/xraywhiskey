@@ -2,13 +2,13 @@ import { useEffect, useState } from 'react'
 import { ArrowUpRight, Users, Globe2 } from 'lucide-react'
 import { getMyMemberDiscordInvite, getPublicDiscordInvites, getSession } from '../lib/supabase'
 import BackToTop from '../components/BackToTop'
-import { SiteFooter, SiteHeader } from '../components/SiteChrome'
+import { SiteFooter } from '../components/SiteChrome'
 
 export default function DiscordPage() {
   const [links,setLinks]=useState({members:'',public:''})
   const [loading,setLoading]=useState(true)
   useEffect(()=>{void Promise.all([getPublicDiscordInvites(), getSession() ? getMyMemberDiscordInvite() : Promise.resolve('')]).then(([publicLinks, members])=>setLinks({public:publicLinks.public,members})).catch(()=>{}).finally(()=>setLoading(false))},[])
-  return <div className="wyrp-page page-enter"><SiteHeader/><main id="main-content" className="wyrp-main">
+  return <div className="wyrp-page page-enter"><main id="main-content" className="wyrp-main">
     <nav className="wyrp-breadcrumb"><a href="/">Home</a> / Discord</nav>
     <p className="wyrp-caption">WEST YORKSHIRE ROLEPLAY</p><h1>Discord community</h1>
     <p className="wyrp-lead">Our Discord servers are where visitors and members can connect with the community.</p>
