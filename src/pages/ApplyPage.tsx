@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
-import { ArrowRight, ClipboardList } from 'lucide-react'
+import { ArrowRight, Bell, ClipboardList } from 'lucide-react'
 import { SiteFooter, SiteHeader } from '../components/SiteChrome'
 import {
   addRecruitmentApplicationComment, getSession, listRecruitmentApplications,
-  listRecruitmentApplicationComments, listRecruitmentApplicationHistory, submitRecruitmentApplication,
+  listRecruitmentApplicationComments, listRecruitmentApplicationHistory, listMyRecruitmentNotifications,
+  markRecruitmentNotificationRead, submitRecruitmentApplication,
 } from '../lib/supabase'
-import type { RecruitmentApplication, RecruitmentApplicationComment, RecruitmentApplicationHistoryEntry } from '../lib/supabase'
+import type { RecruitmentApplication, RecruitmentApplicationComment, RecruitmentApplicationHistoryEntry, RecruitmentNotification } from '../lib/supabase'
 
 const stageLabels: Record<string, string> = {
   submitted: 'Submitted',
@@ -22,6 +23,7 @@ export default function ApplyPage() {
   const [comments, setComments] = useState<RecruitmentApplicationComment[]>([])
   const [history, setHistory] = useState<RecruitmentApplicationHistoryEntry[]>([])
   const [previousHistory, setPreviousHistory] = useState<Record<string, RecruitmentApplicationHistoryEntry[]>>({})
+  const [notifications, setNotifications] = useState<RecruitmentNotification[]>([])
   const [newComment, setNewComment] = useState('')
   const [service, setService] = useState('')
   const [robloxName, setRobloxName] = useState('')
@@ -40,7 +42,8 @@ export default function ApplyPage() {
 
   async function loadApplications() {
     if (!session) return
-    const rows = await listRecruitmentApplications()
+    const [rows, notificationRows] = await Promise.all([listRecruitmentApplications(), listMyRecruitmentNotifications()])
+    setNotifications(notificationRows)
     const mine = rows.filter(item => item.applicant_profile_id === session.user.id)
     setApplications(mine)
     const closed = mine.filter(item => item.stage === 'accepted' || item.stage === 'rejected')
@@ -67,6 +70,13 @@ export default function ApplyPage() {
       .catch(e => setError(e instanceof Error ? e.message : 'Your applications could not be loaded.'))
       .finally(() => setLoading(false))
   }, [])
+
+  async function markNotificationRead(id: string) {
+    try {
+      await markRecruitmentNotificationRead(id)
+      setNotifications(current => current.map(item => item.id === id ? { ...item, read_at: item.read_at ?? new Date().toISOString() } : item))
+    } catch (e) { setError(e instanceof Error ? e.message : 'The notification could not be marked as read.') }
+  }
 
   async function sendApplicantComment(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -126,6 +136,14 @@ export default function ApplyPage() {
       </section> : <>
         {error && <p className="wyrp-alert" role="alert">{error}</p>}
         {notice && <p className="wyrp-alert" role="status">{notice}</p>}
+        {!loading && notifications.length > 0 && <section className="wyrp-panel mt-6" aria-labelledby="application-notifications-heading">
+          <h2 id="application-notifications-heading" className="flex items-center gap-2"><Bell size={19}/> Application notifications</h2>
+          <p className="mt-1 text-sm text-slate-600">{notifications.filter(item => !item.read_at).length} unread notification(s)</p>
+          <ul className="mt-4 space-y-2">{notifications.map(item => <li key={item.id} className={`border p-3 ${item.read_at ? 'border-slate-200' : 'border-blue-300 bg-blue-50'}`}>
+            <div className="flex flex-wrap items-start justify-between gap-3"><div className="min-w-0"><p className="font-bold text-sm">{item.title}</p><p className="mt-1 text-sm">{item.message}</p><p className="mt-1 text-xs text-slate-500">{new Date(item.created_at).toLocaleString()}</p></div>
+            {!item.read_at && <button type="button" onClick={() => void markNotificationRead(item.id)} className="text-sm font-bold text-blue-800 underline">Mark as read</button>}</div>
+          </li>)}</ul>
+        </section>}
         {loading ? <p>Loading your applications…</p> : <>
           {activeApplication && <section className="wyrp-panel mt-6">
             <h2>Your current application</h2>
