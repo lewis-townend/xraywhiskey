@@ -452,6 +452,7 @@ export type RecruitmentStage = 'submitted' | 'cot_review' | 'hr_review' | 'inter
 export type RecruitmentApplication = {
   id: string
   applicant_profile_id: string
+  applicant_name: string
   application_data: Record<string, unknown>
   stage: RecruitmentStage
   created_at: string
