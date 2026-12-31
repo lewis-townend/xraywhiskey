@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Search, Users, RefreshCw } from 'lucide-react'
-import { getMyPermissions, getSession, listMembers, type CommunityMember } from '../lib/supabase'
+import { getMyPermissions, getSession, listHrMembers, type CommunityMember } from '../lib/supabase'
 
 export default function HrMembersPage() {
   const [members, setMembers] = useState<CommunityMember[]>([])
@@ -10,7 +10,7 @@ export default function HrMembersPage() {
   async function refresh() {
     setLoading(true); setError('')
     try {
-      const [myPermissions, rows] = await Promise.all([getMyPermissions(), listMembers()])
+      const [myPermissions, rows] = await Promise.all([getMyPermissions(), listHrMembers()])
       setMembers(rows)
       if (!myPermissions.some(key => ['hr.view','members.read','web.dev','super.admin'].includes(key))) throw new Error('HR member-directory access is required.')
     } catch (e) { setError(e instanceof Error ? e.message : 'Could not load the member directory.') }
