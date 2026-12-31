@@ -370,7 +370,8 @@ export type NewsArticle = {
 
 export async function listNewsArticles(audience?: 'public' | 'members'): Promise<NewsArticle[]> {
   const { url, key } = config()
-  const session = getSession()
+  const storedSession = getSession()
+  const session = storedSession ? await getValidSession() : null
   const params = new URLSearchParams({
     select: 'id,title,description,cover_image_url,body_markdown,audience,is_published,created_at,updated_at',
     is_published: 'eq.true',
