@@ -1,5 +1,5 @@
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { motion } from 'motion/react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
@@ -120,7 +120,7 @@ function App() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [openDropdown, setOpenDropdown] = useState<string | null>(null)
   const [publicDiscordUrl, setPublicDiscordUrl] = useState('')
-  useState(() => { void getPublicDiscordInvites().then((links) => setPublicDiscordUrl(links.public)).catch(() => {}) })
+  useEffect(() => { void getPublicDiscordInvites().then((links) => setPublicDiscordUrl(links.public)).catch(() => {}) }, [])
 
   const closeMenu = () => {
     setMenuOpen(false)
@@ -175,7 +175,7 @@ function App() {
           </div>
 
           <a
-            href={publicDiscordUrl || '#discord'}
+            href={publicDiscordUrl || '/discord'}
             target="_blank"
             rel="noreferrer"
             className="hidden items-center gap-2 rounded-xl bg-[#2563EB] px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-700 hover:-translate-y-0.5 md:flex"
