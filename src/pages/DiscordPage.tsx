@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { ArrowUpRight, Users, Globe2 } from 'lucide-react'
 import { getPublicDiscordInvites } from '../lib/supabase'
-import BackToTop from '../components/BackToTop'\nimport { SiteFooter, SiteHeader } from '../components/SiteChrome'
+import BackToTop from '../components/BackToTop'
+import { SiteFooter, SiteHeader } from '../components/SiteChrome'
 
 export default function DiscordPage() {
   const [links, setLinks] = useState({ members: '', public: '' })
