@@ -391,3 +391,41 @@ export async function saveNewsArticle(article: Partial<NewsArticle> & Pick<NewsA
 export async function deleteNewsArticle(id: string) {
   return restRequest(`news_articles?id=eq.${id}`, { method: 'DELETE' })
 }
+
+
+export type PermissionDefinition = {
+  id: string
+  permission_key: string
+  description: string
+  rank_ids: string[]
+  user_group_ids: string[]
+}
+export type PermissionAuditEntry = {
+  id: string
+  actor_name: string
+  action: string
+  permission_key: string | null
+  details: Record<string, unknown>
+  created_at: string
+}
+export async function listPermissionCatalog(): Promise<PermissionDefinition[]> {
+  return restRequest('rpc/list_permission_catalog', { method: 'POST', body: '{}' })
+}
+export async function savePermissionDefinition(permissionKey: string, description: string, id?: string) {
+  return restRequest('rpc/save_permission_definition', {
+    method: 'POST',
+    body: JSON.stringify({ target_permission_id: id ?? null, new_permission_key: permissionKey.trim(), new_description: description.trim() }),
+  })
+}
+export async function deletePermissionDefinition(id: string) {
+  return restRequest('rpc/delete_permission_definition', { method: 'POST', body: JSON.stringify({ target_permission_id: id }) })
+}
+export async function setPermissionRankAssignments(id: string, rankIds: string[]) {
+  return restRequest('rpc/set_permission_rank_assignments', { method: 'POST', body: JSON.stringify({ target_permission_id: id, target_rank_ids: rankIds }) })
+}
+export async function setPermissionGroupAssignments(id: string, groupIds: string[]) {
+  return restRequest('rpc/set_permission_group_assignments', { method: 'POST', body: JSON.stringify({ target_permission_id: id, target_group_ids: groupIds }) })
+}
+export async function listPermissionAuditLog(): Promise<PermissionAuditEntry[]> {
+  return restRequest('rpc/list_permission_audit_log', { method: 'POST', body: '{}' })
+}
