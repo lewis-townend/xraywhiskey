@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { ArrowRight, Bell, ClipboardList } from 'lucide-react'
-import { SiteFooter, SiteHeader } from '../components/SiteChrome'
+import { SiteFooter } from '../components/SiteChrome'
 import {
   addRecruitmentApplicationComment, getSession, listRecruitmentApplications,
   listRecruitmentApplicationComments, listRecruitmentApplicationHistory, listMyRecruitmentNotifications,
@@ -140,7 +140,7 @@ export default function ApplyPage() {
   }
 
   return <div className="wyrp-page page-enter">
-    <SiteHeader/>
+    
     <main id="main-content" className="wyrp-main">
       <nav className="wyrp-breadcrumb"><a href="/">Home</a> / Engageats application</nav>
       <p className="wyrp-caption">JOIN WEST YORKSHIRE ROLEPLAY</p>
