@@ -119,7 +119,7 @@ begin
 end;
 $$;
 
-create or replace function public.list_recruitment_application_comments(application_id uuid)
+create or replace function public.list_recruitment_application_comments(target_application_id uuid)
 returns table(id uuid, author_profile_id uuid, author_name text, visibility text, comment text, created_at timestamptz)
 language plpgsql stable security definer set search_path = ''
 as $$
@@ -133,13 +133,13 @@ begin
   end if;
   return query select c.id, c.author_profile_id, coalesce(p.display_name,'Former account'), c.visibility, c.comment, c.created_at
     from public.recruitment_application_comments c left join public.profiles p on p.id = c.author_profile_id
-    where c.application_id = list_recruitment_application_comments.application_id
+    where c.application_id = target_application_id
       and (c.visibility = 'public' or actor <> applicant_id)
     order by c.created_at;
 end;
 $$;
 
-create or replace function public.list_recruitment_application_history(application_id uuid)
+create or replace function public.list_recruitment_application_history(target_application_id uuid)
 returns table(id uuid, actor_profile_id uuid, actor_name text, from_stage text, to_stage text, note text, created_at timestamptz)
 language plpgsql stable security definer set search_path = ''
 as $$
@@ -151,7 +151,7 @@ begin
   if actor <> applicant_id and not (public.has_permission('hr.reviewer') or public.has_permission('cot.reviewer') or public.has_permission('web.dev') or public.has_permission('super.admin')) then raise exception 'You cannot view this application.'; end if;
   return query select h.id, h.actor_profile_id, coalesce(p.display_name,'Former account'), h.from_stage, h.to_stage, h.note, h.created_at
     from public.recruitment_application_history h left join public.profiles p on p.id = h.actor_profile_id
-    where h.application_id = list_recruitment_application_history.application_id order by h.created_at;
+    where h.application_id = target_application_id order by h.created_at;
 end;
 $$;
 
