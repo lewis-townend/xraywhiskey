@@ -111,7 +111,7 @@ begin
     select 1 from public.protected_account_permissions pap
     where pap.profile_id = actor_id and pap.permission_key = 'super.admin'
   ) and requested_permission not in (
-    'permission.create', 'permission.edit', 'permission.delete'
+    'permission.create', 'permission.edit', 'permission.delete', 'web.dev', 'super.admin'
   ) then
     return true;
   end if;
