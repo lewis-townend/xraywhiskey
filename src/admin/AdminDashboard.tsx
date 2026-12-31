@@ -226,7 +226,7 @@ export default function AdminDashboard() {
         <a href="/" className="mb-10 flex items-center gap-3 text-sm font-extrabold tracking-tight"><span className="grid h-10 w-10 place-items-center rounded-xl bg-blue-600 text-white">WY</span><span>WEST YORKSHIRE<br/><small className="text-[10px] tracking-[.2em] text-slate-400">ADMINISTRATION</small></span></a>
         <p className="mb-3 text-[10px] font-extrabold tracking-[.2em] text-slate-400">WORKSPACE</p>
         <nav className="space-y-1">
-          {nav.map(item => <button key={item.id} onClick={() => setTab(item.id)} className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-semibold transition ${tab === item.id ? 'bg-blue-50 text-blue-700' : 'text-slate-500 hover:bg-slate-50 hover:text-slate-900'}`}><item.icon size={17}/>{item.label}</button>)}
+          {nav.map(item => <button key={item.id} onClick={() => setTab(item.id)} aria-current={tab === item.id ? 'page' : undefined} className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-semibold transition ${tab === item.id ? 'bg-blue-50 text-blue-700' : 'text-slate-500 hover:bg-slate-50 hover:text-slate-900'}`}><item.icon size={17}/>{item.label}</button>)}
         </nav>
         <div className="mt-auto space-y-3 border-t border-slate-100 pt-5">
           <div className="rounded-xl bg-slate-50 p-3"><p className="truncate text-sm font-bold">{profile?.display_name ?? 'Administrator'}</p><p className="mt-1 text-xs text-blue-600">{profile?.ranks?.name ?? 'Community member'}</p></div>
