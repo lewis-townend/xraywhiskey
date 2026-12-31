@@ -146,6 +146,7 @@ function App() {
             <a href="#services" className="nav-link">Services</a>
             <a href="#whitelist" className="nav-link">Whitelist</a>
             <a href="#application" className="nav-link">Applications</a>
+            <a href="/account" className="nav-link">Member login</a>
           </div>
 
           <a
@@ -176,6 +177,7 @@ function App() {
                 ['Services', '#services'],
                 ['Whitelist', '#whitelist'],
                 ['Applications', '#application'],
+                ['Member login', '/account'],
               ].map(([label, href]) => (
                 <a key={label} href={href} onClick={closeMenu} className="font-medium">
                   {label}

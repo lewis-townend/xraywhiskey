@@ -1,0 +1,182 @@
+const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string | undefined
+const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
+const SESSION_KEY = 'wryrp.auth.session'
+
+export type AuthSession = {
+  access_token: string
+  refresh_token: string
+  expires_at?: number
+  user: { id: string; email?: string }
+}
+
+function config() {
+  if (!SUPABASE_URL || !SUPABASE_KEY) {
+    throw new Error('Supabase is not configured. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to your environment.')
+  }
+  return { url: SUPABASE_URL.replace(/\/$/, ''), key: SUPABASE_KEY }
+}
+
+export function getSession(): AuthSession | null {
+  try {
+    const raw = localStorage.getItem(SESSION_KEY)
+    return raw ? JSON.parse(raw) as AuthSession : null
+  } catch {
+    return null
+  }
+}
+
+function saveSession(session: AuthSession | null) {
+  if (session) localStorage.setItem(SESSION_KEY, JSON.stringify(session))
+  else localStorage.removeItem(SESSION_KEY)
+}
+
+async function authRequest(path: string, body?: unknown, token?: string) {
+  const { url, key } = config()
+  const response = await fetch(`${url}/auth/v1/${path}`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      apikey: key,
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body: JSON.stringify(body ?? {}),
+  })
+  const data = await response.json().catch(() => ({}))
+  if (!response.ok) throw new Error(data.msg || data.message || data.error_description || 'Authentication request failed.')
+  return data
+}
+
+export async function signUp(email: string, password: string, displayName: string) {
+  const data = await authRequest('signup', {
+    email,
+    password,
+    data: { display_name: displayName.trim() },
+  })
+  if (data.access_token) saveSession(data as AuthSession)
+  return data
+}
+
+export async function signIn(email: string, password: string) {
+  const data = await authRequest('token?grant_type=password', { email, password })
+  saveSession(data as AuthSession)
+  return data as AuthSession
+}
+
+export async function signOut() {
+  const session = getSession()
+  if (session?.access_token) {
+    try {
+      await authRequest('logout', {}, session.access_token)
+    } finally {
+      saveSession(null)
+    }
+  } else {
+    saveSession(null)
+  }
+}
+
+export async function getMyProfile() {
+  const session = getSession()
+  if (!session?.access_token) return null
+  const { url, key } = config()
+  const response = await fetch(`${url}/rest/v1/profiles?select=id,display_name,rank_id,ranks(name,sort_id)&id=eq.${session.user.id}`, {
+    headers: { apikey: key, Authorization: `Bearer ${session.access_token}` },
+  })
+  if (!response.ok) throw new Error('Signed in, but the profile could not be loaded. Check that the database migration has been run.')
+  const rows = await response.json()
+  return rows[0] ?? null
+}
+
+
+export type CommunityRank = {
+  id: string
+  name: string
+  sort_id: number
+  description: string
+  is_system: boolean
+}
+
+export type CommunityMember = {
+  id: string
+  display_name: string
+  rank_id: string | null
+  created_at: string
+  ranks?: { name: string; sort_id: number } | null
+}
+
+async function restRequest(path: string, options: RequestInit = {}) {
+  const session = getSession()
+  if (!session?.access_token) throw new Error('Please sign in to continue.')
+  const { url, key } = config()
+  const response = await fetch(`${url}/rest/v1/${path}`, {
+    ...options,
+    headers: {
+      apikey: key,
+      Authorization: `Bearer ${session.access_token}`,
+      'Content-Type': 'application/json',
+      ...(options.headers ?? {}),
+    },
+  })
+  if (!response.ok) {
+    const data = await response.json().catch(() => ({}))
+    throw new Error(data.message || data.details || data.hint || 'The request could not be completed.')
+  }
+  if (response.status === 204) return null
+  return response.json()
+}
+
+export async function getMyPermissions(): Promise<string[]> {
+  const profile = await getMyProfile()
+  if (!profile?.rank_id) return []
+  if (profile.ranks?.name === 'WEBDEV') return ['ranks.read', 'ranks.create', 'ranks.update', 'ranks.delete', 'members.read', 'members.update', 'pages.manage', 'features.manage', 'configuration.manage']
+  const rankRows = await restRequest(`rank_permissions?select=permissions(permission_key)&rank_id=eq.${profile.rank_id}`)
+  const memberships = await restRequest(`profile_user_groups?select=user_group_id&profile_id=eq.${profile.id}`)
+  const groupIds = memberships.map((row: { user_group_id: string }) => row.user_group_id)
+  const groupRows = groupIds.length
+    ? await restRequest(`user_group_permissions?select=permissions(permission_key)&user_group_id=in.(${groupIds.join(',')})`)
+    : []
+  const rankKeys = rankRows.map((row: { permissions?: { permission_key?: string } }) => row.permissions?.permission_key)
+  const groupKeys = groupRows.map((row: { permissions?: { permission_key?: string } }) => row.permissions?.permission_key)
+  return [...new Set([...rankKeys, ...groupKeys].filter((key): key is string => Boolean(key)))
+}
+
+export async function listRanks(): Promise<CommunityRank[]> {
+  return restRequest('ranks?select=id,name,sort_id,description,is_system&order=sort_id.asc')
+}
+
+export async function listMembers(): Promise<CommunityMember[]> {
+  return restRequest('profiles?select=id,display_name,rank_id,created_at,ranks(name,sort_id)&order=created_at.desc')
+}
+
+export async function saveRank(rank: { name: string; sort_id: number; description: string }, id?: string) {
+  const path = id ? `ranks?id=eq.${id}` : 'ranks'
+  return restRequest(path, {
+    method: id ? 'PATCH' : 'POST',
+    headers: { Prefer: 'return=representation' },
+    body: JSON.stringify({ name: rank.name.trim(), sort_id: rank.sort_id, description: rank.description.trim(), is_system: false }),
+  })
+}
+
+export async function deleteRank(id: string) {
+  return restRequest(`ranks?id=eq.${id}`, { method: 'DELETE', headers: { Prefer: 'return=minimal' } })
+}
+
+
+export type CommunityConfiguration = {
+  Services: Array<{ ID: string; Name: string; Abbreviation: string }>
+  Divisions: Array<{ ID: string; Name: string; Abbreviation: string; ServiceID?: string | null }>
+  UserGroups: Array<{ ID: string; Name: string; Abbreviation: string; Permissions?: string[] }>
+  TrainingGroups: Array<{ ID: string; Name: string; Abbreviation: string }>
+  Members: Array<Record<string, unknown>>
+}
+
+export async function exportCommunityConfiguration(): Promise<CommunityConfiguration> {
+  return restRequest('rpc/export_community_config', { method: 'POST', body: '{}' })
+}
+
+export async function importCommunityConfiguration(configuration: CommunityConfiguration) {
+  return restRequest('rpc/import_community_config', {
+    method: 'POST',
+    body: JSON.stringify({ config: configuration }),
+  })
+}

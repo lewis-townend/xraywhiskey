@@ -1,0 +1,187 @@
+import { useEffect, useMemo, useState } from 'react'
+import { ArrowLeft, LayoutDashboard, Users, Shield, Plus, Pencil, Trash2, LogOut, RefreshCw, X, Save, FileJson, Download, Upload } from 'lucide-react'
+import { deleteRank, getMyPermissions, getMyProfile, listMembers, listRanks, signOut, saveRank } from '../lib/supabase'
+import { exportCommunityConfiguration, importCommunityConfiguration } from '../lib/supabase'\nimport type { CommunityConfiguration, CommunityMember, CommunityRank } from '../lib/supabase'
+
+type Tab = 'overview' | 'members' | 'ranks' | 'configuration'
+type RankForm = { name: string; sort_id: string; description: string }
+
+const emptyForm: RankForm = { name: '', sort_id: '100', description: '' }
+
+export default function AdminDashboard() {
+  const [tab, setTab] = useState<Tab>('overview')
+  const [profile, setProfile] = useState<any>(null)
+  const [permissions, setPermissions] = useState<string[]>([])
+  const [ranks, setRanks] = useState<CommunityRank[]>([])
+  const [members, setMembers] = useState<CommunityMember[]>([])
+  const [loading, setLoading] = useState(true)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
+  const [editing, setEditing] = useState<CommunityRank | null>(null)
+  const [formOpen, setFormOpen] = useState(false)
+  const [form, setForm] = useState<RankForm>(emptyForm)\n  const [configuration, setConfiguration] = useState<CommunityConfiguration | null>(null)\n  const [configFileName, setConfigFileName] = useState('')\n  const [configBusy, setConfigBusy] = useState(false)
+
+  const can = (permission: string) => permissions.includes(permission)
+  const isAdmin = can('ranks.read') || can('members.read') || can('pages.manage') || can('features.manage') || can('configuration.manage')
+
+  async function refresh() {
+    setLoading(true); setError('')
+    try {
+      const [myProfile, myPermissions] = await Promise.all([getMyProfile(), getMyPermissions()])
+      setProfile(myProfile); setPermissions(myPermissions)
+      const [rankRows, memberRows] = await Promise.all([
+        myPermissions.includes('ranks.read') || myProfile?.ranks?.name === 'WEBDEV' ? listRanks() : Promise.resolve([]),
+        myPermissions.includes('members.read') || myProfile?.ranks?.name === 'WEBDEV' ? listMembers() : Promise.resolve([]),
+      ])
+      setRanks(rankRows); setMembers(memberRows)
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not load the dashboard.')
+    } finally { setLoading(false) }
+  }
+
+  useEffect(() => { void refresh() }, [])
+
+  async function logout() {
+    await signOut()
+    window.location.href = '/account'
+  }
+
+  function startCreate() { setEditing(null); setFormOpen(true); setForm(emptyForm); setNotice(''); setError('') }
+  function startEdit(rank: CommunityRank) {
+    setFormOpen(true)
+    setEditing(rank)
+    setForm({ name: rank.name, sort_id: String(rank.sort_id), description: rank.description ?? '' })
+    setNotice(''); setError('')
+  }
+
+  async function submitRank(event: React.FormEvent) {
+    event.preventDefault()
+    setBusy(true); setError(''); setNotice('')
+    try {
+      await saveRank({ name: form.name, sort_id: Number(form.sort_id), description: form.description }, editing?.id)
+      setNotice(editing ? 'Rank updated.' : 'Rank created.')
+      setEditing(null); setFormOpen(false); setForm(emptyForm)
+      await refresh()
+    } catch (e) { setError(e instanceof Error ? e.message : 'Could not save the rank.') }
+    finally { setBusy(false) }
+  }
+
+  async function removeRank(rank: CommunityRank) {
+    if (!window.confirm(`Delete the rank “${rank.name}”? Members assigned to it may become unranked.`)) return
+    setBusy(true); setError(''); setNotice('')
+    try { await deleteRank(rank.id); setNotice('Rank deleted.'); await refresh() }
+    catch (e) { setError(e instanceof Error ? e.message : 'Could not delete the rank.') }
+    finally { setBusy(false) }
+  }
+
+  async function exportJson() {
+    setConfigBusy(true); setError(''); setNotice('')
+    try {
+      const data = await exportCommunityConfiguration()
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
+      const url = window.URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = url; link.download = 'wyrp-community-config.json'; link.click()
+      window.URL.revokeObjectURL(url)
+      setNotice('Configuration exported.')
+    } catch (e) { setError(e instanceof Error ? e.message : 'Could not export configuration.') }
+    finally { setConfigBusy(false) }
+  }
+
+  async function readConfigFile(file?: File) {
+    if (!file) return
+    setError(''); setNotice('')
+    try {
+      const parsed = JSON.parse(await file.text()) as CommunityConfiguration
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('The file must contain a JSON object.')
+      for (const key of ['Services', 'Divisions', 'UserGroups', 'TrainingGroups', 'Members']) {
+        if (parsed[key as keyof CommunityConfiguration] !== undefined && !Array.isArray(parsed[key as keyof CommunityConfiguration])) {
+          throw new Error(`${key} must be an array.`)
+        }
+      }
+      setConfiguration({
+        Services: parsed.Services ?? [], Divisions: parsed.Divisions ?? [],
+        UserGroups: parsed.UserGroups ?? [], TrainingGroups: parsed.TrainingGroups ?? [], Members: parsed.Members ?? [],
+      })
+      setConfigFileName(file.name)
+      setNotice('JSON parsed. Review the record counts before applying the merge.')
+    } catch (e) { setConfiguration(null); setConfigFileName(''); setError(e instanceof Error ? e.message : 'Invalid JSON file.') }
+  }
+
+  async function applyConfig() {
+    if (!configuration) return
+    if (!window.confirm('Merge this configuration into WYRP? Matching IDs will be updated, new records added, and records omitted from the file will remain unchanged. Member group assignments included in the file will be replaced.')) return
+    setConfigBusy(true); setError(''); setNotice('')
+    try {
+      await importCommunityConfiguration(configuration)
+      setNotice('Configuration merged successfully. Existing records omitted from the file were left unchanged.')
+      setConfiguration(null); setConfigFileName('')
+      await refresh()
+    } catch (e) { setError(e instanceof Error ? e.message : 'Configuration import failed. No changes were applied.') }
+    finally { setConfigBusy(false) }
+  }
+
+  const nav = useMemo(() => [
+    { id: 'overview' as const, label: 'Overview', icon: LayoutDashboard, show: true },
+    { id: 'members' as const, label: 'Members', icon: Users, show: can('members.read') },
+    { id: 'ranks' as const, label: 'Ranks', icon: Shield, show: can('ranks.read') },\n    { id: 'configuration' as const, label: 'JSON configuration', icon: FileJson, show: can('configuration.manage') },
+  ].filter(item => item.show), [permissions])
+
+  if (loading) return <div className="grid min-h-screen place-items-center bg-[#f5f7fa] text-sm font-semibold text-slate-500">Loading community dashboard…</div>
+
+  return (
+    <main className="min-h-screen bg-[#f5f7fa] text-slate-900">
+      <aside className="fixed inset-y-0 left-0 z-20 hidden w-64 border-r border-slate-200 bg-white p-6 md:flex md:flex-col">
+        <a href="/" className="mb-10 flex items-center gap-3 text-sm font-extrabold tracking-tight"><span className="grid h-10 w-10 place-items-center rounded-xl bg-blue-600 text-white">WY</span><span>WEST YORKSHIRE<br/><small className="text-[10px] tracking-[.2em] text-slate-400">ADMINISTRATION</small></span></a>
+        <p className="mb-3 text-[10px] font-extrabold tracking-[.2em] text-slate-400">WORKSPACE</p>
+        <nav className="space-y-1">
+          {nav.map(item => <button key={item.id} onClick={() => setTab(item.id)} className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-semibold transition ${tab === item.id ? 'bg-blue-50 text-blue-700' : 'text-slate-500 hover:bg-slate-50 hover:text-slate-900'}`}><item.icon size={17}/>{item.label}</button>)}
+        </nav>
+        <div className="mt-auto space-y-3 border-t border-slate-100 pt-5">
+          <div className="rounded-xl bg-slate-50 p-3"><p className="truncate text-sm font-bold">{profile?.display_name ?? 'Administrator'}</p><p className="mt-1 text-xs text-blue-600">{profile?.ranks?.name ?? 'Community member'}</p></div>
+          <button onClick={logout} className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-slate-500 hover:bg-slate-50"><LogOut size={16}/> Sign out</button>
+        </div>
+      </aside>
+
+      <div className="md:pl-64">
+        <header className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-200 bg-white/90 px-5 py-4 backdrop-blur md:px-9">
+          <div><p className="text-xs font-bold tracking-[.16em] text-blue-600">WYRP CONTROL CENTRE</p><h1 className="mt-1 text-xl font-extrabold tracking-tight">{tab === 'overview' ? 'Overview' : tab === 'members' ? 'Members' : tab === 'ranks' ? 'Rank management' : 'JSON configuration'}</h1></div>
+          <div className="flex items-center gap-2">
+            <button onClick={() => void refresh()} className="rounded-xl border border-slate-200 p-2.5 text-slate-500 hover:bg-slate-50" aria-label="Refresh"><RefreshCw size={17}/></button>
+            <a href="/" className="hidden items-center gap-2 rounded-xl border border-slate-200 px-3 py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-50 sm:flex"><ArrowLeft size={14}/> Website</a>
+            <button onClick={logout} className="rounded-xl border border-slate-200 p-2.5 text-slate-500 md:hidden" aria-label="Sign out"><LogOut size={17}/></button>
+          </div>
+        </header>
+
+        <div className="border-b border-slate-200 bg-white px-4 py-2 md:hidden"><div className="flex gap-2 overflow-x-auto">{nav.map(item => <button key={item.id} onClick={() => setTab(item.id)} className={`whitespace-nowrap rounded-lg px-3 py-2 text-xs font-bold ${tab === item.id ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600'}`}>{item.label}</button>)}</div></div>
+
+        <section className="mx-auto max-w-7xl space-y-6 p-5 md:p-9">
+          {error && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
+          {notice && <div role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">{notice}</div>}
+
+          {!isAdmin ? <div className="rounded-2xl border border-amber-200 bg-amber-50 p-7"><h2 className="text-lg font-extrabold">Administrator access required</h2><p className="mt-2 text-sm leading-6 text-amber-800">Your account is signed in, but it does not currently have any dashboard permissions. Contact a community administrator if you believe this is incorrect.</p><a href="/account" className="mt-5 inline-flex rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-bold text-white">Return to account</a></div> : <>
+            {tab === 'overview' && <>
+              <div><p className="text-sm text-slate-500">Welcome back, {profile?.display_name ?? 'Administrator'}.</p><h2 className="mt-1 text-2xl font-extrabold tracking-tight">Community overview</h2></div>
+              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                {[{label:'Registered members',value:can('members.read') ? members.length : '—',icon:Users},{label:'Configured ranks',value:can('ranks.read') ? ranks.length : '—',icon:Shield},{label:'Your access level',value:profile?.ranks?.name ?? 'Member',icon:LayoutDashboard}].map(card => <article key={card.label} className="rounded-2xl border border-slate-200 bg-white p-6"><div className="flex items-center justify-between"><p className="text-sm font-semibold text-slate-500">{card.label}</p><card.icon size={19} className="text-blue-600"/></div><p className="mt-5 text-3xl font-extrabold tracking-tight">{card.value}</p></article>)}
+              </div>
+              <div className="grid gap-5 lg:grid-cols-2">
+                <article className="rounded-2xl border border-slate-200 bg-white p-6"><h3 className="font-extrabold">Administration tools</h3><div className="mt-4 space-y-2">{nav.filter(n=>n.id!=='overview').map(item=><button key={item.id} onClick={()=>setTab(item.id)} className="flex w-full items-center justify-between rounded-xl bg-slate-50 px-4 py-3 text-sm font-semibold hover:bg-blue-50"><span className="flex items-center gap-3"><item.icon size={17} className="text-blue-600"/>{item.label}</span><span className="text-slate-400">→</span></button>)}</div></article>
+                <article className="rounded-2xl border border-slate-200 bg-white p-6"><h3 className="font-extrabold">Your permissions</h3><div className="mt-4 flex flex-wrap gap-2">{permissions.length ? permissions.map(p=><span key={p} className="rounded-lg bg-blue-50 px-3 py-2 text-xs font-bold text-blue-700">{p}</span>) : <p className="text-sm text-slate-500">No explicit permissions assigned.</p>}</div></article>
+              </div>
+            </>}
+
+            {tab === 'members' && can('members.read') && <article className="overflow-hidden rounded-2xl border border-slate-200 bg-white"><div className="flex items-center justify-between border-b border-slate-100 p-5"><div><h2 className="font-extrabold">Community members</h2><p className="mt-1 text-xs text-slate-500">{members.length} accounts</p></div></div><div className="overflow-x-auto"><table className="w-full min-w-[560px] text-left text-sm"><thead className="bg-slate-50 text-xs uppercase tracking-wider text-slate-400"><tr><th className="px-5 py-3">Member</th><th className="px-5 py-3">Current rank</th><th className="px-5 py-3">Joined</th></tr></thead><tbody className="divide-y divide-slate-100">{members.map(member=><tr key={member.id}><td className="px-5 py-4 font-bold">{member.display_name}</td><td className="px-5 py-4"><span className="rounded-lg bg-blue-50 px-2.5 py-1 text-xs font-bold text-blue-700">{member.ranks?.name ?? 'Unranked'}</span></td><td className="px-5 py-4 text-slate-500">{new Date(member.created_at).toLocaleDateString()}</td></tr>)}</tbody></table>{members.length===0 && <p className="p-8 text-center text-sm text-slate-500">No member profiles found.</p>}</div></article>}
+
+            {tab === 'ranks' && can('ranks.read') && <div className="space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-extrabold">Community ranks</h2><p className="mt-1 text-sm text-slate-500">Manage rank names, descriptions and display order.</p></div>{can('ranks.create') && <button onClick={startCreate} className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-sm font-bold text-white hover:bg-blue-700"><Plus size={16}/> Create rank</button>}</div>
+              {(can('ranks.create') || can('ranks.update')) && formOpen && <form onSubmit={submitRank} className="rounded-2xl border border-blue-100 bg-white p-5 shadow-sm"><div className="mb-5 flex items-center justify-between"><h3 className="font-extrabold">{editing ? 'Edit rank' : 'New rank'}</h3><button type="button" onClick={()=>{setEditing(null);setFormOpen(false);setForm(emptyForm)}} className="rounded-lg p-1 text-slate-400 hover:bg-slate-100" aria-label="Close"><X size={18}/></button></div><div className="grid gap-4 sm:grid-cols-2"><label className="text-xs font-bold text-slate-600">Rank name<input required maxLength={40} value={form.name} onChange={e=>setForm({...form,name:e.target.value})} className="mt-2 w-full rounded-xl border border-slate-200 px-3 py-3 text-sm outline-none focus:border-blue-500" placeholder="e.g. Senior Moderator"/></label><label className="text-xs font-bold text-slate-600">Sort ID<input required type="number" min="1" max="99999" value={form.sort_id} onChange={e=>setForm({...form,sort_id:e.target.value})} className="mt-2 w-full rounded-xl border border-slate-200 px-3 py-3 text-sm outline-none focus:border-blue-500"/></label><label className="text-xs font-bold text-slate-600 sm:col-span-2">Description<textarea maxLength={300} value={form.description} onChange={e=>setForm({...form,description:e.target.value})} rows={2} className="mt-2 w-full rounded-xl border border-slate-200 px-3 py-3 text-sm outline-none focus:border-blue-500" placeholder="What does this rank represent?"/></label></div><button disabled={busy || !form.name.trim() || !Number.isFinite(Number(form.sort_id))} className="mt-4 inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-3 text-sm font-bold text-white disabled:opacity-50"><Save size={15}/>{busy?'Saving…':'Save rank'}</button></form>}
+              <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white"><div className="overflow-x-auto"><table className="w-full min-w-[600px] text-left text-sm"><thead className="bg-slate-50 text-xs uppercase tracking-wider text-slate-400"><tr><th className="px-5 py-3">Sort</th><th className="px-5 py-3">Rank</th><th className="px-5 py-3">Description</th><th className="px-5 py-3">Type</th><th className="px-5 py-3 text-right">Actions</th></tr></thead><tbody className="divide-y divide-slate-100">{ranks.map(rank=><tr key={rank.id}><td className="px-5 py-4 font-mono text-slate-500">{rank.sort_id}</td><td className="px-5 py-4 font-bold">{rank.name}</td><td className="max-w-sm px-5 py-4 text-slate-500">{rank.description || '—'}</td><td className="px-5 py-4"><span className={`rounded-lg px-2 py-1 text-[11px] font-bold ${rank.is_system?'bg-slate-100 text-slate-500':'bg-emerald-50 text-emerald-700'}`}>{rank.is_system?'System':'Custom'}</span></td><td className="px-5 py-4"><div className="flex justify-end gap-2">{!rank.is_system && can('ranks.update') && <button onClick={()=>startEdit(rank)} className="rounded-lg border border-slate-200 p-2 text-slate-500 hover:bg-slate-50" aria-label={`Edit ${rank.name}`}><Pencil size={15}/></button>}{!rank.is_system && can('ranks.delete') && <button disabled={busy} onClick={()=>void removeRank(rank)} className="rounded-lg border border-red-100 p-2 text-red-500 hover:bg-red-50" aria-label={`Delete ${rank.name}`}><Trash2 size={15}/></button>}</div></td></tr>)}</tbody></table></div></div>
+            </div>}
+          </>}
+        </section>
+      </div>
+    </main>
+  )
+}
