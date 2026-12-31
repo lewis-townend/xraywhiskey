@@ -178,6 +178,57 @@ export async function listMembers(): Promise<CommunityMember[]> {
   return restRequest('profiles?select=id,display_name,rank_id,roblox_id,created_at,ranks(name,sort_id)&order=display_name.asc')
 }
 
+
+export type MemberProfileOptions = {
+  services: Array<{ id: string; name: string; abbreviation: string }>
+  divisions: Array<{ id: string; name: string; abbreviation: string; service_id: string | null }>
+  userGroups: Array<{ id: string; name: string; abbreviation: string }>
+  trainingGroups: Array<{ id: string; name: string; abbreviation: string }>
+}
+export type EditableMemberProfile = {
+  id: string
+  display_name: string
+  first_name: string | null
+  last_name: string | null
+  email: string | null
+  rank_id: string | null
+  roblox_id: string | null
+  discord_id: string | null
+  service_id: string | null
+  division_id: string | null
+  last_online: string | null
+  civ_score: number
+  user_group_ids: string[]
+  training_group_ids: string[]
+}
+export async function getMemberProfileOptions(): Promise<MemberProfileOptions> {
+  const [services, divisions, userGroups, trainingGroups] = await Promise.all([
+    restRequest('services?select=id,name,abbreviation&order=name.asc'),
+    restRequest('divisions?select=id,name,abbreviation,service_id&order=name.asc'),
+    restRequest('user_groups?select=id,name,abbreviation&order=name.asc'),
+    restRequest('training_groups?select=id,name,abbreviation&order=name.asc'),
+  ])
+  return { services, divisions, userGroups, trainingGroups }
+}
+export async function getEditableMemberProfile(id: string): Promise<EditableMemberProfile> {
+  const rows = await restRequest(`rpc/get_member_profile_admin`, { method: 'POST', body: JSON.stringify({ target_profile_id: id }) })
+  return rows as EditableMemberProfile
+}
+export async function updateMemberProfileAdmin(profile: EditableMemberProfile) {
+  return restRequest('rpc/update_member_profile_admin', {
+    method: 'POST',
+    body: JSON.stringify({
+      target_profile_id: profile.id, display_name: profile.display_name.trim(),
+      first_name: profile.first_name?.trim() || null, last_name: profile.last_name?.trim() || null,
+      new_rank_id: profile.rank_id, new_roblox_id: profile.roblox_id?.trim() || null,
+      new_discord_id: profile.discord_id?.trim() || null, new_service_id: profile.service_id,
+      new_division_id: profile.division_id, new_civ_score: profile.civ_score,
+      new_last_online: profile.last_online, new_user_group_ids: profile.user_group_ids,
+      new_training_group_ids: profile.training_group_ids,
+    }),
+  })
+}
+
 export async function saveRank(rank: { name: string; sort_id: number; description: string; discord_member_rank_id: string; discord_public_rank_id: string; roblox_permission_level: number }, id?: string) {
   const path = id ? `ranks?id=eq.${id}` : 'ranks'
   const payload = { name: rank.name.trim(), sort_id: rank.sort_id, description: rank.description.trim(), discord_member_rank_id: rank.discord_member_rank_id.trim(), discord_public_rank_id: rank.discord_public_rank_id.trim(), roblox_permission_level: rank.roblox_permission_level }
