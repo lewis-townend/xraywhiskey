@@ -220,9 +220,9 @@ export default function AdminDashboard() {
   if (loading) return <main className="gov-shell gov-admin grid min-h-screen place-items-center bg-[#f3f2f1] text-sm font-semibold text-slate-600"><div className="rounded-lg border-t-4 border-[#1d70b8] bg-white px-8 py-7 shadow-sm">Loading community dashboard…</div></main>
 
   return (
-    <main className="gov-shell gov-admin min-h-screen bg-[#f5f7fa] text-slate-900">
+    <main className="wyrp-page page-enter admin-page">
       <a className="wyrp-skip-link" href="#admin-main-content">Skip to main content</a>
-      <aside className="fixed inset-y-0 left-0 z-20 hidden w-64 border-r border-slate-200 bg-white p-6 md:flex md:flex-col">
+      <aside className="admin-sidebar">
         <a href="/" className="mb-10 flex items-center gap-3 text-sm font-extrabold tracking-tight"><span className="grid h-10 w-10 place-items-center rounded-xl bg-blue-600 text-white">WY</span><span>WEST YORKSHIRE<br/><small className="text-[10px] tracking-[.2em] text-slate-400">ADMINISTRATION</small></span></a>
         <p className="mb-3 text-[10px] font-extrabold tracking-[.2em] text-slate-400">WORKSPACE</p>
         <nav className="space-y-1">
@@ -234,8 +234,8 @@ export default function AdminDashboard() {
         </div>
       </aside>
 
-      <div className="md:pl-64">
-        <header className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-200 bg-white/90 px-5 py-4 backdrop-blur md:px-9">
+      <div className="admin-layout__main">
+        <header className="admin-topbar">
           <div><p className="text-xs font-bold tracking-[.16em] text-blue-600">WYRP CONTROL CENTRE</p><h1 className="mt-1 text-xl font-extrabold tracking-tight">{tab === 'overview' ? 'Overview' : tab === 'members' ? 'Members' : tab === 'ranks' ? 'Rank management' : tab === 'settings' ? 'Settings' : tab === 'privacy' ? 'Privacy requests' : tab === 'roblox' ? 'Roblox tools' : 'JSON configuration'}</h1></div>
           <div className="flex items-center gap-2">
             {profile?.ranks?.name === 'Web Developer' && <a href="/admin/news" className="rounded-xl bg-blue-600 px-3 py-2.5 text-xs font-bold text-white hover:bg-blue-700">Manage news</a>}
@@ -245,9 +245,9 @@ export default function AdminDashboard() {
           </div>
         </header>
 
-        <div className="border-b border-slate-200 bg-white px-4 py-2 md:hidden"><div className="flex gap-2 overflow-x-auto">{nav.map(item => <button key={item.id} onClick={() => setTab(item.id)} className={`whitespace-nowrap rounded-lg px-3 py-2 text-xs font-bold ${tab === item.id ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600'}`}>{item.label}</button>)}</div></div>
+        <div className="admin-mobile-nav"><div className="flex gap-2 overflow-x-auto">{nav.map(item => <button key={item.id} onClick={() => setTab(item.id)} className={`whitespace-nowrap rounded-lg px-3 py-2 text-xs font-bold ${tab === item.id ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600'}`}>{item.label}</button>)}</div></div>
 
-        <section id="admin-main-content" className="mx-auto max-w-7xl space-y-6 p-5 md:p-9">
+        <section id="admin-main-content" className="admin-content">
           {error && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
           {notice && <div role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">{notice}</div>}
 
