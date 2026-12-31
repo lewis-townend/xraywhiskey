@@ -1,17 +1,44 @@
-import { useState } from 'react'
-import { ExternalLink } from 'lucide-react'
+import { useCallback, useEffect, useState } from 'react'
+import { Bell, ExternalLink } from 'lucide-react'
 import logo from '../assets/logo.png'
+import { getSession, listMyRecruitmentNotifications, markRecruitmentNotificationRead, type RecruitmentNotification } from '../lib/supabase'
 
 export function SiteHeader() {
   const [open,setOpen] = useState(false)
+  const [notificationsOpen, setNotificationsOpen] = useState(false)
+  const [notifications, setNotifications] = useState<RecruitmentNotification[]>([])
+  const [notificationBusy, setNotificationBusy] = useState(false)
+  const loadNotifications = useCallback(async () => {
+    if (!getSession()) { setNotifications([]); return }
+    try { setNotifications(await listMyRecruitmentNotifications()) } catch { /* Keep the public header usable if notifications are unavailable. */ }
+  }, [])
+  useEffect(() => {
+    void loadNotifications()
+    const timer = window.setInterval(() => void loadNotifications(), 45000)
+    const refresh = () => { if (document.visibilityState === 'visible') void loadNotifications() }
+    window.addEventListener('focus', refresh)
+    return () => { window.clearInterval(timer); window.removeEventListener('focus', refresh) }
+  }, [loadNotifications])
+  const unreadCount = notifications.filter(item => !item.read_at).length
+  async function openNotification(item: RecruitmentNotification) {
+    if (!item.read_at) {
+      setNotificationBusy(true)
+      try {
+        await markRecruitmentNotificationRead(item.id)
+        setNotifications(current => current.map(row => row.id === item.id ? { ...row, read_at: row.read_at ?? new Date().toISOString() } : row))
+      } catch { /* Navigation remains available if marking as read fails. */ }
+      finally { setNotificationBusy(false) }
+    }
+    window.location.href = item.notification_type === 'reviewer_action' ? '/hr/engageats' : '/engageats'
+  }
   const links = [['Home','/'],['News','/news'],['Discord','/discord'],['Members','/members'],['Engageats','/engageats'],['Member login','/account']]
   return <><a className="wyrp-skip" href="#main-content">Skip to main content</a><header className="wyrp-header">
     <div className="wyrp-header__inner">
       <a className="wyrp-brand" href="/" aria-label="West Yorkshire Roleplay home"><img src={logo} alt=""/><span>WEST YORKSHIRE<small>ROLEPLAY</small></span></a>
-      <nav className="wyrp-nav" aria-label="Main navigation">{links.map(([label,url])=><a key={url} href={url}>{label}</a>)}<a className="wyrp-nav__join" href="/discord">Join the community <ExternalLink size={16} aria-hidden="true" /></a></nav>
+      <nav className="wyrp-nav" aria-label="Main navigation">{links.map(([label,url])=><a key={url} href={url}>{label}</a>)}<a className="wyrp-nav__join" href="/discord">Join the community <ExternalLink size={16} aria-hidden="true" /></a><div className="relative"><button type="button" onClick={() => setNotificationsOpen(value => !value)} aria-expanded={notificationsOpen} aria-label={unreadCount ? `Notifications, ${unreadCount} unread` : 'Notifications'} className="relative inline-flex min-h-10 items-center gap-2 border border-current px-3 text-sm font-bold"><Bell size={17}/><span>Alerts</span>{unreadCount > 0 && <span className="min-w-5 rounded-full bg-red-700 px-1.5 py-0.5 text-center text-xs text-white">{unreadCount > 99 ? '99+' : unreadCount}</span>}</button>{notificationsOpen && <section className="absolute right-0 top-full z-50 mt-2 w-[min(90vw,24rem)] border border-slate-300 bg-white p-3 text-slate-900 shadow-xl" aria-label="Notifications"><div className="flex items-center justify-between gap-2"><strong>Notifications</strong><button type="button" className="text-xs font-bold underline" onClick={() => setNotificationsOpen(false)}>Close</button></div>{notifications.length ? <ul className="mt-2 max-h-80 divide-y divide-slate-200 overflow-y-auto">{notifications.slice(0, 12).map(item => <li key={item.id}><button type="button" disabled={notificationBusy} onClick={() => void openNotification(item)} className={`w-full p-3 text-left hover:bg-slate-50 ${item.read_at ? '' : 'bg-blue-50'}`}><span className="block text-sm font-bold">{item.title}</span><span className="mt-1 block text-xs">{item.message}</span><span className="mt-1 block text-[11px] text-slate-500">{new Date(item.created_at).toLocaleString()}</span></button></li>)}</ul> : <p className="py-4 text-sm text-slate-600">No notifications yet.</p>}<p className="mt-2 text-xs text-slate-500">Select an alert to open the relevant Engageats page.</p></section>}</div></nav>
       <button className="wyrp-menu-toggle" type="button" aria-expanded={open} onClick={()=>setOpen(!open)}>{open?'Close':'Menu'}</button>
     </div>
-    {open&&<nav className="wyrp-mobile-nav" aria-label="Mobile navigation">{links.map(([label,url])=><a key={url} href={url}>{label}</a>)}<a href="/discord">Join the community <ExternalLink size={16} aria-hidden="true" /></a></nav>}
+    {open&&<nav className="wyrp-mobile-nav" aria-label="Mobile navigation">{links.map(([label,url])=><a key={url} href={url}>{label}</a>)}<a href="/discord">Join the community <ExternalLink size={16} aria-hidden="true" /></a><button type="button" onClick={() => setNotificationsOpen(value => !value)} aria-expanded={notificationsOpen} className="flex items-center gap-2 border border-current px-3 py-2 text-left text-sm font-bold"><Bell size={16}/> Alerts {unreadCount > 0 ? `(${unreadCount})` : ''}</button>{notificationsOpen && <div className="border-t border-slate-300 bg-white p-3 text-slate-900">{notifications.length ? notifications.slice(0,8).map(item => <button key={item.id} type="button" disabled={notificationBusy} onClick={() => void openNotification(item)} className="block w-full border-b border-slate-200 p-3 text-left"><strong className="block text-sm">{item.title}</strong><span className="text-xs">{item.message}</span></button>) : <p className="text-sm">No notifications yet.</p>}</div>}</nav>}
   </header></>
 }
 export function SiteFooter() {
