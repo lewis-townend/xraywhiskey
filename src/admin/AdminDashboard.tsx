@@ -3,6 +3,7 @@ import { ArrowLeft, LayoutDashboard, Users, Shield, Plus, Pencil, Trash2, LogOut
 import { deleteRank, getMyPermissions, getMyProfile, listMembers, listRanks, signOut, saveRank } from '../lib/supabase'
 import { exportCommunityConfiguration, importCommunityConfiguration } from '../lib/supabase'
 import type { CommunityConfiguration, CommunityMember, CommunityRank } from '../lib/supabase'
+import BackToTop from '../components/BackToTop'
 
 type Tab = 'overview' | 'members' | 'ranks' | 'configuration'
 type RankForm = { name: string; sort_id: string; description: string }
@@ -274,6 +275,7 @@ export default function AdminDashboard() {
           </>}
         </section>
       </div>
+      <BackToTop />
     </main>
   )
 }
