@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
-import { ArrowLeft, ClipboardList, History, LogOut, MessageSquare, RefreshCw, Send, Shield } from 'lucide-react'
+import { ArrowLeft, ClipboardList, History, LogOut, MessageSquare, RefreshCw, Search, Send, Shield } from 'lucide-react'
 import {
   addRecruitmentApplicationComment, decideRecruitmentApplication, getMyPermissions, getSession, listRecruitmentApplications,
   listRecruitmentApplicationComments, listRecruitmentApplicationHistory, moveRecruitmentApplication,
@@ -31,6 +31,8 @@ const toLocalDateTimeInput = (value: string | null) => {
 export default function RecruitmentAdminPage() {
   const [applications, setApplications] = useState<RecruitmentApplication[]>([])
   const [selectedId, setSelectedId] = useState('')
+  const [stageFilter, setStageFilter] = useState<'all' | RecruitmentStage>('all')
+  const [searchQuery, setSearchQuery] = useState('')
   const [comments, setComments] = useState<RecruitmentApplicationComment[]>([])
   const [history, setHistory] = useState<RecruitmentApplicationHistoryEntry[]>([])
   const [permissions, setPermissions] = useState<string[]>([])
@@ -47,6 +49,13 @@ export default function RecruitmentAdminPage() {
   const [notice, setNotice] = useState('')
 
   const selected = applications.find(item => item.id === selectedId) ?? null
+  const filteredApplications = applications.filter(item => {
+    if (stageFilter !== 'all' && item.stage !== stageFilter) return false
+    const query = searchQuery.trim().toLocaleLowerCase()
+    if (!query) return true
+    const searchable = [item.applicant_name, stageLabels[item.stage], ...Object.values(item.application_data ?? {}).map(value => typeof value === 'string' ? value : JSON.stringify(value))].join(' ').toLocaleLowerCase()
+    return searchable.includes(query)
+  })
   const canCot = permissions.includes('cot.reviewer') || permissions.includes('web.dev') || permissions.includes('super.admin')
   const canHr = permissions.includes('hr.reviewer') || permissions.includes('web.dev') || permissions.includes('super.admin')
   const canAccess = canCot || canHr
@@ -174,14 +183,26 @@ export default function RecruitmentAdminPage() {
         {loading ? <p>Loading applications…</p> : !canAccess ? <section className="border border-slate-400 p-5"><h3>Access restricted</h3><p>You need the COT reviewer or HR reviewer permission to access this area.</p></section> : <>
           <div className="grid gap-6 xl:grid-cols-[minmax(260px,0.8fr)_minmax(0,2fr)]">
             <section className="border border-slate-300 bg-white">
-              <div className="border-b border-slate-200 p-4"><h3 className="mb-1">Applications</h3><p className="text-sm text-slate-600">{applications.length} application(s)</p></div>
-              {applications.length ? <ul className="divide-y divide-slate-200">{applications.map(item => <li key={item.id}>
+              <div className="border-b border-slate-200 p-4">
+                <h3 className="mb-1">Applications</h3>
+                <p className="text-sm text-slate-600">{filteredApplications.length} of {applications.length} application(s)</p>
+                <label className="mt-3 block text-xs font-bold uppercase tracking-wide text-slate-600">Search applications
+                  <span className="relative mt-1 block"><Search size={15} className="absolute left-3 top-3 text-slate-500"/><input type="search" value={searchQuery} onChange={event => setSearchQuery(event.target.value)} placeholder="Name or application details" className="w-full border border-slate-300 py-2 pl-9 pr-3 text-sm font-normal" /></span>
+                </label>
+                <label className="mt-3 block text-xs font-bold uppercase tracking-wide text-slate-600">Filter by stage
+                  <select value={stageFilter} onChange={event => setStageFilter(event.target.value as 'all' | RecruitmentStage)} className="mt-1 w-full border border-slate-300 bg-white p-2 text-sm font-normal">
+                    <option value="all">All stages ({applications.length})</option>
+                    {(Object.keys(stageLabels) as RecruitmentStage[]).map(stage => <option key={stage} value={stage}>{stageLabels[stage]} ({applications.filter(item => item.stage === stage).length})</option>)}
+                  </select>
+                </label>
+              </div>
+              {filteredApplications.length ? <ul className="divide-y divide-slate-200">{filteredApplications.map(item => <li key={item.id}>
                 <button type="button" onClick={() => setSelectedId(item.id)} aria-pressed={selectedId === item.id} className={`w-full p-4 text-left hover:bg-slate-50 ${selectedId === item.id ? 'border-l-4 border-blue-700 bg-blue-50' : ''}`}>
                   <span className="block font-bold">{item.applicant_name}</span>
                   <span className="mt-1 block text-xs text-slate-600">{stageLabels[item.stage]}</span>
                   <span className="mt-1 block text-xs text-slate-500">{dateLabel(item.created_at)}</span>
                 </button>
-              </li>)}</ul> : <p className="p-5 text-sm text-slate-600">No applications have been submitted.</p>}
+              </li>)}</ul> : <p className="p-5 text-sm text-slate-600">{applications.length ? "No applications match these filters." : "No applications have been submitted."}</p>}
             </section>
             <div className="min-w-0 space-y-6">
               {selected ? <>
