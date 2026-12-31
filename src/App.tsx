@@ -107,7 +107,7 @@ function App() {
 
           <div className="hidden items-center gap-3 lg:flex">
             <a href="/account" className="rounded-full px-4 py-2.5 text-sm font-bold text-[#53627d] transition hover:bg-white hover:text-[#2459d6]">Member login</a>
-            <a href={communityUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full bg-[#2459d6] px-5 py-3 text-sm font-bold text-white shadow-lg shadow-blue-900/15 transition hover:-translate-y-0.5 hover:bg-[#1949bb]">
+            <a href={communityUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full bg-[#173c3b] px-5 py-3 text-sm font-bold text-white shadow-lg shadow-blue-900/15 transition hover:-translate-y-0.5 hover:bg-[#245452]">
               Join the community <FontAwesomeIcon icon={faArrowUpRightFromSquare} className="text-xs" />
             </a>
           </div>
@@ -140,20 +140,20 @@ function App() {
         <div className="mx-auto max-w-5xl text-center">
           <motion.div initial="hidden" animate="visible" variants={fadeUp} className="mx-auto mb-7 inline-flex items-center gap-2 rounded-full border border-blue-100 bg-white/80 px-4 py-2 text-xs font-bold tracking-wide text-[#2459d6] shadow-sm shadow-blue-900/5 backdrop-blur">
             <span className="h-2 w-2 rounded-full bg-emerald-500 ring-4 ring-emerald-100" />
-            WELCOME TO WEST YORKSHIRE ROLEPLAY
+            WEST YORKSHIRE ROLEPLAY • COMMUNITY MANAGEMENT
           </motion.div>
           <motion.h1 initial="hidden" animate="visible" variants={fadeUp} transition={{ delay: 0.08 }} className="mx-auto max-w-4xl text-5xl font-extrabold leading-[1.04] tracking-[-0.055em] text-[#17233d] sm:text-6xl md:text-7xl lg:text-[5.4rem]">
-            Your next chapter
-            <span className="block bg-gradient-to-r from-[#2459d6] via-[#4388e9] to-[#6b9bea] bg-clip-text text-transparent">starts in West Yorkshire.</span>
+            One platform. Every service.
+            <span className="block bg-gradient-to-r from-[#2459d6] via-[#4388e9] to-[#6b9bea] bg-clip-text text-transparent">Run your community with confidence.</span>
           </motion.h1>
           <motion.p initial="hidden" animate="visible" variants={fadeUp} transition={{ delay: 0.16 }} className="mx-auto mt-7 max-w-2xl text-base leading-8 text-[#71809b] sm:text-lg">
-            A community-led Roblox emergency services experience. Find your service, meet your team and be part of something built around great roleplay.
+            The community management platform for a British Roblox emergency services game. Manage members, services, ranks, permissions, announcements and in-game integrations from one place.
           </motion.p>
           <motion.div initial="hidden" animate="visible" variants={fadeUp} transition={{ delay: 0.24 }} className="mt-9 flex flex-wrap items-center justify-center gap-3">
-            <a href={communityUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-3 rounded-full bg-[#2459d6] px-7 py-4 text-sm font-bold text-white shadow-xl shadow-blue-900/20 transition hover:-translate-y-1 hover:bg-[#1949bb]">
-              Join our community <FontAwesomeIcon icon={faArrowRight} />
+            <a href={communityUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-3 rounded-full bg-[#173c3b] px-7 py-4 text-sm font-bold text-white shadow-xl shadow-blue-900/20 transition hover:-translate-y-1 hover:bg-[#245452]">
+              Explore the platform <FontAwesomeIcon icon={faArrowRight} />
             </a>
-            <a href="#services" className="rounded-full border border-[#dce5f3] bg-white/80 px-7 py-4 text-sm font-bold text-[#465674] shadow-sm transition hover:-translate-y-1 hover:border-blue-200 hover:text-[#2459d6]">Explore our services</a>
+            <a href="#services" className="rounded-full border border-[#dce5f3] bg-white/80 px-7 py-4 text-sm font-bold text-[#465674] shadow-sm transition hover:-translate-y-1 hover:border-blue-200 hover:text-[#2459d6]">See what you can manage</a>
           </motion.div>
           <motion.div initial="hidden" animate="visible" variants={fadeUp} transition={{ delay: 0.32 }} className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-xs font-semibold text-[#8491a8]">
             <span className="inline-flex items-center gap-2"><FontAwesomeIcon icon={faLock} className="text-[#4b7cdb]" /> Whitelisted community</span>
@@ -167,8 +167,8 @@ function App() {
           <div className="overflow-hidden rounded-[1.7rem] border border-white/90 bg-white/90 p-2 shadow-[0_35px_100px_rgba(38,75,139,0.16)] backdrop-blur-xl sm:rounded-[2rem] sm:p-3">
             <div className="flex items-center justify-between border-b border-[#edf1f8] px-4 py-3 sm:px-6">
               <div className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-full bg-[#ff8b85]" /><span className="h-2.5 w-2.5 rounded-full bg-[#f5c66c]" /><span className="h-2.5 w-2.5 rounded-full bg-[#72c99a]" /></div>
-              <span className="text-[10px] font-extrabold tracking-[0.2em] text-[#9aa6ba]">THE WYRP COMMUNITY</span>
-              <span className="hidden text-xs font-semibold text-[#9aa6ba] sm:block">One community. Four services.</span>
+              <span className="text-[10px] font-extrabold tracking-[0.2em] text-[#9aa6ba]">THE WYRP CONTROL CENTRE</span>
+              <span className="hidden text-xs font-semibold text-[#9aa6ba] sm:block">One system. Every department.</span>
             </div>
             <div className="grid gap-4 bg-gradient-to-br from-[#f8faff] via-white to-[#f0f5ff] p-4 sm:grid-cols-[0.82fr_1.18fr] sm:gap-6 sm:p-7">
               <div className="flex flex-col justify-between rounded-2xl bg-gradient-to-br from-[#1d3e87] via-[#2459d6] to-[#4b8be8] p-6 text-white sm:p-8">
@@ -176,9 +176,9 @@ function App() {
                   <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/20 bg-white/15 p-2.5 backdrop-blur"><img src={logo} alt="" className="h-full w-full object-contain" /></div>
                   <p className="mt-8 text-[10px] font-bold tracking-[0.22em] text-blue-100">WEST YORKSHIRE</p>
                   <h2 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">ROLEPLAY</h2>
-                  <p className="mt-4 text-sm leading-6 text-blue-100">A place to connect, contribute and create memorable roleplay experiences.</p>
+                  <p className="mt-4 text-sm leading-6 text-blue-100">A central workspace for the people and systems that keep your roleplay community running.</p>
                 </div>
-                <div className="mt-9 flex items-center gap-2 text-xs font-semibold text-blue-100"><span className="h-2 w-2 rounded-full bg-emerald-300" /> Built around the community</div>
+                <div className="mt-9 flex items-center gap-2 text-xs font-semibold text-blue-100"><span className="h-2 w-2 rounded-full bg-emerald-300" /> Built for community teams</div>
               </div>
               <div className="grid grid-cols-2 gap-3 sm:gap-4">
                 {services.map((service) => (
@@ -192,22 +192,52 @@ function App() {
           </div>
           <div className="absolute -bottom-5 right-5 hidden items-center gap-3 rounded-2xl border border-white bg-white/95 px-5 py-3 shadow-xl shadow-blue-900/10 sm:flex">
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600"><FontAwesomeIcon icon={faCircleCheck} /></span>
-            <span><span className="block text-xs font-extrabold text-[#263653]">Application based</span><span className="mt-0.5 block text-[10px] text-[#8491a8]">A welcoming, organised community</span></span>
+            <span><span className="block text-xs font-extrabold text-[#263653]">Application based</span><span className="mt-0.5 block text-[10px] text-[#8491a8]">A connected management workspace</span></span>
           </div>
         </motion.div>
       </section>
 
       <section id="about" className="relative px-5 py-20 sm:px-8 sm:py-28">
         <div className="mx-auto grid max-w-6xl gap-10 rounded-[2rem] border border-white bg-white/75 p-8 shadow-[0_20px_70px_rgba(38,75,139,0.06)] backdrop-blur sm:p-12 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:p-16">
-          <div><p className="text-xs font-extrabold tracking-[0.2em] text-[#4c7ed7]">A COMMUNITY WITH PURPOSE</p><h2 className="mt-5 text-4xl font-extrabold leading-tight tracking-[-0.04em] text-[#17233d] sm:text-5xl">More than roleplay. <span className="text-[#4b7cdb]">A place to belong.</span></h2></div>
-          <div className="space-y-5 text-base leading-8 text-[#71809b]"><p>West Yorkshire Roleplay is a Roblox-based emergency services community built around teamwork, creativity and organised sessions.</p><p>Whether you want to serve on the frontline, support operations behind the scenes or meet people who share your interests, there is a place to get involved.</p><a href="/discord" className="inline-flex items-center gap-2 text-sm font-extrabold text-[#2459d6] hover:gap-3">Get to know the community <FontAwesomeIcon icon={faArrowRight} /></a></div>
+          <div><p className="text-xs font-extrabold tracking-[0.2em] text-[#4c7ed7]">BUILT FOR BRITISH EMERGENCY SERVICES ROLEPLAY</p><h2 className="mt-5 text-4xl font-extrabold leading-tight tracking-[-0.04em] text-[#17233d] sm:text-5xl">More than a website. <span className="text-[#4b7cdb]">Your community, organised.</span></h2></div>
+          <div className="space-y-5 text-base leading-8 text-[#71809b]"><p>West Yorkshire Roleplay is a British Roblox emergency services community. This website is its management hub, bringing member administration and day-to-day community operations together.</p><p>From member profiles and department assignments to rank-based permissions, Roblox connectivity and community news, WYRP gives staff one place to manage the experience.</p><a href="/discord" className="inline-flex items-center gap-2 text-sm font-extrabold text-[#2459d6] hover:gap-3">Get to know the community <FontAwesomeIcon icon={faArrowRight} /></a></div>
+        </div>
+      </section>
+
+      <section id="platform" className="px-5 py-20 sm:px-8 sm:py-28">
+        <div className="mx-auto max-w-7xl">
+          <div className="mb-12 max-w-3xl">
+            <p className="text-xs font-extrabold tracking-[0.2em] text-[#187b78]">THE WYRP MANAGEMENT PLATFORM</p>
+            <h2 className="mt-4 text-4xl font-extrabold tracking-[-0.04em] text-[#17233d] sm:text-5xl">The tools behind the roleplay.</h2>
+            <p className="mt-5 max-w-2xl leading-8 text-[#66758d]">A purpose-built control centre for the staff team — connecting your website, community structure and Roblox game.</p>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {[
+              [faUsers, 'Member management', 'Manage member profiles, service assignments and staff information from one place.'],
+              [faShieldHalved, 'Ranks & permissions', 'Use rank-based access and permissions to keep sensitive management tools in the right hands.'],
+              [faClipboardCheck, 'Applications & oversight', 'Give staff a consistent way to review applications and manage community processes.'],
+              [faNewspaper, 'News & announcements', 'Publish updates for the public or share member-only information with your community.'],
+              [faHeadset, 'Roblox integration', 'Connect linked Roblox accounts with in-game permission checks and website-triggered notifications.'],
+              [faCircleCheck, 'A shared staff workspace', 'Bring key community operations together instead of spreading processes across disconnected tools.'],
+            ].map(([icon, title, description]) => (
+              <article key={String(title)} className="rounded-2xl border border-[#e1e8ef] bg-white p-6 shadow-[0_8px_28px_rgba(25,45,70,0.05)]">
+                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#e8f3f1] text-[#176d69]"><FontAwesomeIcon icon={icon as typeof faUsers} /></span>
+                <h3 className="mt-5 text-lg font-extrabold text-[#20334a]">{String(title)}</h3>
+                <p className="mt-2 text-sm leading-7 text-[#66758d]">{String(description)}</p>
+              </article>
+            ))}
+          </div>
+          <div className="mt-8 flex flex-wrap items-center gap-4 rounded-2xl border border-[#dce7e5] bg-[#f1f7f6] p-6 sm:p-8">
+            <div className="min-w-0 flex-1"><p className="text-sm font-extrabold text-[#173c3b]">For members and authorised staff</p><p className="mt-1 text-sm leading-6 text-[#526d6b]">Members can access their dashboard, while authorised staff use role-based tools to manage the community.</p></div>
+            <a href="/account" className="inline-flex items-center gap-2 rounded-xl bg-[#173c3b] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#245452]">Open member login <FontAwesomeIcon icon={faArrowRight} /></a>
+          </div>
         </div>
       </section>
 
       <section id="services" className="relative px-5 py-20 sm:px-8 sm:py-28">
         <div className="pointer-events-none absolute right-0 top-0 -z-10 h-96 w-96 rounded-full bg-blue-100/60 blur-[100px]" />
         <div className="mx-auto max-w-7xl">
-          <div className="mx-auto mb-14 max-w-2xl text-center"><p className="text-xs font-extrabold tracking-[0.2em] text-[#4c7ed7]">FIND YOUR PLACE</p><h2 className="mt-4 text-4xl font-extrabold tracking-[-0.04em] text-[#17233d] sm:text-5xl">Four services. One community.</h2><p className="mt-5 leading-8 text-[#8290a8]">Discover the different teams that make West Yorkshire Roleplay what it is.</p></div>
+          <div className="mx-auto mb-14 max-w-2xl text-center"><p className="text-xs font-extrabold tracking-[0.2em] text-[#4c7ed7]">FIND YOUR PLACE</p><h2 className="mt-4 text-4xl font-extrabold tracking-[-0.04em] text-[#17233d] sm:text-5xl">Four services. One management system.</h2><p className="mt-5 leading-8 text-[#8290a8]">Support West Yorkshire Police, Yorkshire Ambulance Service, West Yorkshire Fire Service and the Force Control Room in one connected workspace.</p></div>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {services.map((service, index) => (
               <motion.article key={service.short} initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} transition={{ delay: index * 0.07 }} whileHover={{ y: -6 }} className="group rounded-[1.6rem] border border-white bg-white/85 p-6 shadow-[0_14px_45px_rgba(38,75,139,0.06)] transition-shadow hover:shadow-[0_22px_55px_rgba(38,75,139,0.12)] sm:p-7">
@@ -224,7 +254,7 @@ function App() {
         <div className="relative mx-auto max-w-7xl overflow-hidden rounded-[2rem] bg-[#172d5a] px-8 py-12 text-white sm:px-14 sm:py-16">
           <div className="absolute -right-20 -top-36 h-96 w-96 rounded-full bg-blue-400/25 blur-[80px]" /><div className="absolute -bottom-44 left-1/3 h-96 w-96 rounded-full bg-indigo-400/20 blur-[90px]" />
           <div className="relative grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
-            <div><p className="text-xs font-extrabold tracking-[0.2em] text-blue-200">WHY WYRP</p><h2 className="mt-5 text-4xl font-extrabold leading-tight tracking-[-0.04em] sm:text-5xl">Good roleplay starts with a great community.</h2><p className="mt-5 max-w-xl leading-8 text-blue-100/75">We bring people together through shared experiences, clear expectations and opportunities to develop within the community.</p></div>
+            <div><p className="text-xs font-extrabold tracking-[0.2em] text-blue-200">WHY WYRP</p><h2 className="mt-5 text-4xl font-extrabold leading-tight tracking-[-0.04em] sm:text-5xl">Better roleplay starts with well-run operations.</h2><p className="mt-5 max-w-xl leading-8 text-blue-100/75">WYRP combines structured staff workflows with tools designed for a Roblox emergency services community — helping teams stay coordinated, accountable and informed.</p></div>
             <div className="grid gap-3 sm:grid-cols-2">
               {[
                 [faUsers, 'Community first', 'Meet people and build connections.'],
@@ -239,11 +269,11 @@ function App() {
 
       <section id="application" className="px-5 py-20 sm:px-8 sm:py-28">
         <div className="mx-auto max-w-7xl">
-          <div className="mx-auto mb-14 max-w-2xl text-center"><p className="text-xs font-extrabold tracking-[0.2em] text-[#4c7ed7]">GETTING STARTED</p><h2 className="mt-4 text-4xl font-extrabold tracking-[-0.04em] text-[#17233d] sm:text-5xl">Your journey starts here.</h2><p className="mt-5 leading-8 text-[#8290a8]">A straightforward path from discovering WYRP to becoming part of the team.</p></div>
+          <div className="mx-auto mb-14 max-w-2xl text-center"><p className="text-xs font-extrabold tracking-[0.2em] text-[#4c7ed7]">GETTING STARTED</p><h2 className="mt-4 text-4xl font-extrabold tracking-[-0.04em] text-[#17233d] sm:text-5xl">Everything your staff team needs.</h2><p className="mt-5 leading-8 text-[#8290a8]">A connected set of tools for managing people, permissions and activity across the community.</p></div>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {steps.map(([number, title, description]) => <div key={number} className="rounded-[1.5rem] border border-[#e9eef7] bg-white/80 p-6 sm:p-7"><span className="text-3xl font-extrabold tracking-tight text-[#b9ccef]">{number}</span><h3 className="mt-5 font-extrabold text-[#263653]">{title}</h3><p className="mt-3 text-sm leading-7 text-[#8491a8]">{description}</p></div>)}
           </div>
-          <div className="mt-12 text-center"><a href={communityUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-3 rounded-full bg-[#2459d6] px-8 py-4 text-sm font-bold text-white shadow-xl shadow-blue-900/15 transition hover:-translate-y-1 hover:bg-[#1949bb]">Take your first step <FontAwesomeIcon icon={faArrowRight} /></a><p className="mt-4 text-xs font-semibold text-[#9aa6ba]">West Yorkshire Roleplay is a 15+ community.</p></div>
+          <div className="mt-12 text-center"><a href={communityUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-3 rounded-full bg-[#173c3b] px-8 py-4 text-sm font-bold text-white shadow-xl shadow-blue-900/15 transition hover:-translate-y-1 hover:bg-[#245452]">Take your first step <FontAwesomeIcon icon={faArrowRight} /></a><p className="mt-4 text-xs font-semibold text-[#9aa6ba]">West Yorkshire Roleplay is a 15+ community.</p></div>
         </div>
       </section>
 
