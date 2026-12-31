@@ -126,6 +126,12 @@ export default function ApplyPage() {
             <p>Status: <strong>{stageLabels[activeApplication.stage] ?? activeApplication.stage}</strong></p>
             <p className="text-sm">Submitted {new Date(activeApplication.created_at).toLocaleDateString()}.</p>
             <p className="mt-2">Your application is being processed. You cannot submit another until this one has reached a decision.</p>
+            {activeApplication.interview_at && <section className="mt-5 border-l-4 border-blue-700 bg-blue-50 p-4" aria-labelledby="interview-details-heading">
+              <h3 id="interview-details-heading" className="font-bold">Interview details</h3>
+              <p className="mt-2 text-sm"><strong>Date and time:</strong> {new Date(activeApplication.interview_at).toLocaleString()}</p>
+              {activeApplication.interview_location && <p className="mt-1 text-sm"><strong>Location or meeting method:</strong> {activeApplication.interview_location}</p>}
+              {activeApplication.interview_details && <p className="mt-2 whitespace-pre-wrap text-sm">{activeApplication.interview_details}</p>}
+            </section>}
             <div className="mt-5 border-t border-slate-200 pt-4"><h3>Updates and comments</h3>
               <div className="mt-3 space-y-3">{comments.map(item => <article key={item.id} className="border border-slate-200 p-3"><p className="text-sm font-bold">{item.author_name} <span className="font-normal text-slate-500">· {new Date(item.created_at).toLocaleString()}</span></p><p className="mt-2 whitespace-pre-wrap text-sm">{item.comment}</p></article>)}{!comments.length && <p className="text-sm text-slate-600">There are no comments yet.</p>}</div>
               <form onSubmit={sendApplicantComment} className="mt-4"><label className="block text-sm font-bold">Send a message to the recruitment team<textarea required rows={3} maxLength={5000} value={newComment} onChange={e => setNewComment(e.target.value)} className="mt-2 block w-full border border-slate-400 bg-white p-3 font-normal"/></label><button type="submit" disabled={busy || !newComment.trim()} className="wyrp-button mt-3">{busy ? 'Sending…' : 'Send message'}</button></form>
