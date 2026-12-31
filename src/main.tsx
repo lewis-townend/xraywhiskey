@@ -8,12 +8,16 @@ import DiscordPage from './pages/DiscordPage'
 import MemberDashboard from './pages/MemberDashboard'
 import NewsPage from './pages/NewsPage'
 import ProfilePage from './pages/ProfilePage'
+import BackToTop from './components/BackToTop'
 import './index.css'
 
 const route = window.location.pathname.replace(/\/$/, '') || '/'
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
-    {route === '/account' ? <AccountPage /> : route === '/profile' ? <ProfilePage /> : route === '/admin/news' ? <NewsAdminPage /> : route === '/admin' ? <AdminDashboard /> : route === '/discord' ? <DiscordPage /> : route === '/members' ? <MemberDashboard /> : route === '/news' ? <NewsPage /> : <App />}
+    <>
+      {route === '/account' ? <AccountPage /> : route === '/profile' ? <ProfilePage /> : route === '/admin/news' ? <NewsAdminPage /> : route === '/admin' ? <AdminDashboard /> : route === '/discord' ? <DiscordPage /> : route === '/members' ? <MemberDashboard /> : route === '/news' ? <NewsPage /> : <App />}
+      <BackToTop />
+    </>
   </React.StrictMode>,
 )
