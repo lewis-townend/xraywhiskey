@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ArrowRight, ArrowUpRight, ShieldCheck, Users, ClipboardList, Newspaper, Link2, Building2 } from 'lucide-react'
+import { ArrowRight, ExternalLink, ShieldCheck, Users, ClipboardList, Newspaper, Link2, Building2 } from 'lucide-react'
 import BackToTop from './components/BackToTop'
 import { SiteFooter, SiteHeader } from './components/SiteChrome'
 import logo from './assets/logo.png'
@@ -37,7 +37,7 @@ export default function App() {
             <h1>West Yorkshire Roleplay</h1>
             <p className="home-hero__intro">A British Roblox emergency services roleplay community, supported by a connected member and staff management platform.</p>
             <p>Find out about our services, keep up with community news or join us on Discord.</p>
-            <div className="wyrp-button-row"><a className="wyrp-button" href={invite||'/discord'} target={invite?'_blank':undefined} rel={invite?'noreferrer':undefined}>Join the community <ArrowUpRight size={18} className="inline"/></a><a className="wyrp-button wyrp-button--secondary" href="/news">Latest news</a></div>
+            <div className="wyrp-button-row"><a className="wyrp-button" href={invite||'/discord'} target={invite?'_blank':undefined} rel={invite?'noreferrer':undefined}>Join the community <ExternalLink size={18} className="inline"/></a><a className="wyrp-button wyrp-button--secondary" href="/news">Latest news</a></div>
             <p className="text-base text-[#505a5f]">Built for organised, friendly and structured roleplay.</p>
           </div>
           <aside className="home-hero__visual" aria-label="Community overview">
