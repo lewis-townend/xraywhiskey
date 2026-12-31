@@ -8,14 +8,15 @@
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   --gov-black: #0b0c0c;
-  --gov-blue: #1d70b8;
-  --gov-blue-dark: #003078;
-  --gov-green: #00703c;
-  --gov-green-dark: #005a30;
+  --wyrp-accent: #005f73;
+  --wyrp-link: #005f73;
+  --wyrp-link-dark: #003b49;
+  --wyrp-action: #146c5a;
+  --wyrp-action-dark: #0f5145;
   --gov-grey: #f3f2f1;
   --gov-mid-grey: #b1b4b6;
   --gov-text-muted: #505a5f;
-  --gov-focus: #ffdd00;
+  --wyrp-focus: #ffd34e;
   --gov-width: 1020px;
 }
 * { box-sizing: border-box; }
@@ -58,12 +59,15 @@ a:hover { color: var(--gov-blue-dark); text-decoration-thickness: 3px; }
 .gov-shell :is(article,.account-card,.profile-heading,.discord-card) { border:1px solid #b1b4b6 !important; border-top:4px solid var(--gov-blue) !important; background:#fff !important; }
 .gov-shell :is(.rounded-full,.rounded-3xl,.rounded-2xl,.rounded-xl,.rounded-lg,.rounded-md) { border-radius:0 !important; }
 .gov-shell :is(button,.primary-button,a[class*="bg-"]) { border-radius:0 !important; }
+.gov-shell a { color:var(--wyrp-link) !important; }
+.gov-shell .text-blue-700,.gov-shell .text-blue-600,.gov-shell .text-blue-500 { color:var(--wyrp-link) !important; }
+.gov-shell button[class*="bg-blue-"],.gov-shell button[class*="bg-emerald-"],.gov-shell button[class*="bg-[#2563EB]"],.gov-shell a[class*="bg-[#00703c]"] { background:var(--wyrp-action) !important; color:#fff !important; }
 .gov-shell :is(input,select,textarea) {
   min-height:44px; border:2px solid var(--gov-black) !important; border-radius:0 !important;
   background:#fff !important; color:var(--gov-black) !important; box-shadow:none !important;
 }
 .gov-shell textarea { min-height:110px; }
-.gov-shell .primary-button,.gov-shell button[class*="bg-blue-600"],.gov-shell button[class*="bg-emerald-600"],.gov-shell button[class*="bg-[#00703c]"],.gov-shell a[class*="bg-[#00703c]"] {
+.gov-shell .primary-button,.gov-shell button[class*="bg-blue-600"],.gov-shell button[class*="bg-emerald-600"],.gov-shell button[class*="bg-[#146c5a]"],.gov-shell a[class*="bg-[#146c5a]"] {
   background:var(--gov-green) !important; color:#fff !important; border:0 !important; border-radius:0 !important;
   box-shadow:0 2px 0 #002d18 !important; font-weight:700;
 }
@@ -118,7 +122,8 @@ a:hover { color: var(--gov-blue-dark); text-decoration-thickness: 3px; }
 .gov-public#home section:nth-of-type(even) { background:var(--gov-grey) !important; }
 .gov-public#home section article,.gov-public#home section [class*="border-"] { border-radius:0 !important; box-shadow:none !important; }
 .gov-public#home footer { background:var(--gov-grey) !important; }
-.gov-public#home a { text-decoration:underline; }
+.gov-public#home a { color:var(--wyrp-link) !important; text-decoration:underline; }
+.gov-public#home [class*="text-[#2459d6]"],.gov-public#home [class*="text-[#4c7ed7]"],.gov-public#home [class*="text-[#356bd0]"] { color:var(--wyrp-link) !important; }
 .gov-public#home a:focus-visible { outline:3px solid var(--gov-focus) !important; outline-offset:3px; }
 @keyframes gov-page-enter { from { opacity:0; transform:translateY(7px); } to { opacity:1; transform:translateY(0); } }
 @media (max-width:767px) {
