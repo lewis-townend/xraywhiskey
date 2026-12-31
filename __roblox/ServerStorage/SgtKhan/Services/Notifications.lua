@@ -1,7 +1,16 @@
 local Players = game:GetService("Players")
 local ServerStorage = game:GetService("ServerStorage")
 local Shared = ServerStorage:WaitForChild("SgtKhan"):WaitForChild("Shared")
-local Stream = require(Shared:WaitForChild("Stream"))
+local StreamInstance = Shared:WaitForChild("Stream")
+local Stream = StreamInstance
+if StreamInstance:IsA("ModuleScript") then
+	local ok, result = pcall(require, StreamInstance)
+	if ok then
+		Stream = result
+	else
+		warn("[WYRP] Could not load Shared.Stream: " .. tostring(result))
+	end
+end
 local WebsiteAPI = require(ServerStorage.SgtKhan.Services.WebsiteAPI)
 
 local Notifications = {}
@@ -12,7 +21,7 @@ local function getTemplate(style)
 		return Stream[key]
 	end
 
-	local streamModule = Shared:FindFirstChild("Stream")
+	local streamModule = StreamInstance
 	if streamModule then
 		local child = streamModule:FindFirstChild(key)
 		if child then
