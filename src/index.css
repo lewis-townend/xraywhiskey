@@ -634,3 +634,30 @@ a:has(> svg) > svg {
 .wyrp-mobile-nav details { border-top:1px solid #505a5f; padding:10px 0; color:#fff; }
 .wyrp-mobile-nav details summary { cursor:pointer; padding:8px 0; font-weight:800; }
 .wyrp-mobile-nav details a { display:block; padding:9px 12px; }
+
+/* Shared WYRP styling across public, member and staff workspaces. */
+:where(.wyrp-page,.admin-page) { --wyrp-blue:#1d70b8; --wyrp-blue-dark:#003078; --wyrp-green:#00703c; --wyrp-green-dark:#005a30; --wyrp-ink:#0b0c0c; --wyrp-muted:#505a5f; --wyrp-border:#b1b4b6; }
+:where(.wyrp-page,.admin-page) :is(input:not([type=checkbox]):not([type=radio]),select,textarea) { font-family:Arial,Helvetica,sans-serif; }
+:where(.wyrp-page,.admin-page) :is(input:not([type=checkbox]):not([type=radio]),select,textarea):focus-visible { outline:3px solid var(--focus)!important; outline-offset:1px!important; }
+:where(.admin-page) :is(h1,h2,h3) { color:var(--ink); letter-spacing:-.015em; }
+:where(.admin-page) .admin-content :is(section,article,form) { border-color:var(--border); }
+:where(.admin-page) .admin-content :is(button[class*=bg-sky-],button[class*=bg-indigo-],button[class*=bg-blue-]) { border-bottom:2px solid #002d18!important; background:var(--action)!important; color:#fff!important; }
+:where(.admin-page) .admin-content :is(button[class*=bg-sky-],button[class*=bg-indigo-],button[class*=bg-blue-]):hover { background:var(--action-hover)!important; }
+.wyrp-nav-dropdown { align-self:stretch; display:flex; align-items:center; }
+.wyrp-nav-dropdown > summary { display:inline-flex; align-items:center; gap:9px; min-height:42px; padding:9px 13px; border:1px solid rgba(255,255,255,.38); background:rgba(255,255,255,.06); color:#fff; font-size:15px; line-height:1; transition:background-color 140ms ease,border-color 140ms ease; }
+.wyrp-nav-dropdown > summary:hover,.wyrp-nav-dropdown[open] > summary { border-color:#fff; background:rgba(255,255,255,.16); }
+.wyrp-nav-dropdown > summary::after { content:''; width:8px; height:8px; margin:-4px 0 0 2px; border-right:2px solid currentColor; border-bottom:2px solid currentColor; transform:rotate(45deg); transition:transform 140ms ease; }
+.wyrp-nav-dropdown[open] > summary::after { margin-top:4px; transform:rotate(225deg); }
+.wyrp-nav-dropdown__menu { top:calc(100% - 2px); min-width:224px; gap:3px; padding:8px; border:1px solid #c7cdd1; border-top:4px solid var(--link); background:#fff; box-shadow:0 14px 32px rgba(11,12,12,.22); }
+.wyrp-nav-dropdown__menu a { display:flex; align-items:center; justify-content:space-between; gap:16px; min-height:43px; padding:10px 12px; color:var(--ink); font-size:15px; font-weight:700; transition:background-color 120ms ease,color 120ms ease; }
+.wyrp-nav-dropdown__menu a::after { content:'›'; color:var(--link); font-size:21px; line-height:1; }
+.wyrp-nav-dropdown__menu a:hover,.wyrp-nav-dropdown__menu a:focus-visible { background:#edf4fa; color:var(--link-hover); text-decoration:none; }
+.wyrp-nav-dropdown > summary:focus-visible,.wyrp-menu-toggle:focus-visible { outline:3px solid var(--focus)!important; outline-offset:3px!important; }
+.wyrp-mobile-nav details { margin:0; padding:0; border-top:1px solid rgba(255,255,255,.2); }
+.wyrp-mobile-nav details summary { display:flex; align-items:center; justify-content:space-between; min-height:46px; padding:10px 2px; color:#fff; list-style:none; }
+.wyrp-mobile-nav details summary::-webkit-details-marker { display:none; }
+.wyrp-mobile-nav details summary::after { content:''; width:9px; height:9px; margin-right:5px; border-right:2px solid currentColor; border-bottom:2px solid currentColor; transform:rotate(45deg); transition:transform 140ms ease; }
+.wyrp-mobile-nav details[open] summary::after { transform:rotate(225deg); }
+.wyrp-mobile-nav details a { margin:2px 0; padding:11px 14px; border-left:3px solid var(--link); background:rgba(255,255,255,.07); text-decoration:none; }
+.wyrp-mobile-nav details a:hover { background:rgba(255,255,255,.15); text-decoration:underline; }
+@media(max-width:640px) { .wyrp-mobile-nav { padding:10px 20px 20px; } .wyrp-mobile-nav > a { min-height:44px; border-bottom:1px solid rgba(255,255,255,.12); text-decoration:none; } .wyrp-mobile-nav > a:hover { text-decoration:underline; } }
