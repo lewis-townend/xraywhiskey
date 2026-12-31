@@ -548,3 +548,17 @@ a:has(> svg) > svg {
   text-underline-offset:3px;
 }
 .home-news-card__link svg { flex:0 0 auto; }
+
+/* Give the homepage news archive link the same clear, accessible button treatment. */
+.home-news-all-wrap { margin-top:24px; }
+.home-news-all {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  min-height:48px;
+  padding:11px 18px;
+  white-space:nowrap;
+}
+.home-news-all svg { flex:0 0 auto; }
+.home-news-all:hover { border-color:var(--link-hover); }
