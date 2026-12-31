@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
-import { Activity, ArrowUpRight, Building2, GraduationCap, Layers3, Plus, RefreshCw, ShieldCheck, Users } from 'lucide-react'
+import { ArrowUpRight, Building2, GraduationCap, Layers3, Plus, RefreshCw, ShieldCheck, Users } from 'lucide-react'
 import { createHornbillOrganisationRecord, getHornbillOverview, getMyPermissions, getMyProfile, signOut, type HornbillCountItem, type HornbillOverview } from '../lib/supabase'
 
 type Tab = 'overview' | 'members' | 'services' | 'divisions' | 'user_groups' | 'training_groups'
