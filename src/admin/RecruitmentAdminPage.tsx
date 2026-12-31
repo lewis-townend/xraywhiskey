@@ -3,13 +3,14 @@ import type { FormEvent } from 'react'
 import { ArrowLeft, ClipboardList, History, LogOut, MessageSquare, RefreshCw, Search, Send, Shield } from 'lucide-react'
 import {
   addRecruitmentApplicationComment, decideRecruitmentApplication, getMyPermissions, getSession, listRecruitmentApplications,
-  listRecruitmentApplicationComments, listRecruitmentApplicationHistory, moveRecruitmentApplication,
+  listRecruitmentApplicationComments, listRecruitmentApplicationHistory, listMyRecruitmentNotifications,
+  markRecruitmentNotificationRead, moveRecruitmentApplication,
   scheduleRecruitmentInterview,
   signOut,
 } from '../lib/supabase'
 import type {
   RecruitmentApplication, RecruitmentApplicationComment, RecruitmentApplicationHistoryEntry,
-  RecruitmentStage,
+  RecruitmentNotification, RecruitmentStage,
 } from '../lib/supabase'
 
 const stageLabels: Record<RecruitmentStage, string> = {
@@ -35,6 +36,7 @@ export default function RecruitmentAdminPage() {
   const [searchQuery, setSearchQuery] = useState('')
   const [comments, setComments] = useState<RecruitmentApplicationComment[]>([])
   const [history, setHistory] = useState<RecruitmentApplicationHistoryEntry[]>([])
+  const [reviewerNotifications, setReviewerNotifications] = useState<RecruitmentNotification[]>([])
   const [permissions, setPermissions] = useState<string[]>([])
   const [comment, setComment] = useState('')
   const [visibility, setVisibility] = useState<'public' | 'hr_private'>('public')
@@ -77,11 +79,27 @@ export default function RecruitmentAdminPage() {
   const actionableCount = applications.filter(item => (item.stage === 'submitted' || item.stage === 'cot_review') && canCot || (item.stage === 'hr_review' || item.stage === 'interview') && canHr).length
 
   async function load() {
-    const [myPermissions, rows] = await Promise.all([getMyPermissions(), listRecruitmentApplications()])
+    const [myPermissions, rows, notificationRows] = await Promise.all([
+      getMyPermissions(), listRecruitmentApplications(), listMyRecruitmentNotifications(),
+    ])
     setPermissions(myPermissions)
     setApplications(rows)
+    setReviewerNotifications(notificationRows.filter(item => item.notification_type === 'reviewer_action'))
     if (selectedId && !rows.some(row => row.id === selectedId)) setSelectedId('')
     if (!selectedId && rows.length) setSelectedId(rows[0].id)
+  }
+
+  async function openReviewerNotification(item: RecruitmentNotification) {
+    setSelectedId(item.application_id)
+    if (item.read_at) return
+    try {
+      await markRecruitmentNotificationRead(item.id)
+      setReviewerNotifications(current => current.map(row => row.id === item.id
+        ? { ...row, read_at: row.read_at ?? new Date().toISOString() }
+        : row))
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'The reviewer notification could not be marked as read.')
+    }
   }
 
   async function loadDetail(id: string) {
@@ -196,6 +214,14 @@ export default function RecruitmentAdminPage() {
         <p className="max-w-3xl">Review applications through the COT and HR stages. Public comments are visible to the applicant and reviewers; HR-private comments are restricted to reviewers.</p>
         {error && <div role="alert" className="my-5 border-l-4 border-red-700 bg-slate-50 p-4">{error}</div>}
         {notice && <div role="status" className="my-5 border-l-4 border-green-700 bg-slate-50 p-4">{notice}</div>}
+        {!loading && canAccess && reviewerNotifications.length > 0 && <section className="my-5 border border-slate-300 bg-white p-5" aria-labelledby="reviewer-notifications-heading">
+          <h3 id="reviewer-notifications-heading" className="flex items-center gap-2"><MessageSquare size={18}/> Reviewer notifications</h3>
+          <p className="mt-1 text-sm text-slate-600">{reviewerNotifications.filter(item => !item.read_at).length} unread notification(s)</p>
+          <ul className="mt-3 space-y-2">{reviewerNotifications.map(item => <li key={item.id} className={`flex flex-wrap items-center justify-between gap-3 border p-3 ${item.read_at ? 'border-slate-200' : 'border-blue-300 bg-blue-50'}`}>
+            <div><p className="text-sm font-bold">{item.title}</p><p className="mt-1 text-sm">{item.message}</p><p className="mt-1 text-xs text-slate-500">{dateLabel(item.created_at)}</p></div>
+            <button type="button" onClick={() => void openReviewerNotification(item)} className="text-sm font-bold text-blue-800 underline">Open application</button>
+          </li>)}</ul>
+        </section>}
         {loading ? <p>Loading applications…</p> : !canAccess ? <section className="border border-slate-400 p-5"><h3>Access restricted</h3><p>You need the COT reviewer or HR reviewer permission to access this area.</p></section> : <>
           <div className="grid gap-6 xl:grid-cols-[minmax(260px,0.8fr)_minmax(0,2fr)]">
             <section className="border border-slate-300 bg-white">
