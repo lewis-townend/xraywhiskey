@@ -216,7 +216,7 @@ function App() {
                   <a href="/account" onClick={closeMenu}>Member login</a>
                 </div>
               </details>
-              <a href="/discord" className="primary-button">
+              <a href={publicDiscordUrl || "/discord"} target="_blank" rel="noreferrer" className="primary-button">
                 Join our community <FontAwesomeIcon icon={faArrowRight} />
               </a>
             </div>
