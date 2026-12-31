@@ -93,8 +93,8 @@ export default function HornbillDashboard() {
   if (loading) return <main className="min-h-[70vh] bg-slate-50 p-8"><p className="mx-auto max-w-5xl text-sm font-semibold text-slate-600">Loading Hornbill workspace…</p></main>
   if (error && !overview) return <main className="min-h-[70vh] bg-slate-50 p-8"><section className="mx-auto max-w-3xl border border-red-200 bg-white p-6"><h1 className="text-xl font-extrabold">Hornbill unavailable</h1><p className="mt-2 text-sm text-red-700">{error}</p><a href="/account" className="mt-4 inline-flex underline">Return to account</a></section></main>
 
-  return <main className="min-h-[80vh] bg-slate-50 text-slate-900">
-    <section className="bg-slate-950 text-white">
+  return <main className="wyrp-page page-enter member-workspace">
+    <section className="member-workspace__hero">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-5 px-5 py-8 lg:px-8">
         <div><p className="text-xs font-bold tracking-[.22em] text-sky-300">WEST YORKSHIRE ROLEPLAY · ADMINISTRATION</p><h1 className="mt-2 text-4xl font-black tracking-tight">Hornbill</h1><p className="mt-2 max-w-2xl text-sm text-slate-300">Community operations, people and organisation management in one workspace.</p></div>
         <div className="flex flex-wrap items-center gap-3"><div className="border border-slate-700 px-4 py-2"><span className="block text-xs text-slate-400">Signed in as</span><strong className="text-sm">{profile?.display_name ?? 'Administrator'}</strong></div><button type="button" onClick={() => void refresh()} className="inline-flex min-h-11 items-center gap-2 border border-slate-600 px-4 text-sm font-bold hover:bg-slate-800"><RefreshCw size={16}/> Refresh</button><button type="button" onClick={() => void logout()} className="min-h-11 bg-white px-4 text-sm font-bold text-slate-950 hover:bg-slate-200">Sign out</button></div>
@@ -107,7 +107,7 @@ export default function HornbillDashboard() {
       </nav>
     </div>
 
-    <div className="mx-auto max-w-7xl space-y-6 px-5 py-8 lg:px-8">
+    <div className="member-workspace__content mx-auto max-w-7xl space-y-6 px-5 py-8 lg:px-8">
       {error && <div role="alert" className="border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{error}</div>}
       {notice && <div role="status" className="border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{notice}</div>}
 
