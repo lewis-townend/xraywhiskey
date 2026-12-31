@@ -65,6 +65,11 @@ begin
   return new;
 end;
 $$;
+drop trigger if exists sync_profile_email_after_auth_insert on auth.users;
+create trigger sync_profile_email_after_auth_insert
+after insert on auth.users
+for each row execute procedure public.sync_profile_email();
+
 drop trigger if exists sync_profile_email_after_auth_update on auth.users;
 create trigger sync_profile_email_after_auth_update
 after update of email on auth.users
