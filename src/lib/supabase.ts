@@ -26,8 +26,34 @@ export function getSession(): AuthSession | null {
 }
 
 function saveSession(session: AuthSession | null) {
-  if (session) localStorage.setItem(SESSION_KEY, JSON.stringify(session))
-  else localStorage.removeItem(SESSION_KEY)
+  if (session) {
+    const expiresAt = session.expires_at ?? ((Date.now() / 1000) + ((session as AuthSession & { expires_in?: number }).expires_in ?? 3600))
+    localStorage.setItem(SESSION_KEY, JSON.stringify({ ...session, expires_at: expiresAt }))
+  } else localStorage.removeItem(SESSION_KEY)
+}
+
+async function refreshSession(): Promise<AuthSession> {
+  const current = getSession()
+  if (!current?.refresh_token) {
+    saveSession(null)
+    throw new Error('Your session has expired. Please sign in again.')
+  }
+  try {
+    const refreshed = await authRequest('token?grant_type=refresh_token', { refresh_token: current.refresh_token })
+    const session = { ...refreshed, user: refreshed.user ?? current.user } as AuthSession
+    saveSession(session)
+    return getSession() as AuthSession
+  } catch {
+    saveSession(null)
+    throw new Error('Your session has expired. Please sign in again.')
+  }
+}
+
+async function getValidSession(): Promise<AuthSession> {
+  const session = getSession()
+  if (!session?.access_token) throw new Error('Please sign in to continue.')
+  if (session.expires_at && session.expires_at <= Date.now() / 1000 + 60) return refreshSession()
+  return session
 }
 
 async function authRequest(path: string, body?: unknown, token?: string) {
@@ -78,12 +104,7 @@ export async function signOut() {
 export async function getMyProfile() {
   const session = getSession()
   if (!session?.access_token) return null
-  const { url, key } = config()
-  const response = await fetch(`${url}/rest/v1/profiles?select=id,display_name,rank_id,ranks(name,sort_id)&id=eq.${session.user.id}`, {
-    headers: { apikey: key, Authorization: `Bearer ${session.access_token}` },
-  })
-  if (!response.ok) throw new Error('Signed in, but the profile could not be loaded. Check that the database migration has been run.')
-  const rows = await response.json()
+  const rows = await restRequest(`profiles?select=id,display_name,email,rank_id,ranks(name,sort_id)&id=eq.${session.user.id}`)
   return rows[0] ?? null
 }
 
@@ -94,31 +115,45 @@ export type CommunityRank = {
   sort_id: number
   description: string
   is_system: boolean
+  discord_member_rank_id: string
+  discord_public_rank_id: string
+  roblox_permission_level: number
 }
 
 export type CommunityMember = {
   id: string
   display_name: string
+  first_name?: string | null
+  last_name?: string | null
   rank_id: string | null
+  roblox_id?: string | null
   created_at: string
+  last_online?: string | null
   ranks?: { name: string; sort_id: number } | null
+  services?: { name: string } | null
+  divisions?: { name: string } | null
 }
 
 async function restRequest(path: string, options: RequestInit = {}) {
-  const session = getSession()
-  if (!session?.access_token) throw new Error('Please sign in to continue.')
+  let session = await getValidSession()
   const { url, key } = config()
-  const response = await fetch(`${url}/rest/v1/${path}`, {
+  const request = (token: string) => fetch(`${url}/rest/v1/${path}`, {
     ...options,
     headers: {
       apikey: key,
-      Authorization: `Bearer ${session.access_token}`,
+      Authorization: `Bearer ${token}`,
       'Content-Type': 'application/json',
       ...(options.headers ?? {}),
     },
   })
+  let response = await request(session.access_token)
+  if (response.status === 401) {
+    session = await refreshSession()
+    response = await request(session.access_token)
+  }
   if (!response.ok) {
     const data = await response.json().catch(() => ({}))
+    if (response.status === 401) throw new Error('Your session has expired. Please sign in again.')
     throw new Error(data.message || data.details || data.hint || 'The request could not be completed.')
   }
   if (response.status === 204) return null
@@ -126,34 +161,97 @@ async function restRequest(path: string, options: RequestInit = {}) {
 }
 
 export async function getMyPermissions(): Promise<string[]> {
-  const profile = await getMyProfile()
-  if (!profile?.rank_id) return []
-  if (profile.ranks?.name === 'WEBDEV') return ['ranks.read', 'ranks.create', 'ranks.update', 'ranks.delete', 'members.read', 'members.update', 'pages.manage', 'features.manage', 'configuration.manage']
-  const rankRows = await restRequest(`rank_permissions?select=permissions(permission_key)&rank_id=eq.${profile.rank_id}`)
-  const memberships = await restRequest(`profile_user_groups?select=user_group_id&profile_id=eq.${profile.id}`)
-  const groupIds = memberships.map((row: { user_group_id: string }) => row.user_group_id)
-  const groupRows = groupIds.length
-    ? await restRequest(`user_group_permissions?select=permissions(permission_key)&user_group_id=in.(${groupIds.join(',')})`)
-    : []
-  const rankKeys = rankRows.map((row: { permissions?: { permission_key?: string } }) => row.permissions?.permission_key)
-  const groupKeys = groupRows.map((row: { permissions?: { permission_key?: string } }) => row.permissions?.permission_key)
-  return [...new Set([...rankKeys, ...groupKeys].filter((key): key is string => Boolean(key)))
+  const session = getSession()
+  if (!session?.access_token) return []
+  return restRequest('rpc/get_my_permissions', {
+    method: 'POST',
+    body: '{}',
+  }) as Promise<string[]>
 }
 
 export async function listRanks(): Promise<CommunityRank[]> {
-  return restRequest('ranks?select=id,name,sort_id,description,is_system&order=sort_id.asc')
+  return restRequest('ranks?select=id,name,sort_id,description,is_system,discord_member_rank_id,discord_public_rank_id,roblox_permission_level&order=sort_id.asc,name.asc')
 }
 
 export async function listMembers(): Promise<CommunityMember[]> {
-  return restRequest('profiles?select=id,display_name,rank_id,created_at,ranks(name,sort_id)&order=created_at.desc')
+  return restRequest('profiles?select=id,display_name,rank_id,roblox_id,created_at,ranks(name,sort_id),services(name),divisions(name)&order=display_name.asc')
 }
 
-export async function saveRank(rank: { name: string; sort_id: number; description: string }, id?: string) {
+
+export type MemberProfileOptions = {
+  services: Array<{ id: string; name: string; abbreviation: string }>
+  divisions: Array<{ id: string; name: string; abbreviation: string; service_id: string | null }>
+  userGroups: Array<{ id: string; name: string; abbreviation: string }>
+  trainingGroups: Array<{ id: string; name: string; abbreviation: string }>
+}
+export type EditableMemberProfile = {
+  id: string
+  display_name: string
+  first_name: string | null
+  last_name: string | null
+  email: string | null
+  rank_id: string | null
+  roblox_id: string | null
+  discord_id: string | null
+  service_id: string | null
+  division_id: string | null
+  last_online: string | null
+  civ_score: number
+  user_group_ids: string[]
+  training_group_ids: string[]
+}
+export async function getMemberProfileOptions(): Promise<MemberProfileOptions> {
+  const [services, divisions, userGroups, trainingGroups] = await Promise.all([
+    restRequest('services?select=id,name,abbreviation&order=name.asc'),
+    restRequest('divisions?select=id,name,abbreviation,service_id&order=name.asc'),
+    restRequest('user_groups?select=id,name,abbreviation&order=name.asc'),
+    restRequest('training_groups?select=id,name,abbreviation&order=name.asc'),
+  ])
+  return { services, divisions, userGroups, trainingGroups }
+}
+export async function getEditableMemberProfile(id: string): Promise<EditableMemberProfile> {
+  const rows = await restRequest(`rpc/get_member_profile_admin`, { method: 'POST', body: JSON.stringify({ target_profile_id: id }) })
+  return rows as EditableMemberProfile
+}
+function memberProfileUpdatePayload(profile: EditableMemberProfile, includeTrainingGroups: boolean) {
+  const profileData: Record<string, unknown> = {
+    display_name: [profile.first_name, profile.last_name].map(value => value?.trim()).filter(Boolean).join(' '),
+    first_name: profile.first_name?.trim() || '',
+    last_name: profile.last_name?.trim() || '',
+    rank_id: profile.rank_id,
+    roblox_id: profile.roblox_id?.trim() || '',
+    discord_id: profile.discord_id?.trim() || '',
+    service_id: profile.service_id,
+    division_id: profile.division_id,
+    civ_score: profile.civ_score,
+    last_online: profile.last_online,
+    user_group_ids: profile.user_group_ids,
+  }
+  if (includeTrainingGroups) profileData.training_group_ids = profile.training_group_ids
+  return { target_profile_id: profile.id, profile_data: profileData }
+}
+
+export async function updateMemberProfileAdmin(profile: EditableMemberProfile) {
+  return restRequest('rpc/update_member_profile_admin', {
+    method: 'POST',
+    body: JSON.stringify(memberProfileUpdatePayload(profile, false)),
+  })
+}
+
+export async function updateMemberProfileHr(profile: EditableMemberProfile) {
+  return restRequest('rpc/update_member_profile_hr', {
+    method: 'POST',
+    body: JSON.stringify(memberProfileUpdatePayload(profile, true)),
+  })
+}
+
+export async function saveRank(rank: { name: string; sort_id: number; description: string; discord_member_rank_id: string; discord_public_rank_id: string; roblox_permission_level: number }, id?: string) {
   const path = id ? `ranks?id=eq.${id}` : 'ranks'
+  const payload = { name: rank.name.trim(), sort_id: rank.sort_id, description: rank.description.trim(), discord_member_rank_id: rank.discord_member_rank_id.trim(), discord_public_rank_id: rank.discord_public_rank_id.trim(), roblox_permission_level: rank.roblox_permission_level }
   return restRequest(path, {
     method: id ? 'PATCH' : 'POST',
     headers: { Prefer: 'return=representation' },
-    body: JSON.stringify({ name: rank.name.trim(), sort_id: rank.sort_id, description: rank.description.trim(), is_system: false }),
+    body: JSON.stringify(id ? payload : { ...payload, is_system: false }),
   })
 }
 
@@ -179,4 +277,326 @@ export async function importCommunityConfiguration(configuration: CommunityConfi
     method: 'POST',
     body: JSON.stringify({ config: configuration }),
   })
+}
+
+
+export type DiscordInvites = { members: string; public: string }
+
+export async function getPublicDiscordInvites(): Promise<DiscordInvites> {
+  const { url, key } = config()
+  const response = await fetch(`${url}/rest/v1/rpc/get_public_discord_invites`, {
+    method: 'POST',
+    headers: { apikey: key, 'Content-Type': 'application/json' },
+    body: '{}',
+  })
+  if (!response.ok) throw new Error('Discord invite links could not be loaded.')
+  const data = await response.json()
+  return { members: data.members ?? '', public: data.public ?? '' }
+}
+
+export async function getMyMemberDiscordInvite(): Promise<string> {
+  if (!getSession()) return ''
+  return ((await restRequest('rpc/get_my_member_discord_invite', { method: 'POST', body: '{}' })) as string) || ''
+}
+
+export async function saveDiscordInvites(links: DiscordInvites) {
+  return restRequest('rpc/update_discord_invites', {
+    method: 'POST',
+    body: JSON.stringify({ members_url: links.members.trim(), public_url: links.public.trim() }),
+  })
+}
+
+
+export type MemberProfile = {
+  id: string
+  display_name: string
+  email?: string | null
+  rank_id?: string | null
+  ranks?: { name: string; sort_id: number } | null
+}
+export type PrivacyRequest = {
+  id: string
+  request_type: 'access' | 'erasure'
+  details: string
+  status: 'submitted' | 'under_review' | 'completed' | 'declined'
+  created_at: string
+}
+export async function updateMyDisplayName(displayName: string) {
+  const session = await getValidSession()
+  return restRequest(`profiles?id=eq.${session.user.id}`, {
+    method: 'PATCH', headers: { Prefer: 'return=minimal' },
+    body: JSON.stringify({ display_name: displayName.trim() }),
+  })
+}
+export async function submitPrivacyRequest(requestType: 'access' | 'erasure', details: string) {
+  return restRequest('rpc/submit_privacy_request', {
+    method: 'POST', body: JSON.stringify({ request_type: requestType, details: details.trim() }),
+  })
+}
+export async function getMyPrivacyRequests(): Promise<PrivacyRequest[]> {
+  const session = await getValidSession()
+  return restRequest(`privacy_requests?select=id,request_type,details,status,created_at&profile_id=eq.${session.user.id}&order=created_at.desc`)
+}
+
+export async function listPrivacyRequests(): Promise<(PrivacyRequest & { profile_id: string; profiles?: { display_name: string; email?: string } })[]> {
+  return restRequest('privacy_requests?select=id,profile_id,request_type,details,status,created_at,profiles(display_name,email)&order=created_at.desc')
+}
+export async function setPrivacyRequestStatus(id: string, status: PrivacyRequest['status']) {
+  return restRequest('rpc/update_privacy_request_status', {
+    method: 'POST', body: JSON.stringify({ request_id: id, new_status: status }),
+  })
+}
+
+
+export async function sendRobloxNotification(robloxUserId: string, style: number, title: string, description: string) {
+  return restRequest('rpc/queue_roblox_notification', {
+    method: 'POST',
+    body: JSON.stringify({
+      target_roblox_user_id: robloxUserId.trim(),
+      notification_style: style,
+      notification_title: title.trim(),
+      notification_description: description.trim(),
+    }),
+  })
+}
+
+
+export async function linkRobloxMember(profileId: string, robloxUserId: string) {
+  return restRequest('rpc/link_roblox_member', {
+    method: 'POST',
+    body: JSON.stringify({ target_profile_id: profileId, target_roblox_user_id: robloxUserId.trim() }),
+  })
+}
+
+
+export type NewsArticle = {
+  id: string
+  title: string
+  description: string
+  cover_image_url: string
+  body_markdown: string
+  audience: 'public' | 'members'
+  is_published: boolean
+  created_at: string
+  updated_at: string
+}
+
+export async function listNewsArticles(audience?: 'public' | 'members'): Promise<NewsArticle[]> {
+  const { url, key } = config()
+  const storedSession = getSession()
+  const session = storedSession ? await getValidSession() : null
+  const params = new URLSearchParams({
+    select: 'id,title,description,cover_image_url,body_markdown,audience,is_published,created_at,updated_at',
+    is_published: 'eq.true',
+    order: 'created_at.desc',
+  })
+  if (audience) params.set('audience', `eq.${audience}`)
+  const response = await fetch(`${url}/rest/v1/news_articles?${params}`, {
+    headers: { apikey: key, ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}) },
+  })
+  if (!response.ok) throw new Error('Latest news could not be loaded.')
+  return response.json()
+}
+
+export async function listAllNewsArticles(): Promise<NewsArticle[]> {
+  return restRequest('news_articles?select=id,title,description,cover_image_url,body_markdown,audience,is_published,created_at,updated_at&order=created_at.desc')
+}
+export async function saveNewsArticle(article: Partial<NewsArticle> & Pick<NewsArticle, 'title' | 'description' | 'cover_image_url' | 'body_markdown' | 'audience' | 'is_published'>) {
+  const payload = { title: article.title.trim(), description: article.description.trim(), cover_image_url: article.cover_image_url.trim(), body_markdown: article.body_markdown, audience: article.audience, is_published: article.is_published, updated_at: new Date().toISOString() }
+  if (article.id) return restRequest(`news_articles?id=eq.${article.id}`, { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify(payload) })
+  const session = await getValidSession()
+  return restRequest('news_articles', { method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ ...payload, created_by: session.user.id }) })
+}
+export async function deleteNewsArticle(id: string) {
+  return restRequest(`news_articles?id=eq.${id}`, { method: 'DELETE' })
+}
+
+
+export type PermissionDefinition = {
+  id: string
+  permission_key: string
+  description: string
+  rank_ids: string[]
+  user_group_ids: string[]
+}
+export type PermissionAuditEntry = {
+  id: string
+  actor_name: string
+  action: string
+  permission_key: string | null
+  details: Record<string, unknown>
+  created_at: string
+}
+export async function listPermissionCatalog(): Promise<PermissionDefinition[]> {
+  return restRequest('rpc/list_permission_catalog', { method: 'POST', body: '{}' })
+}
+export async function savePermissionDefinition(permissionKey: string, description: string, id?: string) {
+  return restRequest('rpc/save_permission_definition', {
+    method: 'POST',
+    body: JSON.stringify({ target_permission_id: id ?? null, new_permission_key: permissionKey.trim(), new_description: description.trim() }),
+  })
+}
+export async function deletePermissionDefinition(id: string) {
+  return restRequest('rpc/delete_permission_definition', { method: 'POST', body: JSON.stringify({ target_permission_id: id }) })
+}
+export async function setPermissionRankAssignments(id: string, rankIds: string[]) {
+  return restRequest('rpc/set_permission_rank_assignments', { method: 'POST', body: JSON.stringify({ target_permission_id: id, target_rank_ids: rankIds }) })
+}
+export async function setPermissionGroupAssignments(id: string, groupIds: string[]) {
+  return restRequest('rpc/set_permission_group_assignments', { method: 'POST', body: JSON.stringify({ target_permission_id: id, target_group_ids: groupIds }) })
+}
+export async function listPermissionAuditLog(): Promise<PermissionAuditEntry[]> {
+  return restRequest('rpc/list_permission_audit_log', { method: 'POST', body: '{}' })
+}
+
+
+export type ProtectedAccountOption = {
+  profile_id: string
+  display_name: string
+  rank_name: string
+  is_super_admin: boolean
+}
+export async function listSuperAdminAccountOptions(): Promise<ProtectedAccountOption[]> {
+  return restRequest('rpc/list_super_admin_account_options', { method: 'POST', body: '{}' })
+}
+export async function setSuperAdminAccount(profileId: string | null) {
+  return restRequest('rpc/set_super_admin_account', {
+    method: 'POST',
+    body: JSON.stringify({ target_profile_id: profileId }),
+  })
+}
+
+
+export type RecruitmentStage = 'submitted' | 'cot_review' | 'hr_review' | 'interview' | 'accepted' | 'rejected'
+export type RecruitmentApplication = {
+  id: string
+  applicant_profile_id: string
+  applicant_name: string
+  application_data: Record<string, unknown>
+  stage: RecruitmentStage
+  created_at: string
+  updated_at: string
+  closed_at: string | null
+  interview_at: string | null
+  interview_location: string
+  interview_details: string
+}
+export type RecruitmentApplicationComment = {
+  id: string
+  author_profile_id: string
+  author_name: string
+  visibility: 'public' | 'hr_private'
+  comment: string
+  created_at: string
+}
+export type RecruitmentApplicationHistoryEntry = {
+  id: string
+  actor_profile_id: string | null
+  actor_name: string
+  from_stage: RecruitmentStage | null
+  to_stage: RecruitmentStage
+  note: string
+  created_at: string
+}
+export async function submitRecruitmentApplication(applicationData: Record<string, unknown>): Promise<string> {
+  return restRequest('rpc/submit_recruitment_application', {
+    method: 'POST', body: JSON.stringify({ application_data: applicationData }),
+  })
+}
+export async function listRecruitmentApplications(): Promise<RecruitmentApplication[]> {
+  return restRequest('rpc/list_recruitment_applications', { method: 'POST', body: '{}' })
+}
+export async function scheduleRecruitmentInterview(id: string, scheduledAt: string, location: string, details: string) {
+  return restRequest('rpc/schedule_recruitment_interview', {
+    method: 'POST',
+    body: JSON.stringify({
+      target_application_id: id,
+      scheduled_at: scheduledAt,
+      meeting_location: location.trim(),
+      applicant_instructions: details.trim(),
+    }),
+  })
+}
+export async function decideRecruitmentApplication(id: string, decision: 'accepted' | 'rejected', applicantMessage = '', reviewerNote = '') {
+  return restRequest('rpc/decide_recruitment_application', {
+    method: 'POST',
+    body: JSON.stringify({
+      target_application_id: id,
+      decision,
+      applicant_message: applicantMessage.trim(),
+      reviewer_note: reviewerNote.trim(),
+    }),
+  })
+}
+export async function moveRecruitmentApplication(id: string, stage: RecruitmentStage, note = '') {
+  return restRequest('rpc/move_recruitment_application', {
+    method: 'POST', body: JSON.stringify({ application_id: id, new_stage: stage, transition_note: note }),
+  })
+}
+export async function addRecruitmentApplicationComment(id: string, comment: string, visibility: 'public' | 'hr_private' = 'public') {
+  return restRequest('rpc/add_recruitment_application_comment', {
+    method: 'POST', body: JSON.stringify({ application_id: id, comment_text: comment, comment_visibility: visibility }),
+  })
+}
+export async function listRecruitmentApplicationComments(id: string): Promise<RecruitmentApplicationComment[]> {
+  return restRequest('rpc/list_recruitment_application_comments', {
+    method: 'POST', body: JSON.stringify({ target_application_id: id }),
+  })
+}
+export async function listRecruitmentApplicationHistory(id: string): Promise<RecruitmentApplicationHistoryEntry[]> {
+  return restRequest('rpc/list_recruitment_application_history', {
+    method: 'POST', body: JSON.stringify({ target_application_id: id }),
+  })
+}
+
+
+export type RecruitmentNotification = {
+  id: string
+  application_id: string
+  notification_type: 'stage_update' | 'public_comment' | 'interview_update' | 'reviewer_action'
+  title: string
+  message: string
+  created_at: string
+  read_at: string | null
+  members_discord_url: string | null
+  roblox_group_url: string | null
+}
+export async function listMyRecruitmentNotifications(): Promise<RecruitmentNotification[]> {
+  return restRequest('rpc/list_my_recruitment_notifications', { method: 'POST', body: '{}' })
+}
+export async function markRecruitmentNotificationRead(id: string): Promise<boolean> {
+  return restRequest('rpc/mark_recruitment_notification_read', {
+    method: 'POST', body: JSON.stringify({ target_notification_id: id }),
+  })
+}
+
+
+export type HornbillCountItem = {
+  id: string
+  name: string
+  abbreviation?: string
+  service_id?: string | null
+  service_name?: string | null
+  member_count: number
+}
+export type HornbillOverview = {
+  member_count: number
+  services: HornbillCountItem[]
+  divisions: HornbillCountItem[]
+  user_groups: HornbillCountItem[]
+  training_groups: HornbillCountItem[]
+  ranks: HornbillCountItem[]
+}
+export async function getHornbillOverview(): Promise<HornbillOverview> {
+  return restRequest('rpc/get_hornbill_overview', { method: 'POST', body: '{}' }) as Promise<HornbillOverview>
+}
+export async function createHornbillOrganisationRecord(entity: 'services' | 'divisions' | 'user_groups' | 'training_groups', name: string, abbreviation: string, serviceId?: string) {
+  return restRequest('rpc/create_hornbill_organisation_record', {
+    method: 'POST',
+    body: JSON.stringify({ p_entity: entity, p_name: name, p_abbreviation: abbreviation, p_service_id: serviceId ?? null }),
+  })
+}
+
+export async function listHrMembers(): Promise<CommunityMember[]> {
+  return restRequest('profiles?select=id,display_name,first_name,last_name,rank_id,created_at,last_online,ranks(name,sort_id),services(name),divisions(name)&order=display_name.asc')
 }
