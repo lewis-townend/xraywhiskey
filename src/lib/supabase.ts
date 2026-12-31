@@ -539,7 +539,7 @@ export async function listRecruitmentApplicationHistory(id: string): Promise<Rec
 export type RecruitmentNotification = {
   id: string
   application_id: string
-  notification_type: 'stage_update' | 'public_comment' | 'interview_update'
+  notification_type: 'stage_update' | 'public_comment' | 'interview_update' | 'reviewer_action'
   title: string
   message: string
   created_at: string
