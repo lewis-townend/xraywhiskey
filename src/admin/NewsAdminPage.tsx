@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ArrowLeft, Newspaper, Plus, Save, Trash2 } from 'lucide-react'
+import { ArrowLeft, Newspaper, Save, Trash2 } from 'lucide-react'
 import { deleteNewsArticle, getMyProfile, getSession, listAllNewsArticles, saveNewsArticle } from '../lib/supabase'
 import type { NewsArticle } from '../lib/supabase'
 import { SiteHeader, SiteFooter } from '../components/SiteChrome'
