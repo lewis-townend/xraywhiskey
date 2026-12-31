@@ -230,18 +230,22 @@ export default function AdminDashboard() {
         </nav>
         <div className="mt-auto space-y-3 border-t border-slate-100 pt-5">
           <div className="rounded-xl bg-slate-50 p-3"><p className="truncate text-sm font-bold">{profile?.display_name ?? 'Administrator'}</p><p className="mt-1 text-xs text-blue-600">{profile?.ranks?.name ?? 'Community member'}</p></div>
-          <button onClick={logout} className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-slate-500 hover:bg-slate-50"><LogOut size={16}/> Sign out</button>
+          <button onClick={logout} className="admin-signout"><LogOut size={16}/> <span>Sign out</span></button>
         </div>
       </aside>
 
       <div className="admin-layout__main">
         <header className="admin-topbar">
           <div><p className="text-xs font-bold tracking-[.16em] text-blue-600">WYRP CONTROL CENTRE</p><h1 className="mt-1 text-xl font-extrabold tracking-tight">{tab === 'overview' ? 'Overview' : tab === 'members' ? 'Members' : tab === 'ranks' ? 'Rank management' : tab === 'settings' ? 'Settings' : tab === 'privacy' ? 'Privacy requests' : tab === 'roblox' ? 'Roblox tools' : 'JSON configuration'}</h1></div>
-          <div className="flex items-center gap-2">
-            {profile?.ranks?.name === 'Web Developer' && <a href="/admin/news" className="rounded-xl bg-blue-600 px-3 py-2.5 text-xs font-bold text-white hover:bg-blue-700">Manage news</a>}
-            <button onClick={() => void refresh()} className="rounded-xl border border-slate-200 p-2.5 text-slate-500 hover:bg-slate-50" aria-label="Refresh"><RefreshCw size={17}/></button>
-            <a href="/" className="hidden items-center gap-2 rounded-xl border border-slate-200 px-3 py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-50 sm:flex"><ArrowLeft size={14}/> Website</a>
-            <button onClick={logout} className="rounded-xl border border-slate-200 p-2.5 text-slate-500 md:hidden" aria-label="Sign out"><LogOut size={17}/></button>
+          <div className="admin-topbar__actions">
+            <div className="admin-topbar__primary-actions">
+              {profile?.ranks?.name === 'Web Developer' && <a href="/admin/news" className="admin-action-button"><Newspaper size={16}/> Manage news</a>}
+              <a href="/" className="admin-action-button"><ArrowLeft size={15}/> Website</a>
+            </div>
+            <div className="admin-topbar__icon-actions">
+              <button onClick={() => void refresh()} className="admin-icon-button" aria-label="Refresh"><RefreshCw size={17}/></button>
+              <button onClick={logout} className="admin-icon-button md:hidden" aria-label="Sign out"><LogOut size={17}/></button>
+            </div>
           </div>
         </header>
 
