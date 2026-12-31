@@ -139,11 +139,18 @@ language sql
 stable
 security definer
 set search_path = ''
-as $$
-  select coalesce(array_agg(distinct perm.permission_key order by perm.permission_key), '{}'::text[])
-  from public.permissions perm
-  where public.has_permission(perm.permission_key);
-$$;
+as $
+  select coalesce(array_agg(keys.permission_key order by keys.permission_key), '{}'::text[])
+  from (
+    select perm.permission_key
+    from public.permissions perm
+    where public.has_permission(perm.permission_key)
+    union
+    select pap.permission_key
+    from public.protected_account_permissions pap
+    where pap.profile_id = (select auth.uid())
+  ) keys;
+$;
 
 create or replace function public.set_super_admin_account(target_profile_id uuid)
 returns void
@@ -194,3 +201,30 @@ revoke all on function public.set_super_admin_account(uuid) from public, anon;
 grant execute on function public.has_permission(text) to authenticated;
 grant execute on function public.get_my_permissions() to authenticated;
 grant execute on function public.set_super_admin_account(uuid) to authenticated;
+
+
+-- Keep the Web Developer account protected even if its ordinary rank changes.
+create or replace function public.prevent_protected_account_profile_removal()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if exists (
+    select 1 from public.protected_account_permissions pap
+    where pap.profile_id = old.id and pap.permission_key = 'web.dev'
+  ) and (select auth.uid()) is distinct from old.id then
+    raise exception 'The protected Web Developer account cannot be modified or removed by another account.';
+  end if;
+  if tg_op = 'DELETE' then
+    return old;
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists protect_web_dev_profile_before_change on public.profiles;
+create trigger protect_web_dev_profile_before_change
+before update or delete on public.profiles
+for each row execute procedure public.prevent_protected_account_profile_removal();
