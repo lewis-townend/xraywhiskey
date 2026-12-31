@@ -91,6 +91,27 @@ drop policy if exists "Members and admins can view profiles" on public.profiles;
 create policy "Members and admins can view profiles" on public.profiles for select to authenticated
 using (id = (select auth.uid()) or public.has_permission('members.read') or public.has_permission('configuration.manage'));
 
+create or replace function public.has_permission(required_permission text)
+returns boolean language sql stable security definer set search_path = ''
+as $
+  select exists (
+    select 1
+    from public.profiles pr
+    join public.ranks r on r.id = pr.rank_id
+    left join public.rank_permissions rp on rp.rank_id = r.id
+    left join public.permissions p on p.id = rp.permission_id
+    where pr.id = (select auth.uid())
+      and (r.name = 'WEBDEV' or p.permission_key = required_permission)
+  ) or exists (
+    select 1
+    from public.profile_user_groups pug
+    join public.user_group_permissions ugp on ugp.user_group_id = pug.user_group_id
+    join public.permissions p on p.id = ugp.permission_id
+    where pug.profile_id = (select auth.uid())
+      and p.permission_key = required_permission
+  );
+$;
+
 create or replace function public.export_community_config()
 returns jsonb language plpgsql stable security definer set search_path = ''
 as $$
