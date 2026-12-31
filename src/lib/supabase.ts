@@ -128,7 +128,7 @@ async function restRequest(path: string, options: RequestInit = {}) {
 export async function getMyPermissions(): Promise<string[]> {
   const profile = await getMyProfile()
   if (!profile?.rank_id) return []
-  if (profile.ranks?.name === 'WEBDEV') return ['ranks.read', 'ranks.create', 'ranks.update', 'ranks.delete', 'members.read', 'members.update', 'pages.manage', 'features.manage']
+  if (profile.ranks?.name === 'WEBDEV') return ['ranks.read', 'ranks.create', 'ranks.update', 'ranks.delete', 'members.read', 'members.update', 'pages.manage', 'features.manage', 'configuration.manage']
   const rankRows = await restRequest(`rank_permissions?select=permissions(permission_key)&rank_id=eq.${profile.rank_id}`)
   const memberships = await restRequest(`profile_user_groups?select=user_group_id&profile_id=eq.${profile.id}`)
   const groupIds = memberships.map((row: { user_group_id: string }) => row.user_group_id)
