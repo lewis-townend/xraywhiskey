@@ -27,7 +27,7 @@ const route = window.location.pathname.replace(/\/$/, '') || '/'
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <>
-      {route !== '/' && <SiteHeader />}
+      <SiteHeader />
       {route === '/account' ? <AccountPage /> : route === '/profile' ? <ProfilePage /> : route === '/hornbill/news' ? <NewsAdminPage /> : route === '/hornbill/permissions' ? <PermissionAdminPage /> : route === '/hr/engageats' ? <RecruitmentAdminPage /> : route === '/hr/members' ? <HrMembersPage /> : route === '/hornbill' ? <HornbillDashboard /> : route === '/discord' ? <DiscordPage /> : route === '/engageats' ? <ApplyPage /> : route === '/members' ? <MemberDashboard /> : route === '/news' ? <NewsPage /> : <App />}
       <BackToTop />
     </>
