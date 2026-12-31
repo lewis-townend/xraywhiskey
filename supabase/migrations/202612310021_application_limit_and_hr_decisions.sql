@@ -35,7 +35,7 @@ declare
   clean_private_note text := trim(coalesce(reviewer_note, ''));
 begin
   if actor is null then raise exception 'Sign in to record an application decision.'; end if;
-  if decision not in ('accepted','rejected') then raise exception 'Decision must be accepted or rejected.'; end if;
+  if decision is null or decision not in ('accepted','rejected') then raise exception 'Decision must be accepted or rejected.'; end if;
   if not (public.has_permission('hr.reviewer') or public.has_permission('web.dev') or public.has_permission('super.admin')) then
     raise exception 'Only HR reviewers can make the final application decision.';
   end if;
