@@ -43,7 +43,7 @@ export default function ApplyPage() {
   async function loadApplications() {
     if (!session) return
     const [rows, notificationRows] = await Promise.all([listRecruitmentApplications(), listMyRecruitmentNotifications()])
-    setNotifications(notificationRows)
+    setNotifications(notificationRows.filter(item => item.notification_type !== 'reviewer_action'))
     const mine = rows.filter(item => item.applicant_profile_id === session.user.id)
     setApplications(mine)
     const closed = mine.filter(item => item.stage === 'accepted' || item.stage === 'rejected')
