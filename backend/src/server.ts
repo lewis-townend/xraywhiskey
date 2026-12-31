@@ -10,6 +10,7 @@ import { initialiseDatabase } from './database/schema.js'
 
 import authRouter from './routes/auth.js'
 import usersRouter from './routes/users.js'
+import robloxRouter from './routes/roblox.js'
 
 import { logger } from './middleware/logger.js'
 import { errorHandler } from './middleware/errorHandler.js'
@@ -47,11 +48,12 @@ app.use('/api', apiLimiter)
 // API routes
 app.use('/api/auth', authRouter)
 app.use('/api/users', usersRouter)
+app.use('/api/roblox', robloxRouter)
 
 // Error handling (must be last)
 app.use(errorHandler)
 
 // Start server
-app.listen(env.PORT, '127.0.0.1', () => {
-  console.log(`Backend running on http://127.0.0.1:${env.PORT}`)
+app.listen(env.PORT, '0.0.0.0', () => {
+  console.log(`Backend listening on port ${env.PORT}`)
 })
