@@ -77,7 +77,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
 .gov-public .hero-glow { display: none; }
 .gov-public #home { background: #1d70b8; color: #fff; }
 .gov-public #home .text-gray-500,.gov-public #home .text-gray-400 { color: #eaf3f8 !important; }
-.gov-public #home .text-\\[\\#2563EB\\],.gov-public #home .text-blue-400 { color: #ffdd00 !important; }
+.gov-public #home [class*="text-[#2563EB]"],.gov-public #home .text-blue-400 { color: #ffdd00 !important; }
 .gov-public #home .border-blue-200 { border-color: rgba(255,255,255,.45) !important; }
 .gov-public #home .bg-blue-50 { background: rgba(255,255,255,.12) !important; }
 .gov-public #home .text-blue-700 { color: #fff !important; }
@@ -173,3 +173,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
 .back-to-top:active { transform: translateY(0); }
 .back-to-top:focus-visible { outline: 3px solid #ffdd00; outline-offset: 3px; }
 @media (max-width: 480px) { .back-to-top { right: 1rem; bottom: 1rem; min-height: 46px; padding: .65rem .8rem; } }
+
+.back-to-top { position: fixed; overflow: hidden; }
+.back-to-top-progress { position: absolute; left: 0; bottom: 0; display: block; height: 3px; max-width: 100%; background: #ffdd00; transition: width 100ms linear; }
+.back-to-top > :not(.back-to-top-progress) { position: relative; z-index: 1; }
