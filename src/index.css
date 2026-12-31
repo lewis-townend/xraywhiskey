@@ -661,3 +661,30 @@ a:has(> svg) > svg {
 .wyrp-mobile-nav details a { margin:2px 0; padding:11px 14px; border-left:3px solid var(--link); background:rgba(255,255,255,.07); text-decoration:none; }
 .wyrp-mobile-nav details a:hover { background:rgba(255,255,255,.15); text-decoration:underline; }
 @media(max-width:640px) { .wyrp-mobile-nav { padding:10px 20px 20px; } .wyrp-mobile-nav > a { min-height:44px; border-bottom:1px solid rgba(255,255,255,.12); text-decoration:none; } .wyrp-mobile-nav > a:hover { text-decoration:underline; } }
+
+
+/* Keep the site header to one clean row; the brand itself is the Home button. */
+.wyrp-nav { flex-wrap:nowrap; gap:10px; }
+.wyrp-nav > a:not(.wyrp-nav__join) {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:42px;
+  padding:9px 12px;
+  border:1px solid rgba(255,255,255,.35);
+  color:#fff;
+  text-decoration:none;
+  white-space:nowrap;
+}
+.wyrp-nav > a:not(.wyrp-nav__join):hover {
+  border-color:#fff;
+  background:rgba(255,255,255,.14);
+  text-decoration:underline;
+}
+.wyrp-nav__join { white-space:nowrap; }
+@media(max-width:1100px) {
+  .wyrp-header__inner { flex-wrap:nowrap; min-height:68px; }
+  .wyrp-nav { display:none; }
+  .wyrp-menu-toggle { display:block; margin-left:auto; }
+  .wyrp-mobile-nav { display:grid; gap:0; padding:10px 20px 18px; border-top:1px solid #505a5f; }
+}
