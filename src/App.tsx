@@ -15,8 +15,6 @@ import {
   faXmark,
   faLock,
   faUserShield,
-  faChevronDown,
-  faCalendarDays,
   faNewspaper,
   faStar,
 } from '@fortawesome/free-solid-svg-icons'
