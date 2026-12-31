@@ -23,7 +23,7 @@ export default function AdminDashboard() {
   const [form, setForm] = useState<RankForm>(emptyForm)\n  const [configuration, setConfiguration] = useState<CommunityConfiguration | null>(null)\n  const [configFileName, setConfigFileName] = useState('')\n  const [configBusy, setConfigBusy] = useState(false)
 
   const can = (permission: string) => permissions.includes(permission)
-  const isAdmin = can('ranks.read') || can('members.read') || can('pages.manage') || can('features.manage')
+  const isAdmin = can('ranks.read') || can('members.read') || can('pages.manage') || can('features.manage') || can('configuration.manage')
 
   async function refresh() {
     setLoading(true); setError('')
