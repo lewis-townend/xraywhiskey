@@ -326,7 +326,7 @@ function App() {
             <motion.div
               animate={{ y: [0, -8, 0] }}
               transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-              className="absolute -bottom-6 -left-5 hidden rounded-2xl border border-black/5 bg-white p-4 shadow-xl sm:block"
+              className="hero-status-card absolute -bottom-6 -left-5 hidden rounded-2xl border border-black/5 bg-white p-4 text-[#0b0c0c] shadow-xl sm:block"
             >
               <div className="flex items-center gap-3">
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
