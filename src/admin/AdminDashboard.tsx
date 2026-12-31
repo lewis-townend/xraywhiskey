@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { ArrowLeft, LayoutDashboard, Users, Shield, Plus, Pencil, Trash2, LogOut, RefreshCw, X, Save, FileJson, Download, Upload } from 'lucide-react'
 import { deleteRank, getMyPermissions, getMyProfile, listMembers, listRanks, signOut, saveRank } from '../lib/supabase'
-import { exportCommunityConfiguration, importCommunityConfiguration } from '../lib/supabase'\nimport type { CommunityConfiguration, CommunityMember, CommunityRank } from '../lib/supabase'
+import { exportCommunityConfiguration, importCommunityConfiguration } from '../lib/supabase'
+import type { CommunityConfiguration, CommunityMember, CommunityRank } from '../lib/supabase'
 
 type Tab = 'overview' | 'members' | 'ranks' | 'configuration'
 type RankForm = { name: string; sort_id: string; description: string }
@@ -20,7 +21,10 @@ export default function AdminDashboard() {
   const [notice, setNotice] = useState('')
   const [editing, setEditing] = useState<CommunityRank | null>(null)
   const [formOpen, setFormOpen] = useState(false)
-  const [form, setForm] = useState<RankForm>(emptyForm)\n  const [configuration, setConfiguration] = useState<CommunityConfiguration | null>(null)\n  const [configFileName, setConfigFileName] = useState('')\n  const [configBusy, setConfigBusy] = useState(false)
+  const [form, setForm] = useState<RankForm>(emptyForm)
+  const [configuration, setConfiguration] = useState<CommunityConfiguration | null>(null)
+  const [configFileName, setConfigFileName] = useState('')
+  const [configBusy, setConfigBusy] = useState(false)
 
   const can = (permission: string) => permissions.includes(permission)
   const isAdmin = can('ranks.read') || can('members.read') || can('pages.manage') || can('features.manage') || can('configuration.manage')
@@ -125,7 +129,8 @@ export default function AdminDashboard() {
   const nav = useMemo(() => [
     { id: 'overview' as const, label: 'Overview', icon: LayoutDashboard, show: true },
     { id: 'members' as const, label: 'Members', icon: Users, show: can('members.read') },
-    { id: 'ranks' as const, label: 'Ranks', icon: Shield, show: can('ranks.read') },\n    { id: 'configuration' as const, label: 'JSON configuration', icon: FileJson, show: can('configuration.manage') },
+    { id: 'ranks' as const, label: 'Ranks', icon: Shield, show: can('ranks.read') },
+    { id: 'configuration' as const, label: 'JSON configuration', icon: FileJson, show: can('configuration.manage') },
   ].filter(item => item.show), [permissions])
 
   if (loading) return <div className="grid min-h-screen place-items-center bg-[#f5f7fa] text-sm font-semibold text-slate-500">Loading community dashboard…</div>
@@ -179,6 +184,77 @@ export default function AdminDashboard() {
               {(can('ranks.create') || can('ranks.update')) && formOpen && <form onSubmit={submitRank} className="rounded-2xl border border-blue-100 bg-white p-5 shadow-sm"><div className="mb-5 flex items-center justify-between"><h3 className="font-extrabold">{editing ? 'Edit rank' : 'New rank'}</h3><button type="button" onClick={()=>{setEditing(null);setFormOpen(false);setForm(emptyForm)}} className="rounded-lg p-1 text-slate-400 hover:bg-slate-100" aria-label="Close"><X size={18}/></button></div><div className="grid gap-4 sm:grid-cols-2"><label className="text-xs font-bold text-slate-600">Rank name<input required maxLength={40} value={form.name} onChange={e=>setForm({...form,name:e.target.value})} className="mt-2 w-full rounded-xl border border-slate-200 px-3 py-3 text-sm outline-none focus:border-blue-500" placeholder="e.g. Senior Moderator"/></label><label className="text-xs font-bold text-slate-600">Sort ID<input required type="number" min="1" max="99999" value={form.sort_id} onChange={e=>setForm({...form,sort_id:e.target.value})} className="mt-2 w-full rounded-xl border border-slate-200 px-3 py-3 text-sm outline-none focus:border-blue-500"/></label><label className="text-xs font-bold text-slate-600 sm:col-span-2">Description<textarea maxLength={300} value={form.description} onChange={e=>setForm({...form,description:e.target.value})} rows={2} className="mt-2 w-full rounded-xl border border-slate-200 px-3 py-3 text-sm outline-none focus:border-blue-500" placeholder="What does this rank represent?"/></label></div><button disabled={busy || !form.name.trim() || !Number.isFinite(Number(form.sort_id))} className="mt-4 inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-3 text-sm font-bold text-white disabled:opacity-50"><Save size={15}/>{busy?'Saving…':'Save rank'}</button></form>}
               <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white"><div className="overflow-x-auto"><table className="w-full min-w-[600px] text-left text-sm"><thead className="bg-slate-50 text-xs uppercase tracking-wider text-slate-400"><tr><th className="px-5 py-3">Sort</th><th className="px-5 py-3">Rank</th><th className="px-5 py-3">Description</th><th className="px-5 py-3">Type</th><th className="px-5 py-3 text-right">Actions</th></tr></thead><tbody className="divide-y divide-slate-100">{ranks.map(rank=><tr key={rank.id}><td className="px-5 py-4 font-mono text-slate-500">{rank.sort_id}</td><td className="px-5 py-4 font-bold">{rank.name}</td><td className="max-w-sm px-5 py-4 text-slate-500">{rank.description || '—'}</td><td className="px-5 py-4"><span className={`rounded-lg px-2 py-1 text-[11px] font-bold ${rank.is_system?'bg-slate-100 text-slate-500':'bg-emerald-50 text-emerald-700'}`}>{rank.is_system?'System':'Custom'}</span></td><td className="px-5 py-4"><div className="flex justify-end gap-2">{!rank.is_system && can('ranks.update') && <button onClick={()=>startEdit(rank)} className="rounded-lg border border-slate-200 p-2 text-slate-500 hover:bg-slate-50" aria-label={`Edit ${rank.name}`}><Pencil size={15}/></button>}{!rank.is_system && can('ranks.delete') && <button disabled={busy} onClick={()=>void removeRank(rank)} className="rounded-lg border border-red-100 p-2 text-red-500 hover:bg-red-50" aria-label={`Delete ${rank.name}`}><Trash2 size={15}/></button>}</div></td></tr>)}</tbody></table></div></div>
             </div>}
+
+            {tab === 'configuration' && can('configuration.manage') && (
+              <div className="space-y-6">
+                <div>
+                  <h2 className="text-2xl font-extrabold">JSON Configuration</h2>
+                  <p className="mt-2 text-sm text-slate-500">
+                    Export, edit and import your WYRP community configuration.
+                  </p>
+                </div>
+
+                <div className="rounded-2xl border border-slate-200 bg-white p-6">
+                  <h3 className="font-extrabold">Export configuration</h3>
+                  <p className="mt-2 text-sm text-slate-500">
+                    Download your current community configuration as a JSON file.
+                  </p>
+                  <button
+                    onClick={() => void exportJson()}
+                    disabled={configBusy}
+                    className="mt-4 inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-sm font-bold text-white disabled:opacity-50"
+                  >
+                    <Download size={16} />
+                    {configBusy ? 'Please wait...' : 'Export JSON'}
+                  </button>
+                </div>
+
+                <div className="rounded-2xl border border-slate-200 bg-white p-6">
+                  <h3 className="font-extrabold">Import configuration</h3>
+                  <p className="mt-2 text-sm text-slate-500">
+                    Select an edited JSON file to preview and merge its records.
+                  </p>
+                  <label className="mt-4 block text-sm font-semibold">
+                    Choose JSON file
+                    <input
+                      type="file"
+                      accept=".json,application/json"
+                      disabled={configBusy}
+                      onChange={e => void readConfigFile(e.target.files?.[0])}
+                      className="mt-2 block w-full text-sm"
+                    />
+                  </label>
+
+                  {configFileName && configuration && (
+                    <div className="mt-5 rounded-xl bg-slate-50 p-4">
+                      <p className="font-bold">{configFileName}</p>
+                      <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                        {Object.entries({
+                          Services: configuration.Services.length,
+                          Divisions: configuration.Divisions.length,
+                          UserGroups: configuration.UserGroups.length,
+                          TrainingGroups: configuration.TrainingGroups.length,
+                          Members: configuration.Members.length,
+                        }).map(([name, count]) => (
+                          <div key={name} className="rounded-lg bg-white p-3">
+                            <p className="text-xs text-slate-500">{name}</p>
+                            <p className="mt-1 text-xl font-extrabold">{count}</p>
+                          </div>
+                        ))}
+                      </div>
+                      <button
+                        onClick={() => void applyConfig()}
+                        disabled={configBusy}
+                        className="mt-5 inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 text-sm font-bold text-white disabled:opacity-50"
+                      >
+                        <Upload size={16} />
+                        {configBusy ? 'Applying...' : 'Apply merge'}
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
           </>}
         </section>
       </div>
