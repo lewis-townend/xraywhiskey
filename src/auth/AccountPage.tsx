@@ -1,4 +1,5 @@
-import { FormEvent, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
+import type { FormEvent } from 'react'
 import { ArrowLeft, LockKeyhole, ShieldCheck, UserRound } from 'lucide-react'
 import { getMyProfile, getSession, signIn, signOut, signUp } from '../lib/supabase'
 
