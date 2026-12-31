@@ -555,3 +555,30 @@ export async function markRecruitmentNotificationRead(id: string): Promise<boole
     method: 'POST', body: JSON.stringify({ target_notification_id: id }),
   })
 }
+
+
+export type HornbillCountItem = {
+  id: string
+  name: string
+  abbreviation?: string
+  service_id?: string | null
+  service_name?: string | null
+  member_count: number
+}
+export type HornbillOverview = {
+  member_count: number
+  services: HornbillCountItem[]
+  divisions: HornbillCountItem[]
+  user_groups: HornbillCountItem[]
+  training_groups: HornbillCountItem[]
+  ranks: HornbillCountItem[]
+}
+export async function getHornbillOverview(): Promise<HornbillOverview> {
+  return restRequest('rpc/get_hornbill_overview', { method: 'POST', body: '{}' }) as Promise<HornbillOverview>
+}
+export async function createHornbillOrganisationRecord(entity: 'services' | 'divisions' | 'user_groups' | 'training_groups', name: string, abbreviation: string, serviceId?: string) {
+  return restRequest('rpc/create_hornbill_organisation_record', {
+    method: 'POST',
+    body: JSON.stringify({ p_entity: entity, p_name: name, p_abbreviation: abbreviation, p_service_id: serviceId ?? null }),
+  })
+}
