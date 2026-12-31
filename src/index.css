@@ -408,3 +408,19 @@ a > svg {
   flex-direction:row;
   white-space:nowrap;
 }
+
+/* Keep icon-and-label controls on one horizontal line, even when labels are long. */
+button:has(> svg),
+a:has(> svg) {
+  display:inline-flex;
+  flex-direction:row;
+  flex-wrap:nowrap;
+  align-items:center;
+  white-space:nowrap;
+  vertical-align:middle;
+}
+button:has(> svg) > svg,
+a:has(> svg) > svg {
+  flex:0 0 auto;
+  align-self:center;
+}
