@@ -149,24 +149,24 @@ export default function RecruitmentAdminPage() {
   return <main className="wyrp-page page-enter admin-page admin-layout">
     <a className="wyrp-skip" href="#recruitment-main">Skip to main content</a>
     <aside className="admin-sidebar">
-      <a href="/" className="flex items-center gap-3 text-sm font-extrabold tracking-tight"><span className="grid h-10 w-10 place-items-center bg-blue-600 text-white">WY</span><span>WEST YORKSHIRE<br/><small>ENGATEATS</small></span></a>
-      <p>ENGATEATS WORKSPACE</p>
+      <a href="/" className="flex items-center gap-3 text-sm font-extrabold tracking-tight"><span className="grid h-10 w-10 place-items-center bg-blue-600 text-white">WY</span><span>WEST YORKSHIRE<br/><small>ENGAGEATS</small></span></a>
+      <p>ENGAGEATS WORKSPACE</p>
       <nav aria-label="Administration navigation">
         <button onClick={() => { window.location.href = '/admin' }}><ClipboardList size={17}/> Overview</button>
         <button aria-current="page"><Shield size={17}/> Applications</button>
       </nav>
-      <div><div><p className="truncate text-sm font-bold">Engateats</p><p className="text-xs">Application management</p></div><button onClick={() => void logout()} className="admin-signout"><LogOut size={16}/> <span>Sign out</span></button></div>
+      <div><div><p className="truncate text-sm font-bold">Engageats</p><p className="text-xs">Application management</p></div><button onClick={() => void logout()} className="admin-signout"><LogOut size={16}/> <span>Sign out</span></button></div>
     </aside>
     <div className="admin-layout__main">
       <header className="admin-topbar">
-        <div><p>WYRP ENGATEATS</p><h1>Engateats</h1></div>
+        <div><p>WYRP ENGAGEATS</p><h1>Engageats</h1></div>
         <div className="admin-topbar__actions">
           <div className="admin-topbar__primary-actions"><a href="/"><ArrowLeft size={15}/> Website</a></div>
           <div className="admin-topbar__icon-actions"><button className="admin-icon-button" aria-label="Refresh applications" onClick={() => void refresh()} disabled={busy}><RefreshCw size={17}/></button></div>
         </div>
       </header>
       <section id="recruitment-main" className="admin-content">
-        <p className="text-sm font-bold text-slate-600">ENGATEATS</p>
+        <p className="text-sm font-bold text-slate-600">ENGAGEATS</p>
         <h2>Application management</h2>
         <p className="max-w-3xl">Review applications through the COT and HR stages. Public comments are visible to the applicant and reviewers; HR-private comments are restricted to reviewers.</p>
         {error && <div role="alert" className="my-5 border-l-4 border-red-700 bg-slate-50 p-4">{error}</div>}
