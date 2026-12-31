@@ -127,6 +127,8 @@ export type CommunityMember = {
   roblox_id?: string | null
   created_at: string
   ranks?: { name: string; sort_id: number } | null
+  services?: { name: string } | null
+  divisions?: { name: string } | null
 }
 
 async function restRequest(path: string, options: RequestInit = {}) {
@@ -169,7 +171,7 @@ export async function listRanks(): Promise<CommunityRank[]> {
 }
 
 export async function listMembers(): Promise<CommunityMember[]> {
-  return restRequest('profiles?select=id,display_name,rank_id,roblox_id,created_at,ranks(name,sort_id)&order=display_name.asc')
+  return restRequest('profiles?select=id,display_name,rank_id,roblox_id,created_at,ranks(name,sort_id),services(name),divisions(name)&order=display_name.asc')
 }
 
 
