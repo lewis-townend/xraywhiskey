@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
-import { ArrowLeft, LayoutDashboard, Users, Shield, Plus, Pencil, Trash2, LogOut, RefreshCw, X, Save, FileJson, Download, Upload, Link2 } from 'lucide-react'
-import { deleteRank, getMyPermissions, getMyProfile, listMembers, listRanks, signOut, saveRank, listPrivacyRequests, setPrivacyRequestStatus } from '../lib/supabase'
+import { ArrowLeft, LayoutDashboard, Users, Shield, Plus, Pencil, Trash2, LogOut, RefreshCw, X, Save, FileJson, Download, Upload, Link2, Bell } from 'lucide-react'
+import { deleteRank, getMyPermissions, getMyProfile, listMembers, listRanks, signOut, saveRank, listPrivacyRequests, setPrivacyRequestStatus, sendRobloxNotification } from '../lib/supabase'
 import { exportCommunityConfiguration, importCommunityConfiguration, getPublicDiscordInvites, saveDiscordInvites } from '../lib/supabase'
 import type { CommunityConfiguration, CommunityMember, CommunityRank, PrivacyRequest } from '../lib/supabase'
 import BackToTop from '../components/BackToTop'
 
-type Tab = 'overview' | 'members' | 'ranks' | 'configuration' | 'settings' | 'privacy'
+type Tab = 'overview' | 'members' | 'ranks' | 'configuration' | 'settings' | 'privacy' | 'roblox'
 type RankForm = { name: string; sort_id: string; description: string; discord_member_rank_id: string; discord_public_rank_id: string; roblox_permission_level: string }
 
 const emptyForm: RankForm = { name: '', sort_id: '12', description: '', discord_member_rank_id: '', discord_public_rank_id: '', roblox_permission_level: '0' }
@@ -29,9 +29,13 @@ export default function AdminDashboard() {
   const [configJson, setConfigJson] = useState(JSON.stringify({ Services: [], Divisions: [], UserGroups: [], TrainingGroups: [], Members: [] }, null, 2))
   const [configBusy, setConfigBusy] = useState(false)
   const [discordLinks, setDiscordLinks] = useState({ members: '', public: '' })
+  const [robloxUserId, setRobloxUserId] = useState('')
+  const [notificationStyle, setNotificationStyle] = useState('1')
+  const [notificationTitle, setNotificationTitle] = useState('WYRP notification test')
+  const [notificationDescription, setNotificationDescription] = useState('This is a test notification from the WYRP website.')
 
   const can = (permission: string) => permissions.includes(permission)
-  const isAdmin = can('ranks.read') || can('members.read') || can('pages.manage') || can('features.manage') || can('configuration.manage') || can('settings.manage')
+  const isAdmin = can('ranks.read') || can('members.read') || can('pages.manage') || can('features.manage') || can('configuration.manage') || can('settings.manage') || can('notifications.send')
 
   async function refresh() {
     setLoading(true); setError('')
@@ -148,6 +152,15 @@ export default function AdminDashboard() {
     finally { setConfigBusy(false) }
   }
 
+  async function submitRobloxNotification(event: React.FormEvent) {
+    event.preventDefault(); setBusy(true); setError(''); setNotice('')
+    try {
+      await sendRobloxNotification(robloxUserId, Number(notificationStyle), notificationTitle, notificationDescription)
+      setNotice('Notification queued for Roblox UserId ' + robloxUserId + '. It will appear when the player is in-game and the game API is connected.')
+    } catch (e) { setError(e instanceof Error ? e.message : 'Could not queue the Roblox notification.') }
+    finally { setBusy(false) }
+  }
+
   async function saveSettings(event: React.FormEvent) {
     event.preventDefault(); setBusy(true); setError(''); setNotice('')
     try {
@@ -164,6 +177,7 @@ export default function AdminDashboard() {
     { id: 'ranks' as const, label: 'Ranks', icon: Shield, show: can('ranks.read') },
     { id: 'configuration' as const, label: 'JSON configuration', icon: FileJson, show: can('configuration.manage') },
     { id: 'settings' as const, label: 'Settings', icon: Link2, show: can('settings.manage') },
+    { id: 'roblox' as const, label: 'Roblox tools', icon: Bell, show: can('notifications.send') },
   ].filter(item => item.show), [permissions])
 
   if (loading) return <main className="gov-shell gov-admin grid min-h-screen place-items-center bg-[#f3f2f1] text-sm font-semibold text-slate-600"><div className="rounded-lg border-t-4 border-[#1d70b8] bg-white px-8 py-7 shadow-sm">Loading community dashboard…</div></main>
@@ -184,7 +198,7 @@ export default function AdminDashboard() {
 
       <div className="md:pl-64">
         <header className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-200 bg-white/90 px-5 py-4 backdrop-blur md:px-9">
-          <div><p className="text-xs font-bold tracking-[.16em] text-blue-600">WYRP CONTROL CENTRE</p><h1 className="mt-1 text-xl font-extrabold tracking-tight">{tab === 'overview' ? 'Overview' : tab === 'members' ? 'Members' : tab === 'ranks' ? 'Rank management' : tab === 'settings' ? 'Settings' : tab === 'privacy' ? 'Privacy requests' : 'JSON configuration'}</h1></div>
+          <div><p className="text-xs font-bold tracking-[.16em] text-blue-600">WYRP CONTROL CENTRE</p><h1 className="mt-1 text-xl font-extrabold tracking-tight">{tab === 'overview' ? 'Overview' : tab === 'members' ? 'Members' : tab === 'ranks' ? 'Rank management' : tab === 'settings' ? 'Settings' : tab === 'privacy' ? 'Privacy requests' : tab === 'roblox' ? 'Roblox tools' : 'JSON configuration'}</h1></div>
           <div className="flex items-center gap-2">
             <button onClick={() => void refresh()} className="rounded-xl border border-slate-200 p-2.5 text-slate-500 hover:bg-slate-50" aria-label="Refresh"><RefreshCw size={17}/></button>
             <a href="/" className="hidden items-center gap-2 rounded-xl border border-slate-200 px-3 py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-50 sm:flex"><ArrowLeft size={14}/> Website</a>
@@ -218,6 +232,35 @@ export default function AdminDashboard() {
               <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white"><div className="overflow-x-auto"><table className="w-full min-w-[980px] text-left text-sm"><thead className="bg-slate-50 text-xs uppercase tracking-wider text-slate-400"><tr><th className="px-5 py-3">Sort</th><th className="px-5 py-3">Rank</th><th className="px-5 py-3">Description</th><th className="px-5 py-3">Discord member ID</th><th className="px-5 py-3">Discord public ID</th><th className="px-5 py-3">Roblox level</th><th className="px-5 py-3">Type</th><th className="px-5 py-3 text-right">Actions</th></tr></thead><tbody className="divide-y divide-slate-100">{ranks.map(rank=><tr key={rank.id}><td className="px-5 py-4 font-mono text-slate-500">{rank.sort_id}</td><td className="px-5 py-4 font-bold">{rank.name}</td><td className="max-w-sm px-5 py-4 text-slate-500">{rank.description || '—'}</td><td className="px-5 py-4 font-mono text-xs text-slate-500">{rank.discord_member_rank_id || '—'}</td><td className="px-5 py-4 font-mono text-xs text-slate-500">{rank.discord_public_rank_id || '—'}</td><td className="px-5 py-4 font-mono">{rank.roblox_permission_level}</td><td className="px-5 py-4"><span className={`rounded-lg px-2 py-1 text-[11px] font-bold ${rank.is_system?'bg-slate-100 text-slate-500':'bg-emerald-50 text-emerald-700'}`}>{rank.is_system?'System':'Custom'}</span></td><td className="px-5 py-4"><div className="flex justify-end gap-2">{rank.name !== 'Web Developer' && can('ranks.update') && <button onClick={()=>startEdit(rank)} className="rounded-lg border border-slate-200 p-2 text-slate-500 hover:bg-slate-50" aria-label={`Edit ${rank.name}`}><Pencil size={15}/></button>}{!rank.is_system && can('ranks.delete') && <button disabled={busy} onClick={()=>void removeRank(rank)} className="rounded-lg border border-red-100 p-2 text-red-500 hover:bg-red-50" aria-label={`Delete ${rank.name}`}><Trash2 size={15}/></button>}</div></td></tr>)}</tbody></table></div></div>
             </div>}
 
+
+            {tab === 'roblox' && can('notifications.send') && (
+              <div className="max-w-3xl space-y-5">
+                <div>
+                  <h2 className="text-2xl font-extrabold">In-game notification test</h2>
+                  <p className="mt-2 text-sm text-slate-600">Send a test notification to a player by their Roblox UserId. The game server checks the queue and displays it using your existing Stream notification templates.</p>
+                </div>
+                <form onSubmit={submitRobloxNotification} className="space-y-5 rounded-2xl border border-slate-200 bg-white p-6">
+                  <label className="block text-sm font-bold text-slate-700">Roblox UserId
+                    <input required inputMode="numeric" pattern="[0-9]+" value={robloxUserId} onChange={e=>setRobloxUserId(e.target.value)} placeholder="e.g. 123456789" className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 text-sm outline-none focus:border-blue-500"/>
+                  </label>
+                  <label className="block text-sm font-bold text-slate-700">Notification style
+                    <select value={notificationStyle} onChange={e=>setNotificationStyle(e.target.value)} className="mt-2 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm">
+                      <option value="1">Style 1 — short/simple</option>
+                      <option value="2">Style 2 — longer message</option>
+                      <option value="3">Style 3 — RichText enabled</option>
+                    </select>
+                  </label>
+                  <label className="block text-sm font-bold text-slate-700">Heading
+                    <input required maxLength={100} value={notificationTitle} onChange={e=>setNotificationTitle(e.target.value)} className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 text-sm outline-none focus:border-blue-500"/>
+                  </label>
+                  <label className="block text-sm font-bold text-slate-700">Message
+                    <textarea required maxLength={1000} rows={4} value={notificationDescription} onChange={e=>setNotificationDescription(e.target.value)} className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 text-sm outline-none focus:border-blue-500"/>
+                  </label>
+                  <p className="text-xs leading-5 text-slate-500">Notifications are displayed for approximately five seconds. Style 3 enables RichText on both text labels; only use trusted formatting in its message.</p>
+                  <button disabled={busy || !robloxUserId.trim() || !notificationTitle.trim() || !notificationDescription.trim()} className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-bold text-white disabled:opacity-50"><Bell size={16}/>{busy ? 'Sending…' : 'Send test notification'}</button>
+                </form>
+              </div>
+            )}
 
             {tab === 'privacy' && can('members.read') && <article className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
               <div className="border-b border-slate-100 p-5"><h2 className="font-extrabold">Member privacy requests</h2><p className="mt-1 text-sm text-slate-500">Review requests for personal data access and erasure. A request is not an automatic deletion.</p></div>
