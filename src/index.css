@@ -230,3 +230,12 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
   .gov-public .nav-dropdown-panel { animation: none; }
   .gov-public .nav-dropdown > summary svg,.gov-public .mobile-nav-dropdown > summary svg { transition: none; }
 }
+
+
+/* Contrast and colour clean-up */
+.gov-public #application .text-blue-100 { color: #1d4ed8 !important; }
+.gov-public #home [class*="text-[#2563EB]"],
+.gov-public #home .text-blue-400 { color: #dbeafe !important; }
+.gov-public #whitelist .section-label,
+.gov-public #whitelist .section-heading .text-blue-400 { color: #93c5fd !important; }
+.back-to-top-progress { background: #1d70b8 !important; }
