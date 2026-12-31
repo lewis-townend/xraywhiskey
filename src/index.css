@@ -383,3 +383,28 @@ button:disabled { cursor: not-allowed; opacity: .6; }
   flex:none;
   margin:0;
 }
+
+
+/* Consistent icon placement: inline with labels, never stacked above or below. */
+button:has(> svg),
+a:has(> svg) {
+  display:inline-flex;
+  flex-direction:row;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+}
+button > svg,
+a > svg {
+  display:inline-block;
+  flex:0 0 auto;
+  vertical-align:middle;
+}
+.admin-page .admin-sidebar nav button {
+  justify-content:flex-start;
+}
+.admin-page .admin-topbar__primary-actions > a,
+.admin-page .admin-topbar__primary-actions .admin-action-button {
+  flex-direction:row;
+  white-space:nowrap;
+}
