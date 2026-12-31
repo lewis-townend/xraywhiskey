@@ -1,37 +1,18 @@
-import { ArrowUpRight } from 'lucide-react'
+import { useState } from 'react'
+import logo from '../assets/logo.png'
 
 export function SiteHeader() {
-  return (
-    <>
-      <a className="wyrp-skip-link" href="#main-content">Skip to main content</a>
-      <header className="wyrp-site-header">
-        <div>
-          <a href="/" className="wyrp-site-brand" aria-label="West Yorkshire Roleplay home">
-            <span className="grid h-10 w-10 place-items-center text-sm font-extrabold text-white">WY</span>
-            <span>WEST YORKSHIRE<br/><small className="text-xs font-normal tracking-wider text-gray-300">ROLEPLAY</small></span>
-          </a>
-          <nav aria-label="Main navigation">
-            <a href="/">Home</a>
-            <a href="/discord">Discord</a>
-            <a href="/news">News</a>
-            <a href="/members">Member dashboard</a>
-            <a href="/account">Member account <ArrowUpRight size={13} className="inline"/></a>
-          </nav>
-        </div>
-      </header>
-    </>
-  )
+  const [open,setOpen] = useState(false)
+  const links = [['Home','/'],['News','/news'],['Discord','/discord'],['Members','/members'],['Member login','/account']]
+  return <><a className="wyrp-skip" href="#main-content">Skip to main content</a><header className="wyrp-header">
+    <div className="wyrp-header__inner">
+      <a className="wyrp-brand" href="/" aria-label="West Yorkshire Roleplay home"><img src={logo} alt=""/><span>WEST YORKSHIRE<small>ROLEPLAY</small></span></a>
+      <nav className="wyrp-nav" aria-label="Main navigation">{links.map(([label,url])=><a key={url} href={url}>{label}</a>)}<a className="wyrp-nav__join" href="/discord">Join the community</a></nav>
+      <button className="wyrp-menu-toggle" type="button" aria-expanded={open} onClick={()=>setOpen(!open)}>{open?'Close':'Menu'}</button>
+    </div>
+    {open&&<nav className="wyrp-mobile-nav" aria-label="Mobile navigation">{links.map(([label,url])=><a key={url} href={url}>{label}</a>)}<a href="/discord">Join the community</a></nav>}
+  </header></>
 }
-
 export function SiteFooter() {
-  return (
-    <footer className="wyrp-site-footer px-5 py-7">
-      <div className="mx-auto flex max-w-[1020px] flex-wrap items-center justify-between gap-4">
-        <div><p className="font-bold">West Yorkshire Roleplay</p><p className="text-sm text-[#505a5f]">Community information and member services.</p></div>
-        <nav aria-label="Footer navigation" className="flex flex-wrap gap-5 text-sm font-bold">
-          <a href="/">Home</a><a href="/discord">Discord</a><a href="/news">News</a><a href="/account">Member account</a>
-        </nav>
-      </div>
-    </footer>
-  )
+  return <footer className="wyrp-footer"><div className="wyrp-footer__inner"><div><strong>West Yorkshire Roleplay</strong><p className="mt-2 text-base">Community information and member services.</p></div><nav className="wyrp-footer__links" aria-label="Footer navigation"><a href="/">Home</a><a href="/news">News</a><a href="/discord">Discord</a><a href="/account">Member account</a></nav></div></footer>
 }
