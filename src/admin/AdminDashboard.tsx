@@ -152,7 +152,7 @@ export default function AdminDashboard() {
   if (loading) return <div className="grid min-h-screen place-items-center bg-[#f5f7fa] text-sm font-semibold text-slate-500">Loading community dashboard…</div>
 
   return (
-    <main className="min-h-screen bg-[#f5f7fa] text-slate-900">
+    <main className="gov-shell gov-admin min-h-screen bg-[#f5f7fa] text-slate-900">
       <aside className="fixed inset-y-0 left-0 z-20 hidden w-64 border-r border-slate-200 bg-white p-6 md:flex md:flex-col">
         <a href="/" className="mb-10 flex items-center gap-3 text-sm font-extrabold tracking-tight"><span className="grid h-10 w-10 place-items-center rounded-xl bg-blue-600 text-white">WY</span><span>WEST YORKSHIRE<br/><small className="text-[10px] tracking-[.2em] text-slate-400">ADMINISTRATION</small></span></a>
         <p className="mb-3 text-[10px] font-extrabold tracking-[.2em] text-slate-400">WORKSPACE</p>
