@@ -524,7 +524,7 @@ function App() {
             ))}
           </div>
 
-          <div className="mt-16 rounded-3xl bg-[#2563EB] px-8 py-14 text-center text-white sm:px-14">
+          <div className="application-cta mt-16 px-8 py-12 text-center text-white sm:px-14">
             <p className="text-xs font-bold tracking-[0.2em] text-blue-100">WEST YORKSHIRE ROLEPLAY</p>
             <h2 className="mx-auto mt-5 max-w-2xl text-3xl font-extrabold tracking-tight sm:text-5xl">
               Your place in the community starts here.
