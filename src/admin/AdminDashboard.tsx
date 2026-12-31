@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
-import { ArrowLeft, LayoutDashboard, Users, Shield, Plus, Pencil, Trash2, LogOut, RefreshCw, X, Save } from 'lucide-react'
+import { ArrowLeft, LayoutDashboard, Users, Shield, Plus, Pencil, Trash2, LogOut, RefreshCw, X, Save, FileJson, Download, Upload } from 'lucide-react'
 import { deleteRank, getMyPermissions, getMyProfile, listMembers, listRanks, signOut, saveRank } from '../lib/supabase'
-import type { CommunityMember, CommunityRank } from '../lib/supabase'
+import { exportCommunityConfiguration, importCommunityConfiguration } from '../lib/supabase'\nimport type { CommunityConfiguration, CommunityMember, CommunityRank } from '../lib/supabase'
 
-type Tab = 'overview' | 'members' | 'ranks'
+type Tab = 'overview' | 'members' | 'ranks' | 'configuration'
 type RankForm = { name: string; sort_id: string; description: string }
 
 const emptyForm: RankForm = { name: '', sort_id: '100', description: '' }
@@ -20,7 +20,7 @@ export default function AdminDashboard() {
   const [notice, setNotice] = useState('')
   const [editing, setEditing] = useState<CommunityRank | null>(null)
   const [formOpen, setFormOpen] = useState(false)
-  const [form, setForm] = useState<RankForm>(emptyForm)
+  const [form, setForm] = useState<RankForm>(emptyForm)\n  const [configuration, setConfiguration] = useState<CommunityConfiguration | null>(null)\n  const [configFileName, setConfigFileName] = useState('')\n  const [configBusy, setConfigBusy] = useState(false)
 
   const can = (permission: string) => permissions.includes(permission)
   const isAdmin = can('ranks.read') || can('members.read') || can('pages.manage') || can('features.manage')
@@ -75,10 +75,57 @@ export default function AdminDashboard() {
     finally { setBusy(false) }
   }
 
+  async function exportJson() {
+    setConfigBusy(true); setError(''); setNotice('')
+    try {
+      const data = await exportCommunityConfiguration()
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
+      const url = window.URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = url; link.download = 'wyrp-community-config.json'; link.click()
+      window.URL.revokeObjectURL(url)
+      setNotice('Configuration exported.')
+    } catch (e) { setError(e instanceof Error ? e.message : 'Could not export configuration.') }
+    finally { setConfigBusy(false) }
+  }
+
+  async function readConfigFile(file?: File) {
+    if (!file) return
+    setError(''); setNotice('')
+    try {
+      const parsed = JSON.parse(await file.text()) as CommunityConfiguration
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('The file must contain a JSON object.')
+      for (const key of ['Services', 'Divisions', 'UserGroups', 'TrainingGroups', 'Members']) {
+        if (parsed[key as keyof CommunityConfiguration] !== undefined && !Array.isArray(parsed[key as keyof CommunityConfiguration])) {
+          throw new Error(`${key} must be an array.`)
+        }
+      }
+      setConfiguration({
+        Services: parsed.Services ?? [], Divisions: parsed.Divisions ?? [],
+        UserGroups: parsed.UserGroups ?? [], TrainingGroups: parsed.TrainingGroups ?? [], Members: parsed.Members ?? [],
+      })
+      setConfigFileName(file.name)
+      setNotice('JSON parsed. Review the record counts before applying the merge.')
+    } catch (e) { setConfiguration(null); setConfigFileName(''); setError(e instanceof Error ? e.message : 'Invalid JSON file.') }
+  }
+
+  async function applyConfig() {
+    if (!configuration) return
+    if (!window.confirm('Merge this configuration into WYRP? Matching IDs will be updated, new records added, and records omitted from the file will remain unchanged. Member group assignments included in the file will be replaced.')) return
+    setConfigBusy(true); setError(''); setNotice('')
+    try {
+      await importCommunityConfiguration(configuration)
+      setNotice('Configuration merged successfully. Existing records omitted from the file were left unchanged.')
+      setConfiguration(null); setConfigFileName('')
+      await refresh()
+    } catch (e) { setError(e instanceof Error ? e.message : 'Configuration import failed. No changes were applied.') }
+    finally { setConfigBusy(false) }
+  }
+
   const nav = useMemo(() => [
     { id: 'overview' as const, label: 'Overview', icon: LayoutDashboard, show: true },
     { id: 'members' as const, label: 'Members', icon: Users, show: can('members.read') },
-    { id: 'ranks' as const, label: 'Ranks', icon: Shield, show: can('ranks.read') },
+    { id: 'ranks' as const, label: 'Ranks', icon: Shield, show: can('ranks.read') },\n    { id: 'configuration' as const, label: 'JSON configuration', icon: FileJson, show: can('configuration.manage') },
   ].filter(item => item.show), [permissions])
 
   if (loading) return <div className="grid min-h-screen place-items-center bg-[#f5f7fa] text-sm font-semibold text-slate-500">Loading community dashboard…</div>
@@ -99,7 +146,7 @@ export default function AdminDashboard() {
 
       <div className="md:pl-64">
         <header className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-200 bg-white/90 px-5 py-4 backdrop-blur md:px-9">
-          <div><p className="text-xs font-bold tracking-[.16em] text-blue-600">WYRP CONTROL CENTRE</p><h1 className="mt-1 text-xl font-extrabold tracking-tight">{tab === 'overview' ? 'Overview' : tab === 'members' ? 'Members' : 'Rank management'}</h1></div>
+          <div><p className="text-xs font-bold tracking-[.16em] text-blue-600">WYRP CONTROL CENTRE</p><h1 className="mt-1 text-xl font-extrabold tracking-tight">{tab === 'overview' ? 'Overview' : tab === 'members' ? 'Members' : tab === 'ranks' ? 'Rank management' : 'JSON configuration'}</h1></div>
           <div className="flex items-center gap-2">
             <button onClick={() => void refresh()} className="rounded-xl border border-slate-200 p-2.5 text-slate-500 hover:bg-slate-50" aria-label="Refresh"><RefreshCw size={17}/></button>
             <a href="/" className="hidden items-center gap-2 rounded-xl border border-slate-200 px-3 py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-50 sm:flex"><ArrowLeft size={14}/> Website</a>
