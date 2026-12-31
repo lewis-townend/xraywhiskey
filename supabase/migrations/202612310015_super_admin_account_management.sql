@@ -13,8 +13,8 @@ set search_path = ''
 as $$
 begin
   if not exists (
-    select 1 from public.protected_account_permissions
-    where profile_id = (select auth.uid()) and permission_key = 'web.dev'
+    select 1 from public.protected_account_permissions pap_guard
+    where pap_guard.profile_id = (select auth.uid()) and pap_guard.permission_key = 'web.dev'
   ) then
     raise exception 'Only Web Developer can view protected account assignment options.';
   end if;
