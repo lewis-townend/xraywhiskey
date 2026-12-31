@@ -14,12 +14,15 @@ import ProfilePage from './pages/ProfilePage'
 import BackToTop from './components/BackToTop'
 import './index.css'
 
+const requestedRoute = window.location.pathname.replace(/\/$/, '') || '/'
+if (requestedRoute === '/apply') window.history.replaceState(null, '', '/engageats')
+if (requestedRoute === '/engateats' || requestedRoute === '/admin/applications') window.history.replaceState(null, '', '/hr/engageats')
 const route = window.location.pathname.replace(/\/$/, '') || '/'
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <>
-      {route === '/account' ? <AccountPage /> : route === '/profile' ? <ProfilePage /> : route === '/admin/news' ? <NewsAdminPage /> : route === '/admin/permissions' ? <PermissionAdminPage /> : route === '/hr/engageats' || route === '/engateats' || route === '/admin/applications' ? <RecruitmentAdminPage /> : route === '/admin' ? <AdminDashboard /> : route === '/discord' ? <DiscordPage /> : route === '/engageats' || route === '/apply' ? <ApplyPage /> : route === '/members' ? <MemberDashboard /> : route === '/news' ? <NewsPage /> : <App />}
+      {route === '/account' ? <AccountPage /> : route === '/profile' ? <ProfilePage /> : route === '/admin/news' ? <NewsAdminPage /> : route === '/admin/permissions' ? <PermissionAdminPage /> : route === '/hr/engageats' ? <RecruitmentAdminPage /> : route === '/admin' ? <AdminDashboard /> : route === '/discord' ? <DiscordPage /> : route === '/engageats' ? <ApplyPage /> : route === '/members' ? <MemberDashboard /> : route === '/news' ? <NewsPage /> : <App />}
       <BackToTop />
     </>
   </React.StrictMode>,
