@@ -139,7 +139,7 @@ language sql
 stable
 security definer
 set search_path = ''
-as $
+as $$
   select coalesce(array_agg(keys.permission_key order by keys.permission_key), '{}'::text[])
   from (
     select perm.permission_key
@@ -150,7 +150,7 @@ as $
     from public.protected_account_permissions pap
     where pap.profile_id = (select auth.uid())
   ) keys; 
-$;
+$$;
 
 create or replace function public.set_super_admin_account(target_profile_id uuid)
 returns void
