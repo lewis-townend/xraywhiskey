@@ -127,3 +127,32 @@ revoke all on function public.get_member_profile_admin(uuid) from public, anon;
 revoke all on function public.update_member_profile_admin(uuid,jsonb) from public, anon;
 grant execute on function public.get_member_profile_admin(uuid) to authenticated;
 grant execute on function public.update_member_profile_admin(uuid,jsonb) to authenticated;
+
+-- Prevent administrators from reordering or creating ranks above their own level.
+create or replace function public.protect_rank_hierarchy()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare actor_sort integer; is_webdev boolean;
+begin
+  select r.sort_id, (r.name='Web Developer') into actor_sort,is_webdev
+  from public.profiles p join public.ranks r on r.id=p.rank_id
+  where p.id=(select auth.uid());
+  if actor_sort is null then raise exception 'Your account does not have a rank.'; end if;
+  if not is_webdev then
+    if new.sort_id <= actor_sort then
+      raise exception 'You cannot create or move a rank to your own level or above.';
+    end if;
+    if tg_op='UPDATE' and old.sort_id <= actor_sort then
+      raise exception 'You cannot change a rank at your own level or above.';
+    end if;
+  end if;
+  return new;
+end;
+$$;
+drop trigger if exists protect_rank_hierarchy_before_write on public.ranks;
+create trigger protect_rank_hierarchy_before_write
+before insert or update of sort_id on public.ranks
+for each row execute procedure public.protect_rank_hierarchy();
