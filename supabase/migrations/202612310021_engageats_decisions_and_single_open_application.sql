@@ -5,7 +5,7 @@ returns uuid
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $body$
 declare
   new_id uuid;
   actor uuid := (select auth.uid());
@@ -40,7 +40,7 @@ exception
   when unique_violation then
     raise exception 'You already have an application being reviewed.';
 end;
-$;
+$body$;
 
 revoke all on function public.submit_recruitment_application(jsonb) from public, anon;
 grant execute on function public.submit_recruitment_application(jsonb) to authenticated;
