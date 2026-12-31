@@ -458,6 +458,9 @@ export type RecruitmentApplication = {
   created_at: string
   updated_at: string
   closed_at: string | null
+  interview_at: string | null
+  interview_location: string
+  interview_details: string
 }
 export type RecruitmentApplicationComment = {
   id: string
@@ -483,6 +486,17 @@ export async function submitRecruitmentApplication(applicationData: Record<strin
 }
 export async function listRecruitmentApplications(): Promise<RecruitmentApplication[]> {
   return restRequest('rpc/list_recruitment_applications', { method: 'POST', body: '{}' })
+}
+export async function scheduleRecruitmentInterview(id: string, scheduledAt: string, location: string, details: string) {
+  return restRequest('rpc/schedule_recruitment_interview', {
+    method: 'POST',
+    body: JSON.stringify({
+      target_application_id: id,
+      scheduled_at: scheduledAt,
+      meeting_location: location.trim(),
+      applicant_instructions: details.trim(),
+    }),
+  })
 }
 export async function moveRecruitmentApplication(id: string, stage: RecruitmentStage, note = '') {
   return restRequest('rpc/move_recruitment_application', {
