@@ -1,7 +1,7 @@
 import express from 'express'
 import cors from 'cors'
 import helmet from 'helmet'
-import rateLimit from 'express-rate-limit'
+import { rateLimit } from 'express-rate-limit'
 import cookieParser from 'cookie-parser'
 
 import { env } from './config/env.js'
@@ -38,7 +38,7 @@ app.use(cookieParser())
 // Logging
 app.use(logger)
 
-// Rate limiting
+// General website API rate limiting
 const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 100,
@@ -46,11 +46,10 @@ const apiLimiter = rateLimit({
   legacyHeaders: false,
 })
 
-app.use('/api', apiLimiter)
-
 // API routes
-app.use('/api/auth', authRouter)
-app.use('/api/users', usersRouter)
+app.use('/api/auth', apiLimiter, authRouter)
+app.use('/api/users', apiLimiter, usersRouter)
+// Roblox has its own authenticated, per-player limiter in roblox.ts.
 app.use('/api/roblox', robloxRouter)
 
 // Error handling (must be last)
