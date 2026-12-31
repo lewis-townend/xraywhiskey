@@ -51,7 +51,7 @@ export default function AccountPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#F5F7FA] px-5 py-10 text-[#08090B]">
+    <main className="gov-shell gov-account min-h-screen bg-[#F5F7FA] px-5 py-10 text-[#08090B]">
       <div className="mx-auto max-w-md">
         <a href="/" className="mb-10 inline-flex items-center gap-2 text-sm font-semibold text-gray-500 hover:text-blue-600"><ArrowLeft size={16}/> Back to website</a>
         <div className="rounded-3xl border border-black/[0.07] bg-white p-7 shadow-xl shadow-slate-900/[0.04] sm:p-9">
