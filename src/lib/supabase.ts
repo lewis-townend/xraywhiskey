@@ -124,6 +124,7 @@ export type CommunityMember = {
   id: string
   display_name: string
   rank_id: string | null
+  roblox_id?: string | null
   created_at: string
   ranks?: { name: string; sort_id: number } | null
 }
@@ -174,7 +175,7 @@ export async function listRanks(): Promise<CommunityRank[]> {
 }
 
 export async function listMembers(): Promise<CommunityMember[]> {
-  return restRequest('profiles?select=id,display_name,rank_id,created_at,ranks(name,sort_id)&order=created_at.desc')
+  return restRequest('profiles?select=id,display_name,rank_id,roblox_id,created_at,ranks(name,sort_id)&order=display_name.asc')
 }
 
 export async function saveRank(rank: { name: string; sort_id: number; description: string; discord_member_rank_id: string; discord_public_rank_id: string; roblox_permission_level: number }, id?: string) {
@@ -284,5 +285,13 @@ export async function sendRobloxNotification(robloxUserId: string, style: number
       notification_title: title.trim(),
       notification_description: description.trim(),
     }),
+  })
+}
+
+
+export async function linkRobloxMember(profileId: string, robloxUserId: string) {
+  return restRequest('rpc/link_roblox_member', {
+    method: 'POST',
+    body: JSON.stringify({ target_profile_id: profileId, target_roblox_user_id: robloxUserId.trim() }),
   })
 }
