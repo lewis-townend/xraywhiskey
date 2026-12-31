@@ -32,6 +32,14 @@ local function getTemplate(style)
 		return child
 	end
 
+	-- Existing WYRP UI assets use the legacy misspelling "NoticationStyle".
+	-- Accept both spellings so the templates do not need renaming in Studio.
+	local legacyKey = "NoticationStyle" .. tostring(style)
+	child = StreamInstance:FindFirstChild(legacyKey, true)
+	if child then
+		return child
+	end
+
 	-- Fallback: search the whole SgtKhan tree in case Shared/Stream was
 	-- duplicated or the templates were placed in a sibling folder.
 	local root = ServerStorage:FindFirstChild("SgtKhan")
