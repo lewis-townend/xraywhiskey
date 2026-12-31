@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { ArrowLeft, LayoutDashboard, Users, Shield, Plus, Pencil, Trash2, LogOut, RefreshCw, X, Save, FileJson, Download, Upload, Link2, Bell, Newspaper } from 'lucide-react'
+import { ArrowLeft, LayoutDashboard, Users, Shield, ClipboardList, Plus, Pencil, Trash2, LogOut, RefreshCw, X, Save, FileJson, Download, Upload, Link2, Bell, Newspaper } from 'lucide-react'
 import { deleteRank, getMyPermissions, getMyProfile, listMembers, listRanks, signOut, saveRank, listPrivacyRequests, setPrivacyRequestStatus, sendRobloxNotification, linkRobloxMember, getMemberProfileOptions, getEditableMemberProfile, updateMemberProfileAdmin } from '../lib/supabase'
 import { exportCommunityConfiguration, importCommunityConfiguration, getPublicDiscordInvites, saveDiscordInvites } from '../lib/supabase'
 import type { CommunityConfiguration, CommunityMember, CommunityRank, PrivacyRequest, EditableMemberProfile, MemberProfileOptions } from '../lib/supabase'
@@ -240,6 +240,7 @@ export default function AdminDashboard() {
           <div className="admin-topbar__actions">
             <div className="admin-topbar__primary-actions">
               {(can('permission.edit') || can('usergroup.manage')) && <a href="/admin/permissions" className="admin-action-button"><Shield size={16}/> Permissions</a>}
+              {(can('cot.reviewer') || can('hr.reviewer') || can('web.dev') || can('super.admin')) && <a href="/admin/applications" className="admin-action-button"><ClipboardList size={16}/> Applications</a>}
               {profile?.ranks?.name === 'Web Developer' && <a href="/admin/news" className="admin-action-button"><Newspaper size={16}/> Manage news</a>}
               <a href="/" className="admin-action-button"><ArrowLeft size={15}/> Website</a>
             </div>
