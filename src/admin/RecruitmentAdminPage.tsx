@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import type { FormEvent } from 'react'
 import { ArrowLeft, ClipboardList, History, LogOut, MessageSquare, RefreshCw, Send, Shield } from 'lucide-react'
 import {
   addRecruitmentApplicationComment, getMyPermissions, getSession, listRecruitmentApplications,
@@ -86,7 +87,7 @@ export default function RecruitmentAdminPage() {
     finally { setBusy(false) }
   }
 
-  async function sendComment(event: React.FormEvent) {
+  async function sendComment(event: FormEvent) {
     event.preventDefault()
     if (!selected || !comment.trim()) return
     setBusy(true); setError(''); setNotice('')
