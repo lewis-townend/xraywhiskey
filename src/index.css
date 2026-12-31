@@ -303,7 +303,7 @@ button:disabled { cursor: not-allowed; opacity: .6; }
   .admin-page .admin-sidebar nav { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .admin-page .admin-sidebar > div:last-child { margin:14px 12px 0!important; }
   .admin-page .admin-topbar { min-height:0; }
-  .admin-page .admin-mobile-nav { display:block; }
+  .admin-page .admin-mobile-nav { display:none; }
   .admin-page .admin-content { padding:24px 18px 55px; }
   .admin-news-content .admin-news-grid { grid-template-columns:1fr; }
 }
