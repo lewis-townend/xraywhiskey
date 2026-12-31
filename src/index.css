@@ -88,7 +88,7 @@ a:hover { color: var(--wyrp-blue-dark); text-decoration-thickness: 3px; }
 .gov-public #home .text-blue-400,.gov-public #home [class*="text-[#2563EB]"] { color: #ffdd00 !important; }
 .gov-public #home .hero-glow { display: none !important; }
 .gov-public #home .rounded-3xl,.gov-public #home .rounded-2xl,.gov-public #home .rounded-xl { border-radius: 6px !important; }
-.gov-public #home .border-black\/\\[0\\.07\\] { border-color: rgba(255,255,255,.25) !important; }
+.gov-public #home [class*="border-black"] { border-color: rgba(255,255,255,.25) !important; }
 .gov-public #home .bg-blue-50 { background: rgba(255,255,255,.12) !important; }
 .gov-public #home .text-blue-700 { color: #fff !important; }
 .gov-public #whitelist { background: var(--wyrp-black) !important; }
