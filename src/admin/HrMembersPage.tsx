@@ -69,7 +69,7 @@ export default function HrMembersPage() {
   ))
 
   return <main className="wyrp-page page-enter member-workspace">
-    <section className="bg-slate-950 text-white"><div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 py-8 lg:px-8"><div><p className="text-xs font-bold tracking-[.2em] text-sky-300">HUMAN RESOURCES</p><h1 className="mt-2 text-3xl font-black">Members</h1><p className="mt-1 text-sm text-slate-300">Member directory and profile management.</p></div><button type="button" onClick={() => void refresh()} className="inline-flex min-h-11 items-center gap-2 border border-slate-600 px-4 text-sm font-bold hover:bg-slate-800"><RefreshCw size={16}/> Refresh</button></div></section>
+    <header className="member-workspace__hero"><div><p className="wyrp-caption">HUMAN RESOURCES</p><h1>Members</h1><p>Member directory and profile management.</p></div><button type="button" onClick={() => void refresh()} className="wyrp-button inline-flex items-center gap-2"><RefreshCw size={16}/> Refresh</button></header>
     <div className="mx-auto max-w-7xl space-y-5 px-5 py-8 lg:px-8">
       {error && <p role="alert" className="border border-red-200 bg-red-50 p-4 text-sm text-red-800">{error}</p>}
       {notice && <p role="status" className="border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">{notice}</p>}
