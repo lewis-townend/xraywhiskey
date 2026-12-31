@@ -3,7 +3,7 @@ import type { FormEvent } from 'react'
 import { LockKeyhole } from 'lucide-react'
 import { getMyProfile,getSession,signIn,signOut,signUp } from '../lib/supabase'
 import BackToTop from '../components/BackToTop'
-import { SiteFooter,SiteHeader } from '../components/SiteChrome'
+import { SiteFooter } from '../components/SiteChrome'
 type Profile={display_name:string;ranks?:{name:string;sort_id:number}|null}
 export default function AccountPage() {
  const [mode,setMode]=useState<'login'|'signup'>('login')
