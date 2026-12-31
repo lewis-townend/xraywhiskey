@@ -181,7 +181,7 @@ export default function AdminDashboard() {
 
       <div className="md:pl-64">
         <header className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-200 bg-white/90 px-5 py-4 backdrop-blur md:px-9">
-          <div><p className="text-xs font-bold tracking-[.16em] text-blue-600">WYRP CONTROL CENTRE</p><h1 className="mt-1 text-xl font-extrabold tracking-tight">{tab === 'overview' ? 'Overview' : tab === 'members' ? 'Members' : tab === 'ranks' ? 'Rank management' : 'JSON configuration'}</h1></div>
+          <div><p className="text-xs font-bold tracking-[.16em] text-blue-600">WYRP CONTROL CENTRE</p><h1 className="mt-1 text-xl font-extrabold tracking-tight">{tab === 'overview' ? 'Overview' : tab === 'members' ? 'Members' : tab === 'ranks' ? 'Rank management' : tab === 'settings' ? 'Settings' : 'JSON configuration'}</h1></div>
           <div className="flex items-center gap-2">
             <button onClick={() => void refresh()} className="rounded-xl border border-slate-200 p-2.5 text-slate-500 hover:bg-slate-50" aria-label="Refresh"><RefreshCw size={17}/></button>
             <a href="/" className="hidden items-center gap-2 rounded-xl border border-slate-200 px-3 py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-50 sm:flex"><ArrowLeft size={14}/> Website</a>
@@ -197,7 +197,7 @@ export default function AdminDashboard() {
 
           {!isAdmin ? <div className="rounded-2xl border border-amber-200 bg-amber-50 p-7"><h2 className="text-lg font-extrabold">Administrator access required</h2><p className="mt-2 text-sm leading-6 text-amber-800">Your account is signed in, but it does not currently have any dashboard permissions. Contact a community administrator if you believe this is incorrect.</p><a href="/account" className="mt-5 inline-flex rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-bold text-white">Return to account</a></div> : <>
             {tab === 'overview' && <>
-              <div><p className="text-sm text-slate-500">Welcome back, {profile?.display_name ?? 'Administrator'}.</p><h2 className="mt-1 text-2xl font-extrabold tracking-tight">Community overview</h2></div>
+              <div><p className="text-sm font-semibold text-blue-700">YOUR WORKSPACE</p><h2 className="mt-1 text-3xl font-extrabold tracking-tight">Good to see you, {profile?.display_name ?? 'Administrator'}.</h2><p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">A central view of your community, administration tools and access.</p></div>
               <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                 {[{label:'Registered members',value:can('members.read') ? members.length : '—',icon:Users},{label:'Configured ranks',value:can('ranks.read') ? ranks.length : '—',icon:Shield},{label:'Your access level',value:profile?.ranks?.name ?? 'Member',icon:LayoutDashboard}].map(card => <article key={card.label} className="rounded-2xl border border-slate-200 bg-white p-6"><div className="flex items-center justify-between"><p className="text-sm font-semibold text-slate-500">{card.label}</p><card.icon size={19} className="text-blue-600"/></div><p className="mt-5 text-3xl font-extrabold tracking-tight">{card.value}</p></article>)}
               </div>
