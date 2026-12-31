@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import { ArrowRight, CalendarDays, ClipboardCheck, Shield, Newspaper, UserRound } from 'lucide-react'
 import { getMyProfile, getSession, listNewsArticles } from '../lib/supabase'
 import type { MemberProfile, NewsArticle } from '../lib/supabase'
-import { SiteHeader, SiteFooter } from '../components/SiteChrome'\nimport BackToTop from '../components/BackToTop'
+import { SiteHeader, SiteFooter } from '../components/SiteChrome'
+import BackToTop from '../components/BackToTop'
 
 function EmptyPanel({ icon: Icon, title, description }: { icon: typeof CalendarDays; title: string; description: string }) {
   return <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-7">
@@ -23,8 +24,8 @@ export default function MemberDashboard() {
       .finally(() => setLoading(false))
   }, [])
   if (loading) return <main className="min-h-screen bg-slate-50 p-10 text-center text-sm text-slate-500">Loading your member dashboard…</main>
-  return <main id="main-content" className="gov-shell min-h-screen bg-[#f5f7fb] text-slate-900"><SiteHeader/>
-    <div className="mx-auto max-w-7xl px-5 py-10 sm:px-8 lg:py-14">
+  return <main className="gov-shell min-h-screen bg-[#f5f7fb] text-slate-900"><SiteHeader/>
+    <div id="main-content" className="mx-auto max-w-7xl px-5 py-10 sm:px-8 lg:py-14">
       <div className="relative overflow-hidden rounded-3xl bg-[#101b32] px-7 py-9 text-white shadow-xl sm:px-10 sm:py-12">
         <div className="pointer-events-none absolute -right-10 -top-24 h-72 w-72 rounded-full bg-blue-500/20 blur-3xl"/>
         <p className="text-xs font-extrabold tracking-[.22em] text-blue-300">WEST YORKSHIRE ROLEPLAY · MEMBER PORTAL</p>
