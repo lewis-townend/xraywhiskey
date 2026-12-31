@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { ArrowLeft, LockKeyhole, ShieldCheck, UserRound } from 'lucide-react'
 import { getMyProfile, getSession, signIn, signOut, signUp } from '../lib/supabase'
-import BackToTop from '../components/BackToTop'
+import BackToTop from '../components/BackToTop'\nimport { SiteFooter, SiteHeader } from '../components/SiteChrome'
 
 type Profile = { display_name: string; ranks?: { name: string; sort_id: number } | null }
 
@@ -51,7 +51,7 @@ export default function AccountPage() {
   }
 
   return (
-    <main className="gov-shell gov-account min-h-screen bg-[#F5F7FA] px-5 py-10 text-[#08090B]">
+    <main className="gov-shell gov-account min-h-screen bg-[#F5F7FA] text-[#08090B]">\n      <SiteHeader />
       <div className="account-content">
         <a href="/" className="mb-10 inline-flex items-center gap-2 text-sm font-semibold text-gray-500 hover:text-blue-600"><ArrowLeft size={16}/> Back to website</a>
         <div className="account-card rounded-lg border border-black/[0.07] bg-white p-7 shadow-xl shadow-slate-900/[0.04] sm:p-9">
@@ -92,7 +92,7 @@ export default function AccountPage() {
         </div>
         <p className="mt-6 flex items-center justify-center gap-2 text-center text-xs text-gray-400"><UserRound size={13}/> West Yorkshire Roleplay community portal</p>
       </div>
-      <BackToTop />
+      <SiteFooter />\n      <BackToTop />
     </main>
   )
 }
