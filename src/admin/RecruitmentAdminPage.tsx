@@ -127,6 +127,21 @@ export default function RecruitmentAdminPage() {
     }
   }, [selectedId, applications])
 
+  useEffect(() => {
+    if (!getSession()) return
+    const refreshReviewerQueue = () => {
+      if (document.visibilityState !== 'visible') return
+      load().catch(() => {})
+      if (selectedId) loadDetail(selectedId).catch(() => {})
+    }
+    const timer = window.setInterval(refreshReviewerQueue, 45000)
+    window.addEventListener('focus', refreshReviewerQueue)
+    return () => {
+      window.clearInterval(timer)
+      window.removeEventListener('focus', refreshReviewerQueue)
+    }
+  }, [selectedId])
+
   async function refresh() {
     setBusy(true); setError(''); setNotice('')
     try { await load(); if (selectedId) await loadDetail(selectedId); setNotice('Applications refreshed.') }
