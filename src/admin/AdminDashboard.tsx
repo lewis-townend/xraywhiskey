@@ -50,7 +50,7 @@ export default function AdminDashboard() {
         try { setDiscordLinks(await getPublicDiscordInvites()) } catch { /* settings can still be opened and saved */ }
       }
       const [rankRows, memberRows] = await Promise.all([
-        myPermissions.includes('ranks.read') || myProfile?.ranks?.name === 'Web Developer' ? listRanks() : Promise.resolve([]),
+        myPermissions.includes('ranks.read') || myPermissions.includes('members.update') || myProfile?.ranks?.name === 'Web Developer' ? listRanks() : Promise.resolve([]),
         myPermissions.includes('members.read') || myProfile?.ranks?.name === 'Web Developer' ? listMembers() : Promise.resolve([]),
       ])
       setRanks(rankRows); setMembers(memberRows)
