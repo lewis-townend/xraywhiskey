@@ -156,18 +156,12 @@ async function restRequest(path: string, options: RequestInit = {}) {
 }
 
 export async function getMyPermissions(): Promise<string[]> {
-  const profile = await getMyProfile()
-  if (!profile?.rank_id) return []
-  if (profile.ranks?.name === 'Web Developer') return ['ranks.read', 'ranks.create', 'ranks.update', 'ranks.delete', 'members.read', 'members.update', 'pages.manage', 'features.manage', 'configuration.manage', 'settings.manage', 'notifications.send']
-  const rankRows = await restRequest(`rank_permissions?select=permissions(permission_key)&rank_id=eq.${profile.rank_id}`)
-  const memberships = await restRequest(`profile_user_groups?select=user_group_id&profile_id=eq.${profile.id}`)
-  const groupIds = memberships.map((row: { user_group_id: string }) => row.user_group_id)
-  const groupRows = groupIds.length
-    ? await restRequest(`user_group_permissions?select=permissions(permission_key)&user_group_id=in.(${groupIds.join(',')})`)
-    : []
-  const rankKeys = rankRows.map((row: { permissions?: { permission_key?: string } }) => row.permissions?.permission_key)
-  const groupKeys = groupRows.map((row: { permissions?: { permission_key?: string } }) => row.permissions?.permission_key)
-  return [...new Set([...rankKeys, ...groupKeys].filter((key): key is string => Boolean(key)))];
+  const session = getSession()
+  if (!session?.access_token) return []
+  return restRequest('rpc/get_my_permissions', {
+    method: 'POST',
+    body: '{}',
+  }) as Promise<string[]>
 }
 
 export async function listRanks(): Promise<CommunityRank[]> {
