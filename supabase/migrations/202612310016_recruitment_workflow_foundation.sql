@@ -45,7 +45,6 @@ as $$
 declare new_id uuid; actor uuid := (select auth.uid());
 begin
   if actor is null then raise exception 'Sign in before submitting an application.'; end if;
-  if not public.has_permission('applicant') then raise exception 'Your account is not currently eligible to submit an application.'; end if;
   if jsonb_typeof(coalesce(application_data, '{}'::jsonb)) <> 'object' then raise exception 'Application details must be an object.'; end if;
   if exists(select 1 from public.recruitment_applications a where a.applicant_profile_id = actor and a.stage not in ('accepted','rejected')) then
     raise exception 'You already have an application being reviewed.';
