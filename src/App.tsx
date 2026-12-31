@@ -84,7 +84,8 @@ function App() {
   const communityUrl = publicDiscordUrl || '/discord'
 
   return (
-    <main id="main-content" className="gov-shell gov-public min-h-screen overflow-hidden bg-white text-[#0b0c0c] selection:bg-yellow-100 selection:text-black">\n      <a className="wyrp-skip-link" href="#main-content">Skip to main content</a>
+    <main id="home" className="gov-shell gov-public min-h-screen overflow-hidden bg-white text-[#0b0c0c] selection:bg-yellow-100 selection:text-black">
+      <a className="wyrp-skip-link" href="#main-content">Skip to main content</a>
       <header className="sticky top-0 z-50 border-b border-[#e8edf7]/80 bg-[#f8faff]/85 backdrop-blur-2xl">
         <nav className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-8">
           <a href="#home" onClick={closeMenu} className="flex items-center gap-3">
@@ -130,7 +131,7 @@ function App() {
         )}
       </header>
 
-      <section className="relative isolate px-5 pb-20 pt-20 sm:px-8 sm:pt-28 lg:pb-28 lg:pt-32">
+      <section id="main-content" className="relative isolate px-5 pb-20 pt-20 sm:px-8 sm:pt-28 lg:pb-28 lg:pt-32">
         <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
           <div className="absolute -left-40 top-0 h-[480px] w-[480px] rounded-full bg-blue-200/35 blur-[100px]" />
           <div className="absolute -right-32 top-20 h-[520px] w-[520px] rounded-full bg-sky-200/40 blur-[110px]" />
