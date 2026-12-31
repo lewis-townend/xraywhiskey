@@ -108,6 +108,22 @@ button:disabled { cursor: not-allowed; opacity: .6; }
 .home-news-card h3 { font-size: 22px; }
 .home-news-card p { color: var(--muted); font-size: 17px; }
 
+/* Keep decorative section icons inline with their headings across public and member pages. */
+.wyrp-panel > svg,
+.discord-choice > svg {
+  display:inline-block;
+  flex:none;
+  vertical-align:middle;
+  margin:0 10px 12px 0;
+}
+.wyrp-panel > svg + h2,
+.wyrp-panel > svg + h3,
+.discord-choice > svg + h2 {
+  display:inline-block;
+  vertical-align:middle;
+  margin:0 0 12px;
+}
+
 /* Feature page layouts */
 .discord-choice { padding: 22px; border: 1px solid var(--border); border-left: 6px solid var(--link); }
 .discord-choice h2 { font-size: 26px; }
