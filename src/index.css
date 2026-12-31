@@ -177,3 +177,56 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
 .back-to-top { position: fixed; overflow: hidden; }
 .back-to-top-progress { position: absolute; left: 0; bottom: 0; display: block; height: 3px; max-width: 100%; background: #ffdd00; transition: width 100ms linear; }
 .back-to-top > :not(.back-to-top-progress) { position: relative; z-index: 1; }
+
+/* Dropdown navigation */
+.gov-public .desktop-navigation { gap: 1.65rem; }
+.gov-public .nav-dropdown { position: relative; }
+.gov-public .nav-dropdown > summary,.gov-public .mobile-nav-dropdown > summary {
+  display: inline-flex; align-items: center; gap: .55rem; min-height: 44px; cursor: pointer;
+  color: #fff; font-size: 15px; font-weight: 700; list-style: none; text-decoration: underline;
+  text-underline-offset: 4px; text-decoration-thickness: 1px;
+}
+.gov-public .nav-dropdown > summary::-webkit-details-marker,.gov-public .mobile-nav-dropdown > summary::-webkit-details-marker { display: none; }
+.gov-public .nav-dropdown > summary::marker,.gov-public .mobile-nav-dropdown > summary::marker { content: ""; }
+.gov-public .nav-dropdown > summary svg,.gov-public .mobile-nav-dropdown > summary svg { font-size: 11px; transition: transform .18s ease; }
+.gov-public .nav-dropdown[open] > summary svg,.gov-public .mobile-nav-dropdown[open] > summary svg { transform: rotate(180deg); }
+.gov-public .nav-dropdown-panel {
+  position: absolute; top: calc(100% + 10px); left: -1rem; z-index: 80; display: grid; min-width: 250px;
+  padding: .5rem 0; border: 1px solid #b1b4b6; border-top: 4px solid #1d70b8; background: #fff;
+  box-shadow: 0 8px 22px rgba(11,12,12,.2); animation: dropdown-enter .16s ease-out both;
+}
+.gov-public .nav-dropdown-panel a {
+  display: block; padding: .7rem 1rem; color: #1d70b8 !important; font-size: 15px; font-weight: 700;
+  text-decoration: underline; text-underline-offset: 3px;
+}
+.gov-public .nav-dropdown-panel a:hover { background: #f3f2f1; color: #003078 !important; text-decoration-thickness: 3px; }
+.gov-public .mobile-menu-toggle { display: inline-grid; min-width: 44px; min-height: 44px; place-items: center; }
+.gov-public .mobile-nav-link,.gov-public .mobile-nav-dropdown > summary {
+  display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 48px;
+  border-bottom: 1px solid #505a5f; color: #fff !important; font-size: 16px; font-weight: 700;
+}
+.gov-public .mobile-nav-dropdown > div { display: grid; padding: .25rem 0 .5rem 1rem; border-left: 3px solid #1d70b8; }
+.gov-public .mobile-nav-dropdown > div a { padding: .55rem .75rem; color: #fff !important; font-size: 15px; }
+.gov-public .mobile-nav-dropdown > div a:hover { background: #202a30; }
+@keyframes dropdown-enter { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
+
+/* Keep the back-to-top control viewport-fixed; transformed ancestors break fixed positioning. */
+:where(main) { animation: page-enter-opacity 260ms ease-out both; }
+@keyframes page-enter-opacity { from { opacity: 0; } to { opacity: 1; } }
+.gov-public > header { isolation: isolate; }
+.gov-public .back-to-top { position: fixed !important; right: max(1.25rem,env(safe-area-inset-right)); bottom: max(1.25rem,env(safe-area-inset-bottom)); z-index: 9999; }
+.gov-public .back-to-top-progress { pointer-events: none; }
+.gov-public .back-to-top:focus-visible { outline: 3px solid #ffdd00; outline-offset: 3px; box-shadow: 0 0 0 5px #0b0c0c; }
+.gov-public #home .hero-glow { pointer-events: none; }
+.gov-public #whitelist .section-heading .text-blue-400 { color: #ffdd00 !important; }
+.gov-public footer a { color: #1d70b8 !important; }
+.gov-public footer a:hover { color: #003078 !important; }
+.gov-public .nav-dropdown[open] > summary,.gov-public .mobile-nav-dropdown[open] > summary { text-decoration-thickness: 3px; }
+@media (max-width: 767px) {
+  .gov-public > header > div { background: #0b0c0c !important; }
+  .gov-public .back-to-top { right: max(.8rem,env(safe-area-inset-right)); bottom: max(.8rem,env(safe-area-inset-bottom)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gov-public .nav-dropdown-panel { animation: none; }
+  .gov-public .nav-dropdown > summary svg,.gov-public .mobile-nav-dropdown > summary svg { transition: none; }
+}
