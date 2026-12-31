@@ -1,6 +1,6 @@
 import { useEffect,useState } from 'react'
-import { ArrowLeft,LayoutDashboard,LogOut,Pencil,Trash2,Save,Shield,History,RefreshCw } from 'lucide-react'
-import { getSession,getMyPermissions,signOut,listPermissionCatalog,savePermissionDefinition,deletePermissionDefinition,setPermissionRankAssignments,setPermissionGroupAssignments,listPermissionAuditLog,listRanks,getMemberProfileOptions,listSuperAdminAccountOptions,setSuperAdminAccount } from '../lib/supabase'
+import { ArrowLeft,Pencil,Trash2,Save,Shield,History,RefreshCw } from 'lucide-react'
+import { getSession,getMyPermissions,listPermissionCatalog,savePermissionDefinition,deletePermissionDefinition,setPermissionRankAssignments,setPermissionGroupAssignments,listPermissionAuditLog,listRanks,getMemberProfileOptions,listSuperAdminAccountOptions,setSuperAdminAccount } from '../lib/supabase'
 import type { PermissionDefinition,PermissionAuditEntry,CommunityRank,MemberProfileOptions,ProtectedAccountOption } from '../lib/supabase'
 import BackToTop from '../components/BackToTop'
 
@@ -40,7 +40,6 @@ export default function PermissionAdminPage(){
  async function remove(row:PermissionDefinition){if(!window.confirm('Delete '+row.permission_key+'? This will also remove its rank and user-group assignments.'))return;setBusy(true);setError('');setNotice('');try{await deletePermissionDefinition(row.id);if(selected?.id===row.id)setSelected(null);await load();setNotice('Permission deleted.')}catch(e){setError(e instanceof Error?e.message:'Could not delete permission.')}finally{setBusy(false)}}
  async function saveAssignments(){if(!selected)return;setBusy(true);setError('');setNotice('');try{await Promise.all([setPermissionRankAssignments(selected.id,selected.rank_ids),setPermissionGroupAssignments(selected.id,selected.user_group_ids)]);await load();setSelected(null);setNotice('Rank and user-group assignments saved and recorded in the audit log.')}catch(e){setError(e instanceof Error?e.message:'Could not save assignments.')}finally{setBusy(false)}}
  async function saveSuperAdmin(){setBusy(true);setError('');setNotice('');try{await setSuperAdminAccount(superAdminProfileId||null);await load();setNotice('Protected Super Administrator assignment updated and recorded in the audit log.')}catch(e){setError(e instanceof Error?e.message:'Could not update the protected account assignment.')}finally{setBusy(false)}}
- async function logout(){await signOut();window.location.href='/account'}
  return <main className="min-h-screen bg-slate-50 page-enter admin-page">
   <a className="wyrp-skip" href="#permission-main">Skip to main content</a>
   <div className="w-full">
