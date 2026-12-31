@@ -105,7 +105,7 @@ declare actor uuid := (select auth.uid()); applicant_id uuid; new_comment_id uui
 begin
   if actor is null then raise exception 'Sign in to comment.'; end if;
   if char_length(trim(coalesce(comment_text,''))) not between 1 and 5000 then raise exception 'Comments must be between 1 and 5000 characters.'; end if;
-  select a.applicant_profile_id into applicant_id from public.recruitment_applications a where a.id = application_id;
+  select a.applicant_profile_id into applicant_id from public.recruitment_applications a where a.id = target_application_id;
   if applicant_id is null then raise exception 'Application not found.'; end if;
   if comment_visibility = 'hr_private' then
     if not (public.has_permission('hr.reviewer') or public.has_permission('cot.reviewer') or public.has_permission('web.dev')) then raise exception 'Only HR and COT reviewers can add private comments.'; end if;
@@ -127,7 +127,7 @@ as $$
 declare actor uuid := (select auth.uid()); applicant_id uuid;
 begin
   if actor is null then raise exception 'Sign in to view comments.'; end if;
-  select a.applicant_profile_id into applicant_id from public.recruitment_applications a where a.id = application_id;
+  select a.applicant_profile_id into applicant_id from public.recruitment_applications a where a.id = target_application_id;
   if applicant_id is null then raise exception 'Application not found.'; end if;
   if actor <> applicant_id and not (public.has_permission('hr.reviewer') or public.has_permission('cot.reviewer') or public.has_permission('web.dev') or public.has_permission('super.admin')) then
     raise exception 'You cannot view this application.';
@@ -147,7 +147,7 @@ as $$
 declare actor uuid := (select auth.uid()); applicant_id uuid;
 begin
   if actor is null then raise exception 'Sign in to view application history.'; end if;
-  select a.applicant_profile_id into applicant_id from public.recruitment_applications a where a.id = application_id;
+  select a.applicant_profile_id into applicant_id from public.recruitment_applications a where a.id = target_application_id;
   if applicant_id is null then raise exception 'Application not found.'; end if;
   if actor <> applicant_id and not (public.has_permission('hr.reviewer') or public.has_permission('cot.reviewer') or public.has_permission('web.dev') or public.has_permission('super.admin')) then raise exception 'You cannot view this application.'; end if;
   return query select h.id, h.actor_profile_id, coalesce(p.display_name,'Former account'), h.from_stage, h.to_stage, h.note, h.created_at
