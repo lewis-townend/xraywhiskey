@@ -204,7 +204,7 @@ export default function RecruitmentAdminPage() {
 
   async function logout() { await signOut(); window.location.href = '/account' }
 
-  return <main className="wyrp-page page-enter admin-page admin-layout member-workspace">
+  return <main className="wyrp-page page-enter admin-layout member-workspace">
     <a className="wyrp-skip" href="#recruitment-main">Skip to main content</a>
     <aside className="admin-sidebar">
       <a href="/" className="flex items-center gap-3 text-sm font-extrabold tracking-tight"><span className="grid h-10 w-10 place-items-center bg-blue-600 text-white">WY</span><span>WEST YORKSHIRE<br/><small>ENGAGEATS</small></span></a>
