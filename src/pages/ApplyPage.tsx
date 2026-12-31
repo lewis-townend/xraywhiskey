@@ -3,9 +3,10 @@ import type { FormEvent } from 'react'
 import { ArrowRight, ClipboardList } from 'lucide-react'
 import { SiteFooter, SiteHeader } from '../components/SiteChrome'
 import {
-  getSession, listRecruitmentApplications, submitRecruitmentApplication,
+  addRecruitmentApplicationComment, getSession, listRecruitmentApplications,
+  listRecruitmentApplicationComments, listRecruitmentApplicationHistory, submitRecruitmentApplication,
 } from '../lib/supabase'
-import type { RecruitmentApplication } from '../lib/supabase'
+import type { RecruitmentApplication, RecruitmentApplicationComment, RecruitmentApplicationHistoryEntry } from '../lib/supabase'
 
 const stageLabels: Record<string, string> = {
   submitted: 'Submitted',
@@ -18,6 +19,9 @@ const stageLabels: Record<string, string> = {
 
 export default function ApplyPage() {
   const [applications, setApplications] = useState<RecruitmentApplication[]>([])
+  const [comments, setComments] = useState<RecruitmentApplicationComment[]>([])
+  const [history, setHistory] = useState<RecruitmentApplicationHistoryEntry[]>([])
+  const [newComment, setNewComment] = useState('')
   const [service, setService] = useState('')
   const [robloxName, setRobloxName] = useState('')
   const [discordName, setDiscordName] = useState('')
@@ -36,7 +40,16 @@ export default function ApplyPage() {
   async function loadApplications() {
     if (!session) return
     const rows = await listRecruitmentApplications()
-    setApplications(rows.filter(item => item.applicant_profile_id === session.user.id))
+    const mine = rows.filter(item => item.applicant_profile_id === session.user.id)
+    setApplications(mine)
+    const current = mine.find(item => item.stage !== 'accepted' && item.stage !== 'rejected')
+    if (current) {
+      const [commentRows, historyRows] = await Promise.all([
+        listRecruitmentApplicationComments(current.id), listRecruitmentApplicationHistory(current.id),
+      ])
+      setComments(commentRows)
+      setHistory(historyRows)
+    } else { setComments([]); setHistory([]) }
   }
 
   useEffect(() => {
@@ -48,6 +61,19 @@ export default function ApplyPage() {
       .catch(e => setError(e instanceof Error ? e.message : 'Your applications could not be loaded.'))
       .finally(() => setLoading(false))
   }, [])
+
+  async function sendApplicantComment(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (!activeApplication || !newComment.trim() || busy) return
+    setBusy(true)
+    setError('')
+    try {
+      await addRecruitmentApplicationComment(activeApplication.id, newComment, 'public')
+      setNewComment('')
+      setComments(await listRecruitmentApplicationComments(activeApplication.id))
+    } catch (e) { setError(e instanceof Error ? e.message : 'Your comment could not be added.') }
+    finally { setBusy(false) }
+  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -100,6 +126,11 @@ export default function ApplyPage() {
             <p>Status: <strong>{stageLabels[activeApplication.stage] ?? activeApplication.stage}</strong></p>
             <p className="text-sm">Submitted {new Date(activeApplication.created_at).toLocaleDateString()}.</p>
             <p className="mt-2">Your application is being processed. You cannot submit another until this one has reached a decision.</p>
+            <div className="mt-5 border-t border-slate-200 pt-4"><h3>Updates and comments</h3>
+              <div className="mt-3 space-y-3">{comments.map(item => <article key={item.id} className="border border-slate-200 p-3"><p className="text-sm font-bold">{item.author_name} <span className="font-normal text-slate-500">· {new Date(item.created_at).toLocaleString()}</span></p><p className="mt-2 whitespace-pre-wrap text-sm">{item.comment}</p></article>)}{!comments.length && <p className="text-sm text-slate-600">There are no comments yet.</p>}</div>
+              <form onSubmit={sendApplicantComment} className="mt-4"><label className="block text-sm font-bold">Send a message to the recruitment team<textarea required rows={3} maxLength={5000} value={newComment} onChange={e => setNewComment(e.target.value)} className="mt-2 block w-full border border-slate-400 bg-white p-3 font-normal"/></label><button type="submit" disabled={busy || !newComment.trim()} className="wyrp-button mt-3">{busy ? 'Sending…' : 'Send message'}</button></form>
+              <h3 className="mt-6">Application progress</h3><ol className="mt-3 space-y-3">{history.map(item => <li key={item.id} className="border-l-2 border-slate-400 pl-3"><p className="text-sm font-bold">{item.from_stage ? stageLabels[item.from_stage] + ' → ' : ''}{stageLabels[item.to_stage] ?? item.to_stage}</p><p className="text-xs text-slate-600">{new Date(item.created_at).toLocaleString()}</p>{item.note && <p className="mt-1 text-sm">{item.note}</p>}</li>)}</ol>
+            </div>
           </section>}
           {!activeApplication && <form onSubmit={submit} className="mt-7 space-y-6">
             <section className="wyrp-panel">
