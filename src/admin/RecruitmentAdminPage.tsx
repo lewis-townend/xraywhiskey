@@ -233,7 +233,7 @@ export default function RecruitmentAdminPage() {
           <p className="mt-1 text-sm text-slate-600">{reviewerNotifications.filter(item => !item.read_at).length} unread notification(s)</p>
           <ul className="mt-3 space-y-2">{reviewerNotifications.map(item => <li key={item.id} className={`flex flex-wrap items-center justify-between gap-3 border p-3 ${item.read_at ? 'border-slate-200' : 'border-blue-300 bg-blue-50'}`}>
             <div><p className="text-sm font-bold">{item.title}</p><p className="mt-1 text-sm">{item.message}</p><p className="mt-1 text-xs text-slate-500">{dateLabel(item.created_at)}</p></div>
-            <button type="button" onClick={() => void openReviewerNotification(item)} className="wyrp-button wyrp-button--secondary">Open application</button>
+            <button type="button" onClick={() => void openReviewerNotification(item)} className="wyrp-button">Open application</button>
           </li>)}</ul>
         </section>}
         {loading ? <p>Loading applications…</p> : !canAccess ? <section className="border border-slate-400 p-5"><h3>Access restricted</h3><p>You need the COT reviewer or HR reviewer permission to access this area.</p></section> : <>
@@ -243,7 +243,7 @@ export default function RecruitmentAdminPage() {
                 <h3 className="mb-1">Applications</h3>
                 <p className="text-sm text-slate-600">{filteredApplications.length} of {applications.length} application(s)</p><p className="mt-1 text-xs font-semibold text-blue-800">{actionableCount} awaiting action within your reviewer permissions</p>
                 <label className="mt-3 block text-xs font-bold uppercase tracking-wide text-slate-600">Search applications
-                  <span className="relative mt-1 block"><Search size={15} className="absolute left-3 top-3 text-slate-500"/><input type="search" value={searchQuery} onChange={event => setSearchQuery(event.target.value)} placeholder="Name or application details" className="w-full border border-slate-300 py-2 pl-9 pr-3 text-sm font-normal" /></span>
+                  <span className="relative mt-1 block"><Search size={15} className="pointer-events-none absolute left-3 top-1/2 z-10 -translate-y-1/2 text-slate-500"/><input type="search" value={searchQuery} onChange={event => setSearchQuery(event.target.value)} placeholder="Name or application details" className="member-workspace-search w-full border border-slate-300 py-2 pr-3 text-sm font-normal" /></span>
                 </label>
                 <label className="mt-3 block text-xs font-bold uppercase tracking-wide text-slate-600">Filter by stage
                   <select value={stageFilter} onChange={event => setStageFilter(event.target.value as 'all' | RecruitmentStage)} className="mt-1 w-full border border-slate-300 bg-white p-2 text-sm font-normal">
