@@ -86,7 +86,7 @@ join public.ranks r on r.id = p.rank_id
 where lower(r.name) = 'web developer'
 on conflict (permission_key) do nothing;
 
-create or replace function public.has_permission(requested_permission text)
+create or replace function public.has_permission(required_permission text)
 returns boolean
 language plpgsql
 stable
@@ -110,7 +110,7 @@ begin
   if exists (
     select 1 from public.protected_account_permissions pap
     where pap.profile_id = actor_id and pap.permission_key = 'super.admin'
-  ) and requested_permission not in (
+  ) and required_permission not in (
     'permission.create', 'permission.edit', 'permission.delete', 'web.dev', 'super.admin'
   ) then
     return true;
@@ -122,13 +122,13 @@ begin
     join public.ranks r on r.id = p.rank_id
     join public.rank_permissions rp on rp.rank_id = r.id
     join public.permissions perm on perm.id = rp.permission_id
-    where p.id = actor_id and perm.permission_key = requested_permission
+    where p.id = actor_id and perm.permission_key = required_permission
   ) or exists (
     select 1
     from public.profile_user_groups pug
     join public.user_group_permissions ugp on ugp.user_group_id = pug.user_group_id
     join public.permissions perm on perm.id = ugp.permission_id
-    where pug.profile_id = actor_id and perm.permission_key = requested_permission
+    where pug.profile_id = actor_id and perm.permission_key = required_permission
   );
 end;
 $$;
