@@ -1,5 +1,5 @@
 import { useEffect,useState } from 'react'
-import { CalendarDays,ClipboardCheck,Shield,Newspaper,UserRound } from 'lucide-react'
+import { CalendarDays,ClipboardCheck,Newspaper,UserRound } from 'lucide-react'
 import { getMyProfile,getSession,listNewsArticles } from '../lib/supabase'
 import type { MemberProfile,NewsArticle } from '../lib/supabase'
 import { SiteHeader,SiteFooter } from '../components/SiteChrome'
