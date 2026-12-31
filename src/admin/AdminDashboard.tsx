@@ -237,6 +237,7 @@ export default function AdminDashboard() {
         <header className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-200 bg-white/90 px-5 py-4 backdrop-blur md:px-9">
           <div><p className="text-xs font-bold tracking-[.16em] text-blue-600">WYRP CONTROL CENTRE</p><h1 className="mt-1 text-xl font-extrabold tracking-tight">{tab === 'overview' ? 'Overview' : tab === 'members' ? 'Members' : tab === 'ranks' ? 'Rank management' : tab === 'settings' ? 'Settings' : tab === 'privacy' ? 'Privacy requests' : tab === 'roblox' ? 'Roblox tools' : 'JSON configuration'}</h1></div>
           <div className="flex items-center gap-2">
+            {profile?.ranks?.name === 'Web Developer' && <a href="/admin/news" className="rounded-xl bg-blue-600 px-3 py-2.5 text-xs font-bold text-white hover:bg-blue-700">Manage news</a>}
             <button onClick={() => void refresh()} className="rounded-xl border border-slate-200 p-2.5 text-slate-500 hover:bg-slate-50" aria-label="Refresh"><RefreshCw size={17}/></button>
             <a href="/" className="hidden items-center gap-2 rounded-xl border border-slate-200 px-3 py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-50 sm:flex"><ArrowLeft size={14}/> Website</a>
             <button onClick={logout} className="rounded-xl border border-slate-200 p-2.5 text-slate-500 md:hidden" aria-label="Sign out"><LogOut size={17}/></button>
