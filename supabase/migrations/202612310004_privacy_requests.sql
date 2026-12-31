@@ -38,3 +38,21 @@ begin
 end;
 $$;
 grant execute on function public.submit_privacy_request(text,text) to authenticated;
+
+create or replace function public.update_privacy_request_status(request_id uuid, new_status text)
+returns void language plpgsql security definer set search_path = ''
+as $$
+begin
+  if not public.has_permission('members.read') then
+    raise exception 'You do not have permission to manage privacy requests.';
+  end if;
+  if new_status not in ('submitted','under_review','completed','declined') then
+    raise exception 'Unsupported request status.';
+  end if;
+  update public.privacy_requests
+  set status = new_status, updated_at = now()
+  where id = request_id;
+  if not found then raise exception 'Privacy request not found.'; end if;
+end;
+$$;
+grant execute on function public.update_privacy_request_status(uuid,text) to authenticated;
