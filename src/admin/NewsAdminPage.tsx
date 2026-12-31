@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import { ArrowLeft, Newspaper, Save, Trash2 } from 'lucide-react'
 import { deleteNewsArticle, getMyProfile, getSession, listAllNewsArticles, saveNewsArticle } from '../lib/supabase'
 import type { NewsArticle } from '../lib/supabase'
-import { SiteHeader, SiteFooter } from '../components/SiteChrome'\nimport BackToTop from '../components/BackToTop'
+import { SiteHeader, SiteFooter } from '../components/SiteChrome'
+import BackToTop from '../components/BackToTop'
 
 const blank = { title:'', description:'', cover_image_url:'', body_markdown:'', audience:'public' as 'public'|'members', is_published:false }
 export default function NewsAdminPage() {
@@ -17,7 +18,7 @@ export default function NewsAdminPage() {
   useEffect(()=>{ if(!getSession()){window.location.href='/account';return} load().catch(e=>setError(e instanceof Error?e.message:'Could not load news management.')).finally(()=>setLoading(false)) },[])
   async function save(e:React.FormEvent){e.preventDefault();setBusy(true);setError('');setNotice('');try{await saveNewsArticle(form);setForm(blank);await load();setNotice('News article saved.')}catch(e){setError(e instanceof Error?e.message:'Could not save article.')}finally{setBusy(false)}}
   async function remove(id:string){if(!window.confirm('Delete this news article?'))return;setBusy(true);try{await deleteNewsArticle(id);await load();setNotice('Article deleted.')}catch(e){setError(e instanceof Error?e.message:'Could not delete article.')}finally{setBusy(false)}}
-  return <main id="main-content" className="gov-shell min-h-screen bg-[#f5f7fb] text-slate-900"><SiteHeader/><div className="mx-auto max-w-6xl px-5 py-10 sm:px-8">
+  return <main className="gov-shell min-h-screen bg-[#f5f7fb] text-slate-900"><SiteHeader/><div id="main-content" className="mx-auto max-w-6xl px-5 py-10 sm:px-8">
     <a href="/admin" className="mb-6 inline-flex items-center gap-2 text-sm font-bold text-blue-700"><ArrowLeft size={16}/> Administration</a>
     <div className="mb-8"><p className="text-xs font-extrabold tracking-[.2em] text-blue-700">SUPERADMIN ONLY</p><h1 className="mt-2 text-3xl font-extrabold">News management</h1><p className="mt-2 text-sm text-slate-500">Create public announcements or member-only updates. Articles support Markdown headings, subheadings, paragraphs and inline images.</p></div>
     {error&&<p role="alert" className="mb-4 rounded-xl bg-red-50 p-4 text-sm text-red-700">{error}</p>}{notice&&<p role="status" className="mb-4 rounded-xl bg-emerald-50 p-4 text-sm text-emerald-700">{notice}</p>}
