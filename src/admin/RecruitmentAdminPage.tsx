@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { ArrowLeft, ClipboardList, History, LogOut, MessageSquare, RefreshCw, Send, Shield } from 'lucide-react'
 import {
-  addRecruitmentApplicationComment, getMyPermissions, getSession, listRecruitmentApplications,
+  addRecruitmentApplicationComment, decideRecruitmentApplication, getMyPermissions, getSession, listRecruitmentApplications,
   listRecruitmentApplicationComments, listRecruitmentApplicationHistory, moveRecruitmentApplication,
   scheduleRecruitmentInterview,
   signOut,
@@ -37,6 +37,7 @@ export default function RecruitmentAdminPage() {
   const [comment, setComment] = useState('')
   const [visibility, setVisibility] = useState<'public' | 'hr_private'>('public')
   const [transitionNote, setTransitionNote] = useState('')
+  const [reviewerDecisionNote, setReviewerDecisionNote] = useState('')
   const [interviewAt, setInterviewAt] = useState('')
   const [interviewLocation, setInterviewLocation] = useState('')
   const [interviewDetails, setInterviewDetails] = useState('')
@@ -100,6 +101,20 @@ export default function RecruitmentAdminPage() {
       await loadDetail(selected.id)
       setNotice('Application moved to ' + stageLabels[next] + '.')
     } catch (e) { setError(e instanceof Error ? e.message : 'Could not update application stage.') }
+    finally { setBusy(false) }
+  }
+
+  async function decide(decision: 'accepted' | 'rejected') {
+    if (!selected) return
+    setBusy(true); setError(''); setNotice('')
+    try {
+      await decideRecruitmentApplication(selected.id, decision, transitionNote, reviewerDecisionNote)
+      setTransitionNote('')
+      setReviewerDecisionNote('')
+      await load()
+      await loadDetail(selected.id)
+      setNotice('Application decision recorded: ' + stageLabels[decision] + '.')
+    } catch (e) { setError(e instanceof Error ? e.message : 'Could not record the application decision.') }
     finally { setBusy(false) }
   }
 
@@ -176,11 +191,12 @@ export default function RecruitmentAdminPage() {
                   <dl className="mt-2 grid gap-3 sm:grid-cols-2">{Object.entries(selected.application_data ?? {}).map(([key,value]) => <div key={key} className="border-b border-slate-200 pb-2"><dt className="text-xs font-bold uppercase tracking-wide text-slate-500">{key.replace(/_/g,' ')}</dt><dd className="mt-1 whitespace-pre-wrap text-sm">{typeof value === 'string' ? value : JSON.stringify(value)}</dd></div>)}</dl>
                   {(selected.stage === 'submitted' || selected.stage === 'cot_review' || selected.stage === 'hr_review' || selected.stage === 'interview') && <div className="mt-6 border-t border-slate-200 pt-4">
                     <label className="block text-sm font-bold">Update for the applicant (optional)<textarea rows={2} maxLength={1000} value={transitionNote} onChange={e => setTransitionNote(e.target.value)} className="mt-2 w-full border border-slate-300 p-3 text-sm" disabled={busy}/></label>
+                    {selected.stage === 'interview' && canHr && <label className="mt-3 block text-sm font-bold">Private reviewer note (HR/COT only, optional)<textarea rows={3} maxLength={5000} value={reviewerDecisionNote} onChange={e => setReviewerDecisionNote(e.target.value)} className="mt-2 w-full border border-slate-300 p-3 text-sm" disabled={busy}/></label>}
                     <div className="mt-3 flex flex-wrap gap-2">
                       {selected.stage === 'submitted' && canCot && <><button disabled={busy} onClick={() => void transition('cot_review')} className="wyrp-button">Start COT review</button><button disabled={busy} onClick={() => void transition('rejected')} className="wyrp-button wyrp-button--secondary">Reject</button></>}
                       {selected.stage === 'cot_review' && canCot && <><button disabled={busy} onClick={() => void transition('hr_review')} className="wyrp-button">Forward to HR</button><button disabled={busy} onClick={() => void transition('rejected')} className="wyrp-button wyrp-button--secondary">Reject</button></>}
                       {selected.stage === 'hr_review' && canHr && <><button disabled={busy} onClick={() => void transition('interview')} className="wyrp-button">Arrange interview</button><button disabled={busy} onClick={() => void transition('rejected')} className="wyrp-button wyrp-button--secondary">Reject</button></>}
-                      {selected.stage === 'interview' && canHr && <><button disabled={busy} onClick={() => void transition('accepted')} className="wyrp-button">Accept application</button><button disabled={busy} onClick={() => void transition('rejected')} className="wyrp-button wyrp-button--secondary">Reject</button></>}
+                      {selected.stage === 'interview' && canHr && <><button disabled={busy || !selected.interview_at} onClick={() => void decide('accepted')} className="wyrp-button">Accept application</button><button disabled={busy || !selected.interview_at} onClick={() => void decide('rejected')} className="wyrp-button wyrp-button--secondary">Reject</button></>}
                     </div>
                   </div>}
                 </section>
