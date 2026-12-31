@@ -3,7 +3,8 @@ import type { FormEvent } from 'react'
 import { ArrowLeft, ShieldCheck, UserRound, FileDown, Trash2, Clock3 } from 'lucide-react'
 import { getMyProfile, getMyPrivacyRequests, getSession, submitPrivacyRequest, updateMyDisplayName } from '../lib/supabase'
 import type { PrivacyRequest, MemberProfile } from '../lib/supabase'
-import BackToTop from '../components/BackToTop'\nimport { SiteFooter, SiteHeader } from '../components/SiteChrome'
+import BackToTop from '../components/BackToTop'
+import { SiteFooter, SiteHeader } from '../components/SiteChrome'
 
 export default function ProfilePage() {
   const [profile, setProfile] = useState<MemberProfile | null>(null)
@@ -43,7 +44,8 @@ export default function ProfilePage() {
     finally { setBusy(false) }
   }
 
-  return <main className="gov-shell gov-profile min-h-screen bg-[#f3f2f1] text-[#0b0c0c]">\n    <SiteHeader />
+  return <main className="gov-shell gov-profile min-h-screen bg-[#f3f2f1] text-[#0b0c0c]">
+    <SiteHeader />
     <div className="profile-content">
       <a href="/" className="mb-7 inline-flex items-center gap-2 text-sm font-bold text-[#1d70b8] underline underline-offset-4"><ArrowLeft size={16}/> Back to website</a>
       <header className="profile-heading mb-7 border-b-4 border-[#1d70b8] bg-white p-6 sm:p-8">
