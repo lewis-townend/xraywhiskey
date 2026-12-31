@@ -142,12 +142,27 @@ function App() {
             </div>
           </a>
 
-          <div className="hidden items-center gap-8 md:flex">
+          <div className="desktop-navigation hidden items-center gap-7 md:flex">
             <a href="#about" className="nav-link">About</a>
-            <a href="#services" className="nav-link">Services</a>
-            <a href="#whitelist" className="nav-link">Whitelist</a>
-            <a href="#application" className="nav-link">Applications</a>
-            <a href="/account" className="nav-link">Member login</a>
+            <details className="nav-dropdown">
+              <summary>Our services <FontAwesomeIcon icon={faChevronDown} /></summary>
+              <div className="nav-dropdown-panel" role="group" aria-label="Our services">
+                <a href="#services">All services</a>
+                <a href="#services">West Yorkshire Police</a>
+                <a href="#services">Yorkshire Ambulance Service</a>
+                <a href="#services">West Yorkshire Fire Service</a>
+                <a href="#services">Force Control Room</a>
+              </div>
+            </details>
+            <details className="nav-dropdown">
+              <summary>Join WYRP <FontAwesomeIcon icon={faChevronDown} /></summary>
+              <div className="nav-dropdown-panel" role="group" aria-label="Join WYRP">
+                <a href="#whitelist">Whitelisting</a>
+                <a href="#application">Application process</a>
+                <a href="/account">Member login</a>
+                <a href={DISCORD_URL} target="_blank" rel="noreferrer">Discord community ↗</a>
+              </div>
+            </details>
           </div>
 
           <a
@@ -161,7 +176,7 @@ function App() {
           </a>
 
           <button
-            className="text-xl md:hidden"
+            className="mobile-menu-toggle text-xl md:hidden"
             onClick={() => setMenuOpen(!menuOpen)}
             aria-label="Toggle navigation"
             aria-expanded={menuOpen}
@@ -173,17 +188,25 @@ function App() {
         {menuOpen && (
           <div className="border-t border-black/5 bg-[#F5F7FA] px-6 py-5 md:hidden">
             <div className="flex flex-col gap-5">
-              {[
-                ['About', '#about'],
-                ['Services', '#services'],
-                ['Whitelist', '#whitelist'],
-                ['Applications', '#application'],
-                ['Member login', '/account'],
-              ].map(([label, href]) => (
-                <a key={label} href={href} onClick={closeMenu} className="font-medium">
-                  {label}
-                </a>
-              ))}
+              <a href="#about" onClick={closeMenu} className="mobile-nav-link">About WYRP</a>
+              <details className="mobile-nav-dropdown">
+                <summary>Our services <FontAwesomeIcon icon={faChevronDown} /></summary>
+                <div>
+                  <a href="#services" onClick={closeMenu}>All services</a>
+                  <a href="#services" onClick={closeMenu}>West Yorkshire Police</a>
+                  <a href="#services" onClick={closeMenu}>Yorkshire Ambulance Service</a>
+                  <a href="#services" onClick={closeMenu}>West Yorkshire Fire Service</a>
+                  <a href="#services" onClick={closeMenu}>Force Control Room</a>
+                </div>
+              </details>
+              <details className="mobile-nav-dropdown">
+                <summary>Join WYRP <FontAwesomeIcon icon={faChevronDown} /></summary>
+                <div>
+                  <a href="#whitelist" onClick={closeMenu}>Whitelisting</a>
+                  <a href="#application" onClick={closeMenu}>Application process</a>
+                  <a href="/account" onClick={closeMenu}>Member login</a>
+                </div>
+              </details>
               <a href={DISCORD_URL} target="_blank" rel="noreferrer" className="primary-button">
                 Join our community <FontAwesomeIcon icon={faArrowRight} />
               </a>
