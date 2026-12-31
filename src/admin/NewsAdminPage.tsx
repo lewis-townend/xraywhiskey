@@ -27,12 +27,12 @@ export default function NewsAdminPage(){
     <button onClick={()=>window.location.href='/admin'}><LayoutDashboard size={17}/> Overview</button>
     <button aria-current="page"><Newspaper size={17}/> News management</button>
    </nav>
-   <div><div><p className="truncate text-sm font-bold">News administration</p><p className="text-xs">Web Developer</p></div><button onClick={logout} className="mt-3 flex w-full items-center gap-2 px-3 py-2 text-sm font-bold"><LogOut size={16}/> Sign out</button></div>
+   <div><div><p className="truncate text-sm font-bold">News administration</p><p className="text-xs">Web Developer</p></div><button onClick={logout} className="admin-signout"><LogOut size={16}/> <span>Sign out</span></button></div>
   </aside>
   <div className="admin-layout__main">
    <header className="admin-topbar">
     <div><p>WYRP CONTROL CENTRE</p><h1>News management</h1></div>
-    <div className="flex items-center gap-2"><a href="/admin"><ArrowLeft size={15}/> Administration</a></div>
+    <div className="admin-topbar__actions"><div className="admin-topbar__primary-actions"><a href="/admin"><ArrowLeft size={15}/> Administration</a></div><div className="admin-topbar__icon-actions"><button type="button" className="admin-icon-button" aria-label="Back to administration" onClick={()=>window.location.href='/admin'}><LayoutDashboard size={17}/></button></div></div>
    </header>
    <section id="admin-news-main" className="admin-content admin-news-content">
     <p className="text-sm font-bold text-slate-600">WEB DEVELOPER ACCESS</p>
