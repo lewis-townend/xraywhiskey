@@ -49,16 +49,32 @@ export default function RecruitmentAdminPage() {
   const [notice, setNotice] = useState('')
 
   const selected = applications.find(item => item.id === selectedId) ?? null
+  const canCot = permissions.includes('cot.reviewer') || permissions.includes('web.dev') || permissions.includes('super.admin')
+  const canHr = permissions.includes('hr.reviewer') || permissions.includes('web.dev') || permissions.includes('super.admin')
+  const canAccess = canCot || canHr
+  const queueLabel = (item: RecruitmentApplication) => {
+    if (item.stage === 'submitted') return canCot ? 'Action needed · COT' : 'Awaiting COT review'
+    if (item.stage === 'cot_review') return canCot ? 'In COT review' : 'Awaiting COT review'
+    if (item.stage === 'hr_review') return canHr ? 'Action needed · HR' : 'Awaiting HR review'
+    if (item.stage === 'interview') return canHr && !item.interview_at ? 'Interview details needed' : canHr ? 'Interview stage' : 'Awaiting HR decision'
+    return 'Closed'
+  }
+  const queuePriority = (item: RecruitmentApplication) => {
+    if (item.stage === 'submitted' && canCot) return 0
+    if (item.stage === 'cot_review' && canCot) return 1
+    if (item.stage === 'hr_review' && canHr) return 2
+    if (item.stage === 'interview' && canHr) return 3
+    if (item.stage === 'submitted' || item.stage === 'cot_review' || item.stage === 'hr_review' || item.stage === 'interview') return 4
+    return 5
+  }
   const filteredApplications = applications.filter(item => {
     if (stageFilter !== 'all' && item.stage !== stageFilter) return false
     const query = searchQuery.trim().toLocaleLowerCase()
     if (!query) return true
     const searchable = [item.applicant_name, stageLabels[item.stage], ...Object.values(item.application_data ?? {}).map(value => typeof value === 'string' ? value : JSON.stringify(value))].join(' ').toLocaleLowerCase()
     return searchable.includes(query)
-  })
-  const canCot = permissions.includes('cot.reviewer') || permissions.includes('web.dev') || permissions.includes('super.admin')
-  const canHr = permissions.includes('hr.reviewer') || permissions.includes('web.dev') || permissions.includes('super.admin')
-  const canAccess = canCot || canHr
+  }).sort((a, b) => queuePriority(a) - queuePriority(b) || new Date(a.created_at).getTime() - new Date(b.created_at).getTime())
+  const actionableCount = applications.filter(item => (item.stage === 'submitted' || item.stage === 'cot_review') && canCot || (item.stage === 'hr_review' || item.stage === 'interview') && canHr).length
 
   async function load() {
     const [myPermissions, rows] = await Promise.all([getMyPermissions(), listRecruitmentApplications()])
@@ -185,7 +201,7 @@ export default function RecruitmentAdminPage() {
             <section className="border border-slate-300 bg-white">
               <div className="border-b border-slate-200 p-4">
                 <h3 className="mb-1">Applications</h3>
-                <p className="text-sm text-slate-600">{filteredApplications.length} of {applications.length} application(s)</p>
+                <p className="text-sm text-slate-600">{filteredApplications.length} of {applications.length} application(s)</p><p className="mt-1 text-xs font-semibold text-blue-800">{actionableCount} awaiting action within your reviewer permissions</p>
                 <label className="mt-3 block text-xs font-bold uppercase tracking-wide text-slate-600">Search applications
                   <span className="relative mt-1 block"><Search size={15} className="absolute left-3 top-3 text-slate-500"/><input type="search" value={searchQuery} onChange={event => setSearchQuery(event.target.value)} placeholder="Name or application details" className="w-full border border-slate-300 py-2 pl-9 pr-3 text-sm font-normal" /></span>
                 </label>
@@ -199,7 +215,7 @@ export default function RecruitmentAdminPage() {
               {filteredApplications.length ? <ul className="divide-y divide-slate-200">{filteredApplications.map(item => <li key={item.id}>
                 <button type="button" onClick={() => setSelectedId(item.id)} aria-pressed={selectedId === item.id} className={`w-full p-4 text-left hover:bg-slate-50 ${selectedId === item.id ? 'border-l-4 border-blue-700 bg-blue-50' : ''}`}>
                   <span className="block font-bold">{item.applicant_name}</span>
-                  <span className="mt-1 block text-xs text-slate-600">{stageLabels[item.stage]}</span>
+                  <span className="mt-1 block text-xs text-slate-600">{stageLabels[item.stage]}</span><span className={`mt-2 inline-block border px-2 py-1 text-[11px] font-bold ${queuePriority(item) < 4 ? "border-blue-300 bg-blue-50 text-blue-900" : "border-slate-200 text-slate-600"}`}>{queueLabel(item)}</span>
                   <span className="mt-1 block text-xs text-slate-500">{dateLabel(item.created_at)}</span>
                 </button>
               </li>)}</ul> : <p className="p-5 text-sm text-slate-600">{applications.length ? "No applications match these filters." : "No applications have been submitted."}</p>}
