@@ -210,26 +210,35 @@ export async function getEditableMemberProfile(id: string): Promise<EditableMemb
   const rows = await restRequest(`rpc/get_member_profile_admin`, { method: 'POST', body: JSON.stringify({ target_profile_id: id }) })
   return rows as EditableMemberProfile
 }
+function memberProfileUpdatePayload(profile: EditableMemberProfile, includeTrainingGroups: boolean) {
+  const profileData: Record<string, unknown> = {
+    display_name: profile.display_name.trim(),
+    first_name: profile.first_name?.trim() || '',
+    last_name: profile.last_name?.trim() || '',
+    rank_id: profile.rank_id,
+    roblox_id: profile.roblox_id?.trim() || '',
+    discord_id: profile.discord_id?.trim() || '',
+    service_id: profile.service_id,
+    division_id: profile.division_id,
+    civ_score: profile.civ_score,
+    last_online: profile.last_online,
+    user_group_ids: profile.user_group_ids,
+  }
+  if (includeTrainingGroups) profileData.training_group_ids = profile.training_group_ids
+  return { target_profile_id: profile.id, profile_data: profileData }
+}
+
 export async function updateMemberProfileAdmin(profile: EditableMemberProfile) {
   return restRequest('rpc/update_member_profile_admin', {
     method: 'POST',
-    body: JSON.stringify({
-      target_profile_id: profile.id,
-      profile_data: {
-        display_name: profile.display_name.trim(),
-        first_name: profile.first_name?.trim() || '',
-        last_name: profile.last_name?.trim() || '',
-        rank_id: profile.rank_id,
-        roblox_id: profile.roblox_id?.trim() || '',
-        discord_id: profile.discord_id?.trim() || '',
-        service_id: profile.service_id,
-        division_id: profile.division_id,
-        civ_score: profile.civ_score,
-        last_online: profile.last_online,
-        user_group_ids: profile.user_group_ids,
-        training_group_ids: profile.training_group_ids,
-      },
-    }),
+    body: JSON.stringify(memberProfileUpdatePayload(profile, false)),
+  })
+}
+
+export async function updateMemberProfileHr(profile: EditableMemberProfile) {
+  return restRequest('rpc/update_member_profile_hr', {
+    method: 'POST',
+    body: JSON.stringify(memberProfileUpdatePayload(profile, true)),
   })
 }
 
