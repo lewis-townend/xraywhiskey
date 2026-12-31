@@ -6,13 +6,13 @@ import logo from './assets/logo.png'
 import { getPublicDiscordInvites, listNewsArticles } from './lib/supabase'
 import type { NewsArticle } from './lib/supabase'
 
-const services = [
+const services: [string,string,string][] = [
   ['WYP','West Yorkshire Police','Police operations and community patrols.'],
   ['YAS','Yorkshire Ambulance Service','Medical response and patient care scenarios.'],
   ['WYFS','West Yorkshire Fire Service','Fire and rescue operations.'],
   ['FCR','Force Control Room','Communications and incident coordination.'],
 ]
-const features = [
+const features: [typeof Users,string,string][] = [
   [Users,'Member management','Maintain member records and service assignments in one place.'],
   [ShieldCheck,'Ranks and permissions','Give staff access to tools that match their responsibilities.'],
   [ClipboardList,'Community operations','Coordinate the everyday administration of the roleplay community.'],
