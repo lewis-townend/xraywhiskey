@@ -79,7 +79,7 @@ export default function App() {
       <section className="wyrp-section">
         <div className="wyrp-main wyrp-main--wide">
           <p className="wyrp-caption">COMMUNITY UPDATES</p><h2>Latest news</h2>
-          {news.length ? <div className="wyrp-grid wyrp-grid--three">{news.slice(0,3).map(item=><article className="home-news-card" key={item.id}>{item.cover_image_url&&<img src={item.cover_image_url} alt=""/>}<p className="wyrp-caption">{item.audience==='members'?'Member update':'Community news'}</p><h3>{item.title}</h3><p>{item.description}</p><a href={`/news?id=${item.id}`}>Read this update <ArrowRight size={16} className="inline"/></a></article>)}</div> : <p>There are no public news articles at the moment.</p>}
+          {news.length ? <div className="wyrp-grid wyrp-grid--three">{news.slice(0,3).map(item=><article className="home-news-card" key={item.id}>{item.cover_image_url&&<img className="home-news-card__image" src={item.cover_image_url} alt=""/>}<div className="home-news-card__body"><p className="wyrp-caption">{item.audience==='members'?'Member update':'Community news'}</p><h3>{item.title}</h3><p className="home-news-card__description">{item.description}</p><a className="home-news-card__link" href={`/news?id=${item.id}`}>Read this update <ArrowRight size={16} aria-hidden="true"/></a></div></article>)}</div> : <p>There are no public news articles at the moment.</p>}
           <p className="mt-6"><a href="/news">View all news</a></p>
         </div>
       </section>
