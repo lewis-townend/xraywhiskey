@@ -128,6 +128,7 @@ async function restRequest(path: string, options: RequestInit = {}) {
 export async function getMyPermissions(): Promise<string[]> {
   const profile = await getMyProfile()
   if (!profile?.rank_id) return []
+  if (profile.ranks?.name === 'WEBDEV') return ['ranks.read', 'ranks.create', 'ranks.update', 'ranks.delete', 'members.read', 'members.update', 'pages.manage', 'features.manage']
   const rows = await restRequest(`rank_permissions?select=permissions(permission_key)&rank_id=eq.${profile.rank_id}`)
   return rows.map((row: { permissions?: { permission_key?: string } }) => row.permissions?.permission_key).filter(Boolean)
 }
