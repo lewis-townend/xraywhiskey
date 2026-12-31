@@ -424,3 +424,30 @@ a:has(> svg) > svg {
   flex:0 0 auto;
   align-self:center;
 }
+
+/* Community feature cards: keep the icon in a dedicated column while the title wraps beside it. */
+.wyrp-panel .wyrp-panel__heading {
+  display:flex;
+  flex-direction:row;
+  flex-wrap:nowrap;
+  align-items:flex-start;
+  justify-content:flex-start;
+  gap:12px;
+  width:100%;
+  min-width:0;
+  margin:0 0 12px;
+}
+.wyrp-panel .wyrp-panel__heading > svg {
+  display:block;
+  flex:0 0 26px;
+  width:26px;
+  height:26px;
+  margin:3px 0 0;
+}
+.wyrp-panel .wyrp-panel__heading > h3 {
+  display:block;
+  flex:1 1 auto;
+  min-width:0;
+  margin:0;
+  overflow-wrap:anywhere;
+}
