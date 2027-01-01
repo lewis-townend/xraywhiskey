@@ -1,8 +1,9 @@
 import { FormEvent, useEffect, useState } from 'react'
-import { getSession, listXW365Mailbox, markXW365MessageRead, searchXW365Directory, sendXW365Message, type XW365Contact, type XW365Message } from '../lib/supabase'
+import { getSession, getMyProfile, listXW365Mailbox, markXW365MessageRead, searchXW365Directory, sendXW365Message, type XW365Contact, type XW365Message } from '../lib/supabase'
 import { SiteFooter } from '../components/SiteChrome'
 
 export default function XW365Page() {
+  const [myAddress, setMyAddress] = useState('')
   const [mailbox, setMailbox] = useState<'inbox' | 'sent'>('inbox')
   const [messages, setMessages] = useState<XW365Message[]>([])
   const [selected, setSelected] = useState<XW365Message | null>(null)
@@ -23,7 +24,7 @@ export default function XW365Page() {
     catch (e) { setError(e instanceof Error ? e.message : 'Could not load your mailbox.') }
     finally { setLoading(false) }
   }
-  useEffect(() => { if (getSession()) void loadMessages('inbox'); else setLoading(false) }, [])
+  useEffect(() => { if (getSession()) { void loadMessages('inbox'); void getMyProfile().then(profile => { if (profile?.id) setMyAddress(profile.internal_email || `xw${String(profile.id).replace(/-/g, '').slice(0, 12)}@xw365.internal`) }).catch(() => undefined) } else setLoading(false) }, [])
   async function changeMailbox(target: 'inbox' | 'sent') {
     setMailbox(target); setSelected(null); setComposing(false); setError('')
     await loadMessages(target)
@@ -37,8 +38,8 @@ export default function XW365Page() {
       } catch { /* The message remains readable if its receipt cannot be saved. */ }
     }
   }
-  async function searchRecipients(event: FormEvent) {
-    event.preventDefault(); setBusy(true); setError('')
+  async function searchRecipients() {
+    setBusy(true); setError('')
     try { setContacts(await searchXW365Directory(recipientQuery.trim())) }
     catch (e) { setError(e instanceof Error ? e.message : 'Could not search the XW365 directory.') }
     finally { setBusy(false) }
@@ -64,12 +65,12 @@ export default function XW365Page() {
       {error && <p className="wyrp-alert" role="alert">{error}</p>}
       {notice && <p className="wyrp-alert wyrp-alert--success" role="status">{notice}</p>}
       <section className="wyrp-panel">
-        <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="wyrp-caption">YOUR MAILBOX</p><h2 className="text-2xl font-bold">XW365 Mail</h2><p className="text-sm text-slate-600">Fictional address: <strong>{'Your assigned XW365 address'}</strong></p></div><button className="wyrp-button" type="button" onClick={() => { setComposing(true); setSelected(null); setError(''); setNotice(''); setRecipient(null); setContacts([]) }}>Compose message</button></div>
+        <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="wyrp-caption">YOUR MAILBOX</p><h2 className="text-2xl font-bold">XW365 Mail</h2><p className="text-sm text-slate-600">Fictional address: <strong>{myAddress || 'Loading address…'}</strong></p></div><button className="wyrp-button" type="button" onClick={() => { setComposing(true); setSelected(null); setError(''); setNotice(''); setRecipient(null); setContacts([]) }}>Compose message</button></div>
         <div className="wyrp-button-row mt-5"><button type="button" className={mailbox === 'inbox' ? 'wyrp-button' : 'wyrp-button wyrp-button--secondary'} onClick={() => void changeMailbox('inbox')}>Inbox{mailbox === 'inbox' && unread ? ` (${unread} unread)` : ''}</button><button type="button" className={mailbox === 'sent' ? 'wyrp-button' : 'wyrp-button wyrp-button--secondary'} onClick={() => void changeMailbox('sent')}>Sent</button></div>
       </section>
       {composing ? <section className="wyrp-panel"><h2>New internal message</h2><p className="wyrp-hint">Recipients must be selected from the XW365 directory. External email addresses cannot be used.</p>
         <form onSubmit={submitMessage}>
-          <div className="wyrp-form-group"><label className="wyrp-label" htmlFor="xw365-recipient">Find recipient by name or XW365 address</label><div className="flex flex-wrap gap-2"><input id="xw365-recipient" className="wyrp-input min-w-0 flex-1" value={recipientQuery} onChange={e => setRecipientQuery(e.target.value)} placeholder="Search the internal directory" /><button type="button" className="wyrp-button wyrp-button--secondary" disabled={busy} onClick={() => void searchRecipients(new Event('submit') as unknown as FormEvent)}>Search</button></div>
+          <div className="wyrp-form-group"><label className="wyrp-label" htmlFor="xw365-recipient">Find recipient by name or XW365 address</label><div className="flex flex-wrap gap-2"><input id="xw365-recipient" className="wyrp-input min-w-0 flex-1" value={recipientQuery} onChange={e => setRecipientQuery(e.target.value)} placeholder="Search the internal directory" /><button type="button" className="wyrp-button wyrp-button--secondary" disabled={busy} onClick={() => void searchRecipients()}>Search</button></div>
             {recipient && <p className="mt-2 text-sm">To: <strong>{recipient.display_name}</strong> · {recipient.internal_email} <button type="button" className="underline" onClick={() => setRecipient(null)}>Change</button></p>}
             {contacts.length > 0 && !recipient && <ul className="mt-2 divide-y border border-slate-200">{contacts.map(contact => <li key={contact.profile_id}><button type="button" className="w-full p-3 text-left hover:bg-slate-50" onClick={() => { setRecipient(contact); setContacts([]) }}><strong className="block">{contact.display_name}</strong><span className="text-sm text-slate-600">{contact.internal_email}</span></button></li>)}</ul>}
           </div>
