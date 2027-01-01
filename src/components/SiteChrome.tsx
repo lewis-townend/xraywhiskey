@@ -62,12 +62,12 @@ export function SiteHeader() {
     ? [['XW365 Mail','/xw365']]
     : [['Dashboard','/xw'],['XW365 Mail','/xw365']]
   const canSeeEngageatsHr = signedIn && has('hr.reviewer','cot.reviewer')
-  const engageatsLinks = [['Engageats','/engageats'], ...(signedIn ? [['My applications','/my-applications']] : []), ...(canSeeEngageatsHr ? [['EngageATS HR','/hr/engageats']] : [])]
+  const canSeeHrMembers = signedIn && has('hr.view','members.read','members.update','web.dev','super.admin')
+  const engageatsLinks = [['Engageats','/engageats'], ...(signedIn ? [['My applications','/my-applications']] : []), ...(canSeeEngageatsHr ? [['EngageATS HR','/hr/engageats']] : []), ...(canSeeHrMembers ? [['HR Members','/hr/members']] : [])]
   const myFormsLinks = nonMember
     ? [['My submitted forms','/my-forms']]
     : [['My submitted forms','/my-forms'],['Forms & Documents','/forms-documents']]
   const staffLinks = [
-    ...(has('hr.view','members.read','members.update') ? [['Members','/hr/members']] : []),
     ...(canSeeHornbill ? [['Hornbill dashboard','/hornbill']] : []),
 
     ...(has('forms_documents.manage') ? [['Manage forms & documents','/forms-documents']] : []),
