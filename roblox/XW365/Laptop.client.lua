@@ -82,10 +82,10 @@ local function compose()
     local search=make(list,"TextBox",{Size=UDim2.new(1,-8,0,36),BackgroundColor3=Color3.fromRGB(246,248,251),PlaceholderText="Find recipient by name or internal email",Text="",Font=Enum.Font.Gotham,TextSize=13,TextColor3=Color3.fromRGB(30,40,55),ClearTextOnFocus=false})
     local selectedId=nil
     local chosen=make(list,"TextLabel",{Position=UDim2.fromOffset(0,40),Size=UDim2.new(1,-8,0,24),BackgroundTransparency=1,Text="No recipient selected",Font=Enum.Font.Gotham,TextSize=12,TextColor3=Color3.fromRGB(75,85,100),TextXAlignment=Enum.TextXAlignment.Left})
-    local results=make(list,"Frame",{Position=UDim2.fromOffset(0,68),Size=UDim2.new(1,-8,0,90),BackgroundTransparency=1})
-    local subject=make(list,"TextBox",{Position=UDim2.fromOffset(0,164),Size=UDim2.new(1,-8,0,36),BackgroundColor3=Color3.fromRGB(246,248,251),PlaceholderText="Subject",Text="",Font=Enum.Font.Gotham,TextSize=13,TextColor3=Color3.fromRGB(30,40,55),ClearTextOnFocus=false})
-    local body=make(list,"TextBox",{Position=UDim2.fromOffset(0,208),Size=UDim2.new(1,-8,0,150),BackgroundColor3=Color3.fromRGB(246,248,251),PlaceholderText="Write your message...",Text="",Font=Enum.Font.Gotham,TextSize=13,TextColor3=Color3.fromRGB(30,40,55),TextXAlignment=Enum.TextXAlignment.Left,TextYAlignment=Enum.TextYAlignment.Top,TextWrapped=true,MultiLine=true,ClearTextOnFocus=false})
-    button(list,"Search directory",UDim2.fromOffset(0,40),UDim2.fromOffset(130,26),function()
+    local results=make(list,"Frame",{Position=UDim2.fromOffset(0,100),Size=UDim2.new(1,-8,0,90),BackgroundTransparency=1})
+    local subject=make(list,"TextBox",{Position=UDim2.fromOffset(0,196),Size=UDim2.new(1,-8,0,36),BackgroundColor3=Color3.fromRGB(246,248,251),PlaceholderText="Subject",Text="",Font=Enum.Font.Gotham,TextSize=13,TextColor3=Color3.fromRGB(30,40,55),ClearTextOnFocus=false})
+    local body=make(list,"TextBox",{Position=UDim2.fromOffset(0,240),Size=UDim2.new(1,-8,0,150),BackgroundColor3=Color3.fromRGB(246,248,251),PlaceholderText="Write your message...",Text="",Font=Enum.Font.Gotham,TextSize=13,TextColor3=Color3.fromRGB(30,40,55),TextXAlignment=Enum.TextXAlignment.Left,TextYAlignment=Enum.TextYAlignment.Top,TextWrapped=true,MultiLine=true,ClearTextOnFocus=false})
+    button(list,"Search directory",UDim2.fromOffset(0,68),UDim2.fromOffset(130,26),function()
         for _,child in ipairs(results:GetChildren()) do child:Destroy() end
         local r=call({action="directory",query=search.Text})
         if not r.ok then status.Text=r.error or "Directory unavailable."; return end
@@ -97,7 +97,7 @@ local function compose()
             pick.TextXAlignment=Enum.TextXAlignment.Left
         end
     end)
-    button(list,"Send",UDim2.fromOffset(0,368),UDim2.fromOffset(90,34),function()
+    button(list,"Send",UDim2.fromOffset(0,400),UDim2.fromOffset(90,34),function()
         if not selectedId then status.Text="Choose a recipient from the directory first."; return end
         local result=call({action="send",recipientId=selectedId,subject=subject.Text,body=body.Text})
         status.Text=result.ok and "Message sent." or (result.error or "Send failed.")
