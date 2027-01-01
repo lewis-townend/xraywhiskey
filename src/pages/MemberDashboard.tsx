@@ -3,7 +3,6 @@ import { CalendarDays,ClipboardCheck,Newspaper,UserRound,Building2,ClipboardList
 import { getMyProfile,getMyPermissions,getSession,listNewsArticles } from '../lib/supabase'
 import type { MemberProfile,NewsArticle } from '../lib/supabase'
 import { SiteFooter } from '../components/SiteChrome'
-import BackToTop from '../components/BackToTop'
 
 function EmptyPanel({icon:Icon,title,description}:{icon:typeof CalendarDays;title:string;description:string}) {
  return <section className="wyrp-panel"><Icon size={25}/><h2>{title}</h2><p>{description}</p><span className="wyrp-status">Nothing scheduled yet</span></section>
@@ -38,5 +37,5 @@ export default function MemberDashboard() {
    {news.length?<div className="wyrp-grid wyrp-grid--three">{news.slice(0,3).map(article=><article className="home-news-card" key={article.id}>{article.cover_image_url&&<img src={article.cover_image_url} alt=""/>}<h3>{article.title}</h3><p>{article.description}</p><a href={`/news?id=${article.id}`}>Read more</a></article>)}</div>:<p>There are no member news articles yet.</p>}
    <p className="mt-5"><a href="/news?audience=members">View member news</a></p>
   </section>
- </main><SiteFooter/><BackToTop/></div>
+ </main><SiteFooter/></div>
 }
