@@ -162,7 +162,7 @@ export default function ProfilePage() {
       </section>
       <section className="profile-section">
         <div className="profile-section__heading"><span className="profile-section__number">03</span><div><h2>Community membership</h2><p>Your current role, organisational placement and access.</p></div></div>
-        <Field label="Rank" value={profile.ranks?.name ?? 'Pending setup'} />
+        <Field label="Rank" value={`${profile.ranks?.name ?? 'Pending setup'}${profile.ranks?.abbreviation ? ` (${profile.ranks.abbreviation})` : ''}`} />
         <Field label="Rank description" value={profile.ranks?.description} />
         <Field label="Service" value={profile.services?.name} />
         <Field label="Service abbreviation" value={profile.services?.abbreviation} />
