@@ -492,7 +492,7 @@ export async function setSuperAdminAccount(profileId: string | null) {
 }
 
 
-export type RecruitmentStage = 'submitted' | 'cot_review' | 'hr_review' | 'assessment' | 'interview' | 'accepted' | 'rejected'
+export type RecruitmentStage = 'draft' | 'submitted' | 'cot_review' | 'hr_review' | 'assessment' | 'interview' | 'accepted' | 'rejected'
 export type RecruitmentApplication = {
   id: string
   applicant_profile_id: string
@@ -522,6 +522,46 @@ export type RecruitmentApplicationHistoryEntry = {
   to_stage: RecruitmentStage
   note: string
   created_at: string
+}
+export type RecruitmentQuestion = {
+  id: string
+  label: string
+  type: 'text' | 'textarea' | 'select'
+  required: boolean
+  options?: string[]
+  service_ids?: string[]
+  role_ids?: string[]
+}
+export type RecruitmentFormPage = {
+  id: string
+  title: string
+  description: string
+  questions: RecruitmentQuestion[]
+}
+export type RecruitmentRole = { id: string; name: string }
+export type RecruitmentService = { id: string; name: string; roles: RecruitmentRole[] }
+export type RecruitmentFormConfig = {
+  services: RecruitmentService[]
+  pages: RecruitmentFormPage[]
+  declarations: Array<{ id: string; label: string; required: boolean; url?: string }>
+  pipeline: Array<{ id: string; label: string }>
+  updated_at?: string
+}
+export async function getRecruitmentFormConfig(): Promise<RecruitmentFormConfig> {
+  return restRequest('rpc/list_recruitment_form_config', { method: 'POST', body: '{}' })
+}
+export async function saveRecruitmentFormConfig(config: RecruitmentFormConfig): Promise<void> {
+  await restRequest('rpc/save_recruitment_form_config', { method: 'POST', body: JSON.stringify({ new_config: config }) })
+}
+export async function saveRecruitmentApplicationDraft(id: string | null, applicationData: Record<string, unknown>): Promise<string> {
+  return restRequest('rpc/save_recruitment_application_draft', {
+    method: 'POST', body: JSON.stringify({ target_application_id: id, application_data: applicationData }),
+  })
+}
+export async function submitRecruitmentApplicationDraft(id: string, applicationData: Record<string, unknown>): Promise<string> {
+  return restRequest('rpc/submit_recruitment_application_draft', {
+    method: 'POST', body: JSON.stringify({ target_application_id: id, application_data: applicationData }),
+  })
 }
 export async function submitRecruitmentApplication(applicationData: Record<string, unknown>): Promise<string> {
   return restRequest('rpc/submit_recruitment_application', {
