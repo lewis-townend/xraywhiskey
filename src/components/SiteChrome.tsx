@@ -67,5 +67,5 @@ export function SiteHeader() {
   </header></>
 }
 export function SiteFooter() {
-  return <footer className="wyrp-footer"><div className="wyrp-footer__inner"><div><strong>West Yorkshire Roleplay</strong><p className="mt-2 text-base">Community information and member services.</p></div><nav className="wyrp-footer__links" aria-label="Footer navigation"><a href="/">Home</a><a href="/news">News</a><a href="/discord">Discord</a><a href="/account">Member account</a></nav></div></footer>
+  return <footer className="wyrp-footer"><div className="wyrp-footer__inner"><div><strong>West Yorkshire Roleplay</strong><p className="mt-2 text-base">Community information and member services.</p></div><nav className="wyrp-footer__links" aria-label="Footer navigation"><a href="/">Home</a><a href="/news">News</a><a href="/discord">Discord</a><a href="/account">Account</a></nav></div></footer>
 }
