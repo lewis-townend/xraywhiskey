@@ -771,6 +771,25 @@ export async function listCommunityFormComments(id:string):Promise<CommunityForm
 export async function addCommunityFormComment(id:string,comment:string,visibility:'public'|'hr_private'='public'):Promise<void>{await restRequest('rpc/add_community_library_submission_comment',{method:'POST',body:JSON.stringify({target_submission_id:id,comment_text:comment,comment_visibility:visibility})})}
 
 
+
+export type EPNBNote = { id:string; user_id:string; title:string; content:string; category:string; is_pinned:boolean; created_at:string; updated_at:string }
+export async function listEPNBNotes():Promise<EPNBNote[]> {
+  return restRequest('epnb_notes?select=id,user_id,title,content,category,is_pinned,created_at,updated_at&order=updated_at.desc')
+}
+export async function saveEPNBNote(note:Partial<EPNBNote>&{title:string;content:string;category:string;is_pinned:boolean}):Promise<string> {
+  const userId=getSession()?.user.id
+  if(!userId) throw new Error('Please sign in to use ePNB.')
+  const payload={user_id:userId,title:note.title.trim()||'Untitled note',content:note.content,category:note.category,is_pinned:note.is_pinned,updated_at:new Date().toISOString()}
+  const rows=await restRequest(note.id?'epnb_notes?id=eq.'+note.id:'epnb_notes',{
+    method:note.id?'PATCH':'POST',headers:{Prefer:'return=representation'},body:JSON.stringify(payload)
+  })
+  if(!rows?.[0]?.id) throw new Error('The notebook entry was not saved.')
+  return rows[0].id
+}
+export async function deleteEPNBNote(id:string):Promise<void> {
+  await restRequest('epnb_notes?id=eq.'+id,{method:'DELETE',headers:{Prefer:'return=minimal'}})
+}
+
 export type XW365Attachment = { id: string; file_name: string; content_type: string; byte_size: number; storage_path: string; created_at: string }
 export type XW365Contact = { profile_id: string; display_name: string; internal_email: string }
 export type XW365Message = {
