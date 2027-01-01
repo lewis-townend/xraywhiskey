@@ -181,8 +181,16 @@ async function restRequest(path: string, options: RequestInit = {}) {
     if (response.status === 401) throw new Error('Your session has expired. Please sign in again.')
     throw new Error(data.message || data.details || data.hint || 'The request could not be completed.')
   }
+  // PostgREST can return 201/200 with an empty body when Prefer: return=minimal is used.
+  // Do not call response.json() on an empty successful response.
   if (response.status === 204) return null
-  return response.json()
+  const responseText = await response.text()
+  if (!responseText.trim()) return null
+  try {
+    return JSON.parse(responseText)
+  } catch {
+    throw new Error('The server returned an unreadable response. Please try again.')
+  }
 }
 
 export async function getMyPermissions(): Promise<string[]> {
