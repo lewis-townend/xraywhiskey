@@ -66,6 +66,7 @@ export default function ApplyPage() {
   const [experience, setExperience] = useState('')
   const [motivation, setMotivation] = useState('')
   const [availability, setAvailability] = useState('')
+  const [assessmentAnswers, setAssessmentAnswers] = useState<Record<string, string>>({})
   const [agreement, setAgreement] = useState(false)
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
@@ -74,6 +75,8 @@ export default function ApplyPage() {
 
   const session = getSession()
   const activeApplication = applications.find(item => item.stage !== 'accepted' && item.stage !== 'rejected')
+  const assessmentSections = activeApplication ? assessmentQuestions[String(activeApplication.application_data.service ?? '')] ?? [] : []
+  const savedAssessment = activeApplication?.application_data.assessment_answers as Record<string, string> | undefined
 
   async function loadApplications() {
     if (!session) return
@@ -128,6 +131,23 @@ export default function ApplyPage() {
       await markRecruitmentNotificationRead(id)
       setNotifications(current => current.map(item => item.id === id ? { ...item, read_at: item.read_at ?? new Date().toISOString() } : item))
     } catch (e) { setError(e instanceof Error ? e.message : 'The notification could not be marked as read.') }
+  }
+
+  async function submitAssessment(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (!activeApplication || busy || savedAssessment) return
+    const questionCount = assessmentSections.reduce((count, section) => count + section.scenarios.length, 0)
+    if (Object.keys(assessmentAnswers).length !== questionCount || Object.values(assessmentAnswers).some(answer => !answer.trim())) {
+      setError('Please answer every assessment scenario before submitting.')
+      return
+    }
+    setBusy(true); setError(''); setNotice('')
+    try {
+      await submitRecruitmentAssessment(activeApplication.id, assessmentAnswers)
+      await loadApplications()
+      setNotice('Your assessment has been submitted to the recruitment team.')
+    } catch (e) { setError(e instanceof Error ? e.message : 'Your assessment could not be submitted.') }
+    finally { setBusy(false) }
   }
 
   async function sendApplicantComment(event: FormEvent<HTMLFormElement>) {
@@ -202,6 +222,22 @@ export default function ApplyPage() {
             <p>Status: <strong>{stageLabels[activeApplication.stage] ?? activeApplication.stage}</strong></p>
             <p className="text-sm">Submitted {new Date(activeApplication.created_at).toLocaleDateString()}.</p>
             <p className="mt-2">Your application is being processed. You cannot submit another until this one has reached a decision.</p>
+            {activeApplication.stage === 'assessment' && <section className="mt-6 border-t border-slate-200 pt-5">
+              <h3 className="text-xl font-bold">Assessment</h3>
+              <p className="mt-2 text-sm text-slate-600">Answer each scenario in your own words. Explain how you would act, communicate and make decisions while following your training and the relevant roleplay procedures.</p>
+              {savedAssessment ? <p className="mt-4 border-l-4 border-green-700 bg-green-50 p-4 font-semibold">Your assessment answers have been submitted and are awaiting review.</p> : <form onSubmit={submitAssessment} className="mt-5 space-y-6">
+                {assessmentSections.map((section, sectionIndex) => <fieldset key={section.title} className="border border-slate-300 p-4">
+                  <legend className="px-2 font-bold">{sectionIndex + 1}. {section.title}</legend>
+                  {section.scenarios.map((question, questionIndex) => {
+                    const key = section.title + '_' + (questionIndex + 1)
+                    return <label key={key} className="mt-4 block text-sm font-semibold">Scenario {questionIndex + 1}: {question}
+                      <textarea required rows={5} maxLength={5000} value={assessmentAnswers[key] ?? ''} onChange={event => setAssessmentAnswers(current => ({ ...current, [key]: event.target.value }))} className="mt-2 block w-full border border-slate-400 bg-white p-3 font-normal" placeholder="Write your response..." />
+                    </label>
+                  })}
+                </fieldset>)}
+                <button type="submit" disabled={busy} className="wyrp-button">{busy ? 'Submitting…' : 'Submit assessment'} <ArrowRight size={17} className="inline"/></button>
+              </form>}
+            </section>}
             {activeApplication.interview_at && <section className="mt-5 border-l-4 border-blue-700 bg-blue-50 p-4" aria-labelledby="interview-details-heading">
               <h3 id="interview-details-heading" className="font-bold">Interview details</h3>
               <p className="mt-2 text-sm"><strong>Date and time:</strong> {new Date(activeApplication.interview_at).toLocaleString()}</p>
