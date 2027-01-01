@@ -261,7 +261,6 @@ export default function ApplyPage() {
                     <option value="West Yorkshire Police">West Yorkshire Police</option>
                     <option value="Yorkshire Ambulance Service">Yorkshire Ambulance Service</option>
                     <option value="West Yorkshire Fire Service">West Yorkshire Fire Service</option>
-                    <option value="Force Control Room">Force Control Room</option>
                   </select>
                 </label>
                 <label className="block text-sm font-bold">Roblox username
