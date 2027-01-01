@@ -689,6 +689,9 @@ export async function createHornbillOrganisationRecord(entity: 'services' | 'div
     body: JSON.stringify({ p_entity: entity, p_name: name, p_abbreviation: abbreviation, p_service_id: serviceId ?? null }),
   })
 }
+export async function updateHornbillOrganisationRecord(entity: 'services' | 'divisions', id: string, name: string, abbreviation: string, serviceId?: string): Promise<void> {
+  await restRequest('rpc/update_hornbill_organisation_record', { method: 'POST', body: JSON.stringify({ p_entity: entity, p_id: id, p_name: name, p_abbreviation: abbreviation, p_service_id: serviceId ?? null }) })
+}
 
 export async function listHrMembers(): Promise<CommunityMember[]> {
   return restRequest('profiles?select=id,display_name,first_name,last_name,force_number,warrant_number,internal_email,rank_id,created_at,last_online,ranks(name,sort_id),services(name),divisions(name)&order=display_name.asc')
