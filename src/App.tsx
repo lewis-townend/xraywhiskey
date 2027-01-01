@@ -46,7 +46,7 @@ export default function App() {
           </div>
           <aside className="home-hero__visual" aria-label="Community overview">
             <img src={logo} alt="West Yorkshire Roleplay logo"/>
-            <p className="wyrp-caption">THE WYRP COMMUNITY</p>
+            <p className="wyrp-caption">THE WYRPC COMMUNITY</p>
             <h2>Four services. One community.</h2>
             <ul className="home-service-list">{services.map(([code,name,desc])=><li key={code}><strong>{name}</strong><span>{code} · {desc}</span></li>)}</ul>
           </aside>
@@ -69,7 +69,7 @@ export default function App() {
       </section>
       <section className="wyrp-section">
         <div className="wyrp-main wyrp-main--wide">
-          <p className="wyrp-caption">OUR SERVICES</p><h2>Find your place in WYRP</h2>
+          <p className="wyrp-caption">OUR SERVICES</p><h2>Find your place in WYRPC</h2>
           <div className="wyrp-grid">{services.map(([code,name,desc])=><article className="wyrp-panel" key={code}><p className="wyrp-caption">{code}</p><h3>{name}</h3><p>{desc}</p></article>)}</div>
         </div>
       </section>
@@ -77,7 +77,7 @@ export default function App() {
         <div className="wyrp-main wyrp-main--wide">
           <p className="wyrp-caption">HOW TO JOIN</p><h2>Start with the community</h2>
           <ol className="wyrp-list wyrp-steps"><li><span className="wyrp-step-number" aria-hidden="true">1</span><span>Visit our Discord community and read the information provided.</span></li><li><span className="wyrp-step-number" aria-hidden="true">2</span><span>Learn about the available services and community expectations.</span></li><li><span className="wyrp-step-number" aria-hidden="true">3</span><span>Follow the recruitment information shared by the team.</span></li><li><span className="wyrp-step-number" aria-hidden="true">4</span><span>Once accepted, use the member area to access community information.</span></li></ol>
-          <div className="wyrp-button-row"><a className="wyrp-button" href="/engageats">Apply to join WYRP <ArrowRight size={18} className="inline"/></a><a className="wyrp-button wyrp-button--secondary" href="/discord">View Discord information</a></div>
+          <div className="wyrp-button-row"><a className="wyrp-button" href="/engageats">Apply to join WYRPC <ArrowRight size={18} className="inline"/></a><a className="wyrp-button wyrp-button--secondary" href="/discord">View Discord information</a></div>
         </div>
       </section>
       <section className="wyrp-section">
