@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { ArrowRight, ExternalLink, ShieldCheck, Users, ClipboardList, Newspaper, Link2, Building2 } from 'lucide-react'
 import { SiteFooter } from './components/SiteChrome'
 import logo from './assets/logo.png'
-import { getPublicDiscordInvites, listNewsArticles } from './lib/supabase'
+import { getPublicDiscordInvites, listNewsArticles, getSession } from './lib/supabase'
 import type { NewsArticle } from './lib/supabase'
 
 const services: [string,string,string][] = [
@@ -22,6 +22,7 @@ const features: [typeof Users,string,string][] = [
 export default function App() {
   const [invite,setInvite] = useState('')
   const [news,setNews] = useState<NewsArticle[]>([])
+  const signedIn = Boolean(getSession())
   useEffect(() => {
     void getPublicDiscordInvites().then(v=>setInvite(v.public)).catch(()=>{})
     void listNewsArticles('public').then(setNews).catch(()=>{})
@@ -36,7 +37,7 @@ export default function App() {
             <h1>West Yorkshire Roleplay</h1>
             <p className="home-hero__intro">A British Roblox emergency services roleplay community, supported by a connected member and staff management platform.</p>
             <p>Find out about our services, keep up with community news or join us on Discord.</p>
-            <div className="wyrp-button-row"><a className="wyrp-button" href={invite||'/discord'} target={invite?'_blank':undefined} rel={invite?'noreferrer':undefined}>Join the community <ExternalLink size={18} className="inline"/></a><a className="wyrp-button wyrp-button--secondary" href="/news">Latest news</a></div>
+            <div className="wyrp-button-row"><a className="wyrp-button" href={invite||'/discord'} target={invite?'_blank':undefined} rel={invite?'noreferrer':undefined}>Join the community <ExternalLink size={18} className="inline"/></a><a className="wyrp-button wyrp-button--secondary" href="/engageats">Engageats <ArrowRight size={18} className="inline"/></a><a className="wyrp-button wyrp-button--secondary" href={signedIn?'/xw':'/account'}>{signedIn?'Open dashboard':'Sign in'} <ArrowRight size={18} className="inline"/></a></div>
             <p className="text-base text-[#505a5f]">Built for organised, friendly and structured roleplay.</p>
           </div>
           <aside className="home-hero__visual" aria-label="Community overview">
@@ -59,7 +60,7 @@ export default function App() {
         <div className="wyrp-main wyrp-main--wide">
           <p className="wyrp-caption">COMMUNITY MANAGEMENT</p><h2>Tools for running the community</h2>
           <div className="wyrp-grid wyrp-grid--three">{features.map(([Icon,title,desc])=><article className="wyrp-panel" key={String(title)}><div className="wyrp-panel__heading"><Icon size={26} aria-hidden="true"/><h3>{String(title)}</h3></div><p>{String(desc)}</p></article>)}</div>
-          <div className="home-member-workspace-wrap"><a className="wyrp-button wyrp-button--secondary home-member-workspace" href="/xw">Member dashboard and sign in <ArrowRight size={18} aria-hidden="true"/></a></div>
+          <div className="home-member-workspace-wrap"><a className="wyrp-button wyrp-button--secondary home-member-workspace" href={signedIn?'/xw':'/account'}>{signedIn?'Open dashboard':'Sign in to your account'} <ArrowRight size={18} aria-hidden="true"/></a></div>
         </div>
       </section>
       <section className="wyrp-section">
@@ -72,7 +73,7 @@ export default function App() {
         <div className="wyrp-main wyrp-main--wide">
           <p className="wyrp-caption">HOW TO JOIN</p><h2>Start with the community</h2>
           <ol className="wyrp-list wyrp-steps"><li><span className="wyrp-step-number" aria-hidden="true">1</span><span>Visit our Discord community and read the information provided.</span></li><li><span className="wyrp-step-number" aria-hidden="true">2</span><span>Learn about the available services and community expectations.</span></li><li><span className="wyrp-step-number" aria-hidden="true">3</span><span>Follow the recruitment information shared by the team.</span></li><li><span className="wyrp-step-number" aria-hidden="true">4</span><span>Once accepted, use the member area to access community information.</span></li></ol>
-          <div className="wyrp-button-row"><a className="wyrp-button" href="/apply">Apply to join WYRP <ArrowRight size={18} className="inline"/></a><a className="wyrp-button wyrp-button--secondary" href="/discord">View Discord information</a></div>
+          <div className="wyrp-button-row"><a className="wyrp-button" href="/engageats">Apply to join WYRP <ArrowRight size={18} className="inline"/></a><a className="wyrp-button wyrp-button--secondary" href="/discord">View Discord information</a></div>
         </div>
       </section>
       <section className="wyrp-section">
