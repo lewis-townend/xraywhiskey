@@ -155,7 +155,7 @@ export type CommunityMember = {
   roblox_id?: string | null
   created_at: string
   last_online?: string | null
-  ranks?: { name: string; sort_id: number } | null
+  ranks?: { name: string; abbreviation?: string; sort_id: number } | null
   services?: { name: string } | null
   divisions?: { name: string } | null
 }
