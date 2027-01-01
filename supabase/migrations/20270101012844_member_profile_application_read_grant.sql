@@ -1,0 +1,1 @@
+grant select on public.recruitment_applications to authenticated;
