@@ -308,7 +308,7 @@ export default function RecruitmentAdminPage() {
                 </section>
                 <section className="border border-slate-300 bg-white p-5">
                   <h3 className="flex items-center gap-2"><History size={18}/> Application history</h3>
-                  <ol className="mt-4 space-y-3">{history.map(item => <li key={item.id} className="border-l-2 border-slate-400 pl-4"><p className="font-bold text-sm">{item.from_stage ? stageLabels[item.from_stage] + ' → ' : ''}{stageLabels[item.to_stage]}</p><p className="text-xs text-slate-600">{item.actor_name} · {dateLabel(item.created_at)}</p>{item.note && <p className="mt-1 text-sm">{item.note}</p>}</li>)}</ol>
+                  <ol className="mt-4 space-y-3">{history.map(item => <li key={item.id} className="border-l-2 border-slate-400 pl-4"><p className="font-bold text-sm">{item.from_stage === item.to_stage ? (item.note || stageLabels[item.to_stage]) : item.from_stage ? stageLabels[item.from_stage] + ' → ' + stageLabels[item.to_stage] : stageLabels[item.to_stage]}</p><p className="text-xs text-slate-600">{item.actor_name} · {dateLabel(item.created_at)}</p>{item.note && <p className="mt-1 text-sm">{item.note}</p>}</li>)}</ol>
                 </section>
               </> : <section className="border border-slate-300 bg-white p-6"><p>Select an application to review its details, comments and history.</p></section>}
             </div>
