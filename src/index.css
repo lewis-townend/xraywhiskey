@@ -1138,3 +1138,22 @@ a:has(> svg) > svg {
  .xw365-message-meta { flex-wrap:wrap; }
  .xw365-message-meta time { width:100%; padding-left:53px; text-align:left; }
 }
+
+
+/* XW365 extended mailbox controls */
+.xw365-toolbar>input{min-width:160px;max-width:320px;flex:1;min-height:38px;padding:8px 11px;border:1px solid #cbd5e1;border-radius:4px;background:#fff;color:#1e293b}
+.xw365-message-row-wrap{display:flex;align-items:center;gap:7px;padding:0 7px}
+.xw365-message-row-wrap>input{flex:0 0 auto}
+.xw365-message-row-wrap .xw365-message-row{flex:1;min-width:0}
+.xw365-star-button{flex:0 0 30px;border:0;background:transparent;color:#b7791f;font-size:21px}
+.xw365-bulk-actions,.xw365-message-actions{display:flex;flex-wrap:wrap;align-items:center;gap:7px;padding:10px 14px;border-bottom:1px solid #e2e8f0;background:#f8fafc}
+.xw365-bulk-actions button,.xw365-message-actions button,.xw365-attachments button,.xw365-contact-choice{padding:7px 10px;border:1px solid #cbd5e1;border-radius:4px;background:#fff;color:#075a9e;font-size:12px;font-weight:650}
+.xw365-message-actions button:hover,.xw365-bulk-actions button:hover,.xw365-attachments button:hover{background:#eaf3fb}
+.xw365-cc-chip{display:inline-flex;align-items:center;gap:6px;margin:5px 5px 0 0;padding:5px 8px;border:1px solid #d5dce5;border-radius:4px;background:#f8fafc;color:#334155;font-size:12px}
+.xw365-cc-chip button{border:0;background:transparent;color:#075a9e}
+.xw365-contact-choice{display:block;margin:5px 0;text-align:left}
+.xw365-attachments{display:grid;justify-items:start;gap:9px;padding:16px 0;border-top:1px solid #e5eaf0}
+.xw365-attachments h3{margin:0;color:#334155;font-size:14px}
+.xw365-attachments button{max-width:100%;overflow-wrap:anywhere}
+.xw365-compose-field>input[type=file]{max-width:100%;font-size:12px}
+@media(max-width:760px){.xw365-toolbar>input{width:100%;max-width:none}.xw365-message-actions{padding:9px}.xw365-message-row-wrap{gap:3px;padding:0 3px}}
