@@ -136,6 +136,7 @@ export default function ProfilePage() {
       <section className="profile-section">
         <div className="profile-section__heading"><span className="profile-section__number">01</span><div><h2>Personal information</h2><p>How your identity appears across the community.</p></div></div>
         <Field label="Display name" value={profile.display_name} />
+        <Field label="XW365 internal email" value={profile.internal_email || `xw${String(profile.id).replace(/-/g, '').slice(0, 12)}@xw365.internal`} />
         <Field label="First name" value={profile.first_name} />
         <Field label="Last name" value={profile.last_name} />
         <Field label="Member ID" value={profile.id} />
