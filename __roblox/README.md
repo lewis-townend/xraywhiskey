@@ -63,7 +63,9 @@ Returns `member.linked`, `member.rank`, `member.permissionLevel`, `member.permis
 
 Returns up to five pending notifications and marks them delivered so they are not repeatedly displayed. Notifications expire after ten minutes if not claimed.
 
-The website's Admin Dashboard includes a **Roblox tools** page for users with `notifications.send`. It queues a notification for a linked Roblox UserId. The game checks for notifications every three seconds and displays each for approximately five seconds using the selected `Stream.NotificationStyle1`, `2` or `3` template. Style 3 enables RichText on the Title and Description labels.
+The website's Admin Dashboard includes a **Roblox tools** page for users with `notifications.send`. It queues a notification for a linked Roblox UserId. In addition, community form notifications are mirrored automatically to Roblox for the exact profile that the website notification was created for. This reuses the website's existing recipient rules: applicants receive their own status updates and reviewer comments; responsible user-group members and authorised form managers receive relevant submissions and applicant comments. Private HR notes are never mirrored. Profiles without a linked Roblox UserId are skipped. Each website notification is mirrored at most once.
+
+The game checks for notifications every three seconds and displays each for approximately five seconds using the `Stream.NotificationStyle1`, `2` or `3` template. Style 3 enables RichText on the Title and Description labels.
 
 ## Permission usage in other server modules
 
