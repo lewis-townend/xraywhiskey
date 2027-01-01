@@ -31,7 +31,7 @@ export default function NewsAdminPage(){
   </aside>
   <div className="admin-layout__main">
    <header className="admin-topbar">
-    <div><p>WYRP CONTROL CENTRE</p><h1>News management</h1></div>
+    <div><p>WYRPC CONTROL CENTRE</p><h1>News management</h1></div>
     <div className="admin-topbar__actions"><div className="admin-topbar__primary-actions"><a href="/admin"><ArrowLeft size={15}/> Administration</a></div><div className="admin-topbar__icon-actions"><button type="button" className="admin-icon-button" aria-label="Back to administration" onClick={()=>window.location.href='/admin'}><LayoutDashboard size={17}/></button></div></div>
    </header>
    <section id="admin-news-main" className="admin-content admin-news-content">
