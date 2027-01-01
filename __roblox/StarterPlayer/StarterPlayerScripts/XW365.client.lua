@@ -304,8 +304,13 @@ end
 local function compose()
 	clearList()
 	status.Text = "New message"
-	local search = make(list, "TextBox", {
-		Size = UDim2.new(1, -8, 0, 36),
+
+	local form = make(list, "Frame", {
+		Size = UDim2.new(1, -8, 0, 460),
+		BackgroundTransparency = 1,
+	})
+	local search = make(form, "TextBox", {
+		Size = UDim2.new(1, 0, 0, 36),
 		BackgroundColor3 = palette.row,
 		PlaceholderText = "Find a member by name or internal email",
 		Text = "",
@@ -316,14 +321,14 @@ local function compose()
 		BorderSizePixel = 0,
 	})
 	round(search, 7)
-	local chosen = addText(list, "No recipient selected",
+	local chosen = addText(form, "No recipient selected",
 		UDim2.fromOffset(2, 42), UDim2.new(1, -8, 0, 25), 12, palette.muted)
-	local results = make(list, "Frame", {
+	local results = make(form, "Frame", {
 		Position = UDim2.fromOffset(0, 104),
 		Size = UDim2.new(1, -8, 0, 90),
 		BackgroundTransparency = 1,
 	})
-	local subject = make(list, "TextBox", {
+	local subject = make(form, "TextBox", {
 		Position = UDim2.fromOffset(0, 202),
 		Size = UDim2.new(1, -8, 0, 36),
 		BackgroundColor3 = palette.row,
@@ -336,7 +341,7 @@ local function compose()
 		BorderSizePixel = 0,
 	})
 	round(subject, 7)
-	local body = make(list, "TextBox", {
+	local body = make(form, "TextBox", {
 		Position = UDim2.fromOffset(0, 246),
 		Size = UDim2.new(1, -8, 0, 150),
 		BackgroundColor3 = palette.row,
@@ -355,7 +360,7 @@ local function compose()
 	round(body, 7)
 
 	local selectedId
-	addButton(list, "Search directory", UDim2.fromOffset(0, 72),
+	addButton(form, "Search directory", UDim2.fromOffset(0, 72),
 		UDim2.fromOffset(132, 27), function()
 			for _, child in ipairs(results:GetChildren()) do
 				child:Destroy()
@@ -385,7 +390,7 @@ local function compose()
 			end
 		end)
 
-	addButton(list, "Send message", UDim2.fromOffset(0, 406),
+	addButton(form, "Send message", UDim2.fromOffset(0, 406),
 		UDim2.fromOffset(120, 36), function()
 			if not selectedId then
 				status.Text = "Choose a recipient from the directory first."
