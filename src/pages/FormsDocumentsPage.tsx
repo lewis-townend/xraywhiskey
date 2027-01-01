@@ -3,7 +3,7 @@ import { ArrowLeft, BookOpen, FileText, Folder, FolderPlus, LockKeyhole, Plus, S
 import {
   deleteCommunityLibraryFolder, deleteCommunityLibraryItem, getMemberProfileOptions, getMyPermissions, getSession, listCommunityLibraryFolders,
   listCommunityLibraryItems, listCommunityLibrarySubmissions, listRanks, saveCommunityLibraryFolder, saveCommunityLibraryItem, submitCommunityLibraryForm,
-  type CommunityLibraryField, type CommunityLibraryFolder, type CommunityLibraryItem, type CommunityLibrarySubmission, type CommunityLibraryFolder, type CommunityRank, type MemberProfileOptions,
+  type CommunityLibraryField, type CommunityLibraryFolder, type CommunityLibraryItem, type CommunityLibrarySubmission, type CommunityRank, type MemberProfileOptions,
 } from '../lib/supabase'
 
 type Audience = { visibility: 'community' | 'restricted'; allowed_rank_ids: string[]; allowed_user_group_ids: string[]; allowed_training_group_ids: string[] }
