@@ -54,15 +54,9 @@ export function SiteHeader() {
     setNotificationBusy(false)
   }
   const currentPath = window.location.pathname
-  const isHrArea = currentPath.startsWith('/hr/')
-  const isHornbillArea = currentPath.startsWith('/hornbill')
-  const isAdminArea = currentPath.startsWith('/admin') || isHrArea || isHornbillArea
   const has = (...keys: string[]) => keys.some(key => permissions.includes(key))
-  const canSeeHr = !nonMember && has('hr.view', 'hr.reviewer', 'cot.reviewer', 'members.read', 'members.update')
   const canSeeHornbill = !nonMember && has('hornbill.access', 'web.dev', 'super.admin')
   const canManageAccess = has('permission.edit', 'usergroup.manage')
-  const showHrMenu = isHrArea && canSeeHr
-  const showHornbillMenu = isHornbillArea && (canSeeHornbill || canManageAccess)
   const publicLinks = [['News','/news'],['Discord','/discord']]
   const personalLinks = nonMember
     ? [['My applications','/my-applications'],['My submitted forms','/my-forms']]
