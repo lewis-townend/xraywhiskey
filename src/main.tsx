@@ -23,6 +23,24 @@ if (requestedRoute === '/admin/permissions') window.history.replaceState(null, '
 if (requestedRoute === '/admin/news') window.history.replaceState(null, '', '/hornbill/news')
 if (requestedRoute === '/engateats' || requestedRoute === '/admin/applications') window.history.replaceState(null, '', '/hr/engageats')
 const route = window.location.pathname.replace(/\/$/, '') || '/'
+const pageNames: Record<string, string> = {
+  '/account': 'Account',
+  '/profile': 'Profile',
+  '/discord': 'Discord',
+  '/members': 'Members',
+  '/news': 'News',
+  '/engageats': 'Engageats',
+  '/hr/engageats': 'Engageats',
+  '/hr/members': 'HR Members',
+}
+const pageTitle = route === '/'
+  ? 'West Yorkshire Roleplay'
+  : route === '/engageats' || route === '/hr/engageats'
+    ? 'Engageats'
+    : route.startsWith('/hornbill')
+      ? 'Hornbill'
+      : `XrayWhiskey - ${pageNames[route] ?? route.split('/').filter(Boolean).map(part => part.replace(/[-_]/g, ' ').replace(/\\b\\w/g, letter => letter.toUpperCase())).join(' - ')}`
+document.title = pageTitle
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
