@@ -1,19 +1,6 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react'
-import { ArrowUpRight, Building2, GraduationCap, Layers3, Plus, RefreshCw, ShieldCheck, Users, Award, Newspaper, UserCog } from 'lucide-react'
-import { createHornbillOrganisationRecord, getHornbillOverview, getMyPermissions, refreshAllXW365InternalEmails, updateHornbillServiceEmailEnding, getMyProfile, listPermissionCatalog, signOut, type HornbillCountItem, type HornbillOverview, type PermissionDefinition } from '../lib/supabase'
-
-type Tab = 'overview' | 'members' | 'services' | 'divisions' | 'user_groups' | 'training_groups'
-const tabs: Array<{ id: Tab; label: string }> = [
-  { id: 'overview', label: 'Overview' },
-  { id: 'members', label: 'Members' },
-  { id: 'services', label: 'Services' },
-  { id: 'divisions', label: 'Divisions' },
-  { id: 'user_groups', label: 'User groups' },
-  { id: 'training_groups', label: 'Training groups' },
-]
-const entityLabels: Record<'services' | 'divisions' | 'user_groups' | 'training_groups', string> = {
-  services: 'service', divisions: 'division', user_groups: 'user group', training_groups: 'training group',
-}
+import { useEffect, useState } from 'react'
+import { ArrowUpRight, Building2, GraduationCap, Layers3, RefreshCw, ShieldCheck, Users, Award, Newspaper, UserCog } from 'lucide-react'
+import { getHornbillOverview, getMyProfile, signOut, type HornbillCountItem, type HornbillOverview } from '../lib/supabase'
 
 function Distribution({ title, items }: { title: string; items: HornbillCountItem[] }) {
   const max = Math.max(1, ...items.map(item => item.member_count))
