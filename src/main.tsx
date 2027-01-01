@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react'
 import ReactDOM from 'react-dom/client'
 import App from './App'
 import HornbillDashboard from './admin/HornbillDashboard'
+import HornbillRanksPage from './admin/HornbillRanksPage'
 import NewsAdminPage from './admin/NewsAdminPage'
 import PermissionAdminPage from './admin/PermissionAdminPage'
 import RecruitmentAdminPage from './admin/RecruitmentAdminPage'
@@ -74,7 +75,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <>
       <SiteHeader />
-      <RouteAccess route={route}>{route === '/profile' ? <ProfilePage /> : route === '/hornbill/recruitment' ? <RecruitmentBuilderPage /> : route === '/my-applications' ? <MyApplicationsPage /> : route === '/forms-documents' ? <FormsDocumentsPage /> : route === '/my-forms' || route === '/form-responses' ? <CommunityFormSubmissionsPage /> : route === '/xw365' ? <XW365Page /> : route === '/hornbill/news' ? <NewsAdminPage /> : route === '/hornbill/permissions' ? <PermissionAdminPage /> : route === '/hr/engageats' ? <RecruitmentAdminPage /> : route === '/hr/members' ? <HrMembersPage /> : route === '/hornbill' ? <HornbillDashboard /> : route === '/discord' ? <DiscordPage /> : route === '/engageats' ? <StagedApplyPage /> : route === '/xw' ? <MemberDashboard /> : route === '/news' ? <NewsPage /> : <App />}</RouteAccess>
+      <RouteAccess route={route}>{route === '/profile' ? <ProfilePage /> : route === '/hornbill/recruitment' ? <RecruitmentBuilderPage /> : route === '/my-applications' ? <MyApplicationsPage /> : route === '/forms-documents' ? <FormsDocumentsPage /> : route === '/my-forms' || route === '/form-responses' ? <CommunityFormSubmissionsPage /> : route === '/xw365' ? <XW365Page /> : route === '/hornbill/news' ? <NewsAdminPage /> : route === '/hornbill/ranks' ? <HornbillRanksPage /> : route === '/hornbill/permissions' ? <PermissionAdminPage /> : route === '/hr/engageats' ? <RecruitmentAdminPage /> : route === '/hr/members' ? <HrMembersPage /> : route === '/hornbill' ? <HornbillDashboard /> : route === '/discord' ? <DiscordPage /> : route === '/engageats' ? <StagedApplyPage /> : route === '/xw' ? <MemberDashboard /> : route === '/news' ? <NewsPage /> : <App />}</RouteAccess>
       <BackToTop />
     </>
   </React.StrictMode>,
