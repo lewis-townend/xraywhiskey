@@ -12,6 +12,7 @@ import type {
   RecruitmentApplication, RecruitmentApplicationComment, RecruitmentApplicationHistoryEntry,
   RecruitmentNotification, RecruitmentStage,
 } from '../lib/supabase'
+import { assessmentQuestions } from '../pages/ApplyPage'
 
 const stageLabels: Record<RecruitmentStage, string> = {
   draft: 'Draft',
@@ -53,6 +54,16 @@ export default function RecruitmentAdminPage() {
   const [notice, setNotice] = useState('')
 
   const selected = applications.find(item => item.id === selectedId) ?? null
+  const selectedAssessmentSections = selected
+    ? assessmentQuestions[String(selected.application_data.service ?? '')] ?? []
+    : []
+  const selectedAssessmentAnswers = selected?.application_data.assessment_answers as Record<string, string> | undefined
+  const assessmentQuestionCount = selectedAssessmentSections.reduce((count, section) => count + section.scenarios.length, 0)
+  const assessmentAnsweredCount = selectedAssessmentAnswers ? Object.keys(selectedAssessmentAnswers).filter(key => Boolean(selectedAssessmentAnswers[key]?.trim())).length : 0
+  const detailLabel = (key: string) => ({
+    service: 'Service', roblox_username: 'Roblox username', discord_username: 'Discord username',
+    relevant_experience: 'Relevant experience', why_join: 'Why they want to join', availability: 'Availability',
+  } as Record<string, string>)[key] ?? key.replace(/_/g, ' ').replace(/\\b\\w/g, letter => letter.toUpperCase())
   const canCot = permissions.includes('cot.reviewer') || permissions.includes('web.dev') || permissions.includes('super.admin')
   const canHr = permissions.includes('hr.reviewer') || permissions.includes('web.dev') || permissions.includes('super.admin')
   const canAccess = canCot || canHr
@@ -269,7 +280,30 @@ export default function RecruitmentAdminPage() {
                 <section className="border border-slate-300 bg-white p-5">
                   <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-xs font-bold text-slate-600">APPLICATION</p><h3>{selected.applicant_name}</h3><p className="text-sm text-slate-600">Submitted {dateLabel(selected.created_at)}</p></div><span className="border border-slate-400 px-3 py-1 text-sm font-bold">{stageLabels[selected.stage]}</span></div>
                   <h4 className="mt-5 font-bold">Application details</h4>
-                  <dl className="mt-2 grid gap-3 sm:grid-cols-2">{Object.entries(selected.application_data ?? {}).map(([key,value]) => <div key={key} className="border-b border-slate-200 pb-2"><dt className="text-xs font-bold uppercase tracking-wide text-slate-500">{key.replace(/_/g,' ')}</dt><dd className="mt-1 whitespace-pre-wrap text-sm">{(key === 'assessment_answers' || key === 'answers') && value && typeof value === 'object' ? <div className="space-y-3">{Object.entries(value as Record<string, unknown>).map(([question, answer]) => <div key={question}><p className="text-xs font-bold uppercase tracking-wide text-slate-500">{question.replace(/_/g, ' ')}</p><p className="mt-1 whitespace-pre-wrap text-sm">{String(answer)}</p></div>)}</div> : typeof value === 'string' ? value : JSON.stringify(value)}</dd></div>)}</dl>
+                  <dl className="mt-2 grid gap-3 sm:grid-cols-2">{Object.entries(selected.application_data ?? {}).filter(([key]) => key !== 'assessment_answers').map(([key,value]) => <div key={key} className="min-w-0 border-b border-slate-200 pb-3"><dt className="text-xs font-bold uppercase tracking-wide text-slate-500">{detailLabel(key)}</dt><dd className="mt-1 whitespace-pre-wrap break-words text-sm leading-6">{typeof value === 'string' ? value : JSON.stringify(value)}</dd></div>)}</dl>
+                  {selected.stage === 'assessment' && <section className="mt-6 border border-slate-300 bg-slate-50 p-4 sm:p-5" aria-labelledby="assessment-review-heading">
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div><p className="text-xs font-bold uppercase tracking-wide text-slate-500">HR assessment review</p><h4 id="assessment-review-heading" className="mt-1 text-lg font-bold">Written assessment responses</h4><p className="mt-1 text-sm text-slate-600">Review each scenario response below before progressing the application.</p></div>
+                      <span className="border border-slate-300 bg-white px-3 py-2 text-sm font-bold">{assessmentAnsweredCount} / {assessmentQuestionCount} answered</span>
+                    </div>
+                    {!selectedAssessmentAnswers || !assessmentAnsweredCount ? <p className="mt-4 border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">The applicant has not submitted their assessment responses yet.</p> : <div className="mt-5 space-y-5">
+                      {selectedAssessmentSections.map((section, sectionIndex) => <section key={section.title} className="border border-slate-200 bg-white p-4">
+                        <h5 className="font-bold">{sectionIndex + 1}. {section.title}</h5>
+                        <div className="mt-3 space-y-4">{section.scenarios.map((scenario, scenarioIndex) => {
+                          const answerKey = section.title + '_' + (scenarioIndex + 1)
+                          const answer = selectedAssessmentAnswers[answerKey]
+                          return <article key={answerKey} className="border-t border-slate-200 pt-3">
+                            <p className="text-xs font-bold uppercase tracking-wide text-slate-500">Scenario {scenarioIndex + 1}</p>
+                            <p className="mt-1 text-sm font-semibold leading-6">{scenario}</p>
+                            <div className="mt-3 border-l-4 border-blue-600 bg-slate-50 p-3 sm:p-4">
+                              <p className="text-xs font-bold uppercase tracking-wide text-slate-500">Applicant response</p>
+                              <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-7">{answer?.trim() || 'No response provided.'}</p>
+                            </div>
+                          </article>
+                        })}</div>
+                      </section>)}
+                    </div>}
+                  </section>}
                   {(selected.stage === 'submitted' || selected.stage === 'cot_review' || selected.stage === 'hr_review' || selected.stage === 'assessment' || selected.stage === 'interview') && <div className="mt-6 border-t border-slate-200 pt-4">
                     <label className="block text-sm font-bold">Update for the applicant (optional)<textarea rows={2} maxLength={1000} value={transitionNote} onChange={e => setTransitionNote(e.target.value)} className="mt-2 w-full border border-slate-300 p-3 text-sm" disabled={busy}/></label>
                     {selected.stage === 'interview' && canHr && <label className="mt-3 block text-sm font-bold">Private reviewer note (HR/COT only, optional)<textarea rows={3} maxLength={5000} value={reviewerDecisionNote} onChange={e => setReviewerDecisionNote(e.target.value)} className="mt-2 w-full border border-slate-300 p-3 text-sm" disabled={busy}/></label>}
@@ -277,7 +311,7 @@ export default function RecruitmentAdminPage() {
                       {selected.stage === 'submitted' && canCot && <><button disabled={busy} onClick={() => void transition('cot_review')} className="wyrp-button">Start COT review</button><button disabled={busy} onClick={() => void transition('rejected')} className="wyrp-button wyrp-button--secondary">Reject</button></>}
                       {selected.stage === 'cot_review' && canCot && <><button disabled={busy} onClick={() => void transition('hr_review')} className="wyrp-button">Forward to HR</button><button disabled={busy} onClick={() => void transition('rejected')} className="wyrp-button wyrp-button--secondary">Reject</button></>}
                       {selected.stage === 'hr_review' && canHr && <><button disabled={busy} onClick={() => void transition('assessment')} className="wyrp-button">Send to assessment</button><button disabled={busy} onClick={() => void transition('rejected')} className="wyrp-button wyrp-button--secondary">Reject</button></>}
-                      {selected.stage === 'assessment' && canHr && <><button disabled={busy || !selected.application_data.assessment_answers} onClick={() => void transition('interview')} className="wyrp-button">Move to interview</button><button disabled={busy} onClick={() => void transition('rejected')} className="wyrp-button wyrp-button--secondary">Reject</button></>}
+                      {selected.stage === 'assessment' && canHr && <><button disabled={busy || !selectedAssessmentAnswers || assessmentAnsweredCount !== assessmentQuestionCount} onClick={() => void transition('interview')} className="wyrp-button">Move to interview</button><button disabled={busy} onClick={() => void transition('rejected')} className="wyrp-button wyrp-button--secondary">Reject</button></>}
                       {selected.stage === 'interview' && canHr && <><button disabled={busy || !selected.interview_at} onClick={() => void decide('accepted')} className="wyrp-button">Accept application</button><button disabled={busy || !selected.interview_at} onClick={() => void decide('rejected')} className="wyrp-button wyrp-button--secondary">Reject</button></>}
                     </div>
                   </div>}
