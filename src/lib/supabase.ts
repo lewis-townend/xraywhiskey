@@ -679,14 +679,14 @@ export type CommunityLibraryField = { id: string; label: string; type: 'text' | 
 export type CommunityLibraryItem = {
   id: string; folder_id: string | null; item_type: 'form' | 'document'; title: string; description: string;
   visibility: 'community' | 'restricted'; allowed_rank_ids: string[]; allowed_user_group_ids: string[];
-  allowed_training_group_ids: string[]; form_fields: CommunityLibraryField[]; published_url: string | null;
+  allowed_training_group_ids: string[]; response_viewer_user_group_ids: string[]; form_fields: CommunityLibraryField[]; published_url: string | null;
   is_published: boolean; created_at: string; updated_at: string;
 }
 export async function listCommunityLibraryFolders(): Promise<CommunityLibraryFolder[]> {
   return restRequest('community_library_folders?select=id,name,parent_id,visibility,allowed_rank_ids,allowed_user_group_ids,allowed_training_group_ids&order=name.asc')
 }
 export async function listCommunityLibraryItems(): Promise<CommunityLibraryItem[]> {
-  return restRequest('community_library_items?select=id,folder_id,item_type,title,description,visibility,allowed_rank_ids,allowed_user_group_ids,allowed_training_group_ids,form_fields,published_url,is_published,created_at,updated_at&is_published=eq.true&order=created_at.desc')
+  return restRequest('community_library_items?select=id,folder_id,item_type,title,description,visibility,allowed_rank_ids,allowed_user_group_ids,allowed_training_group_ids,response_viewer_user_group_ids,form_fields,published_url,is_published,created_at,updated_at&is_published=eq.true&order=created_at.desc')
 }
 export async function saveCommunityLibraryFolder(folder: Partial<CommunityLibraryFolder> & { name: string }): Promise<void> {
   const payload = { name: folder.name.trim(), parent_id: folder.parent_id ?? null, visibility: folder.visibility ?? 'community',
@@ -723,4 +723,11 @@ export async function listMyCommunityLibrarySubmissions(): Promise<Array<{ id: s
 export type CommunityLibrarySubmission = { id: string; applicant_profile_id: string; answers: Record<string, string>; submitted_at: string }
 export async function listCommunityLibrarySubmissions(itemId: string): Promise<CommunityLibrarySubmission[]> {
   return restRequest('community_library_submissions?select=id,applicant_profile_id,answers,submitted_at&item_id=eq.' + itemId + '&order=submitted_at.desc')
+}
+
+export async function listMyCommunityUserGroupIds(): Promise<string[]> {
+  const userId = getSession()?.user.id
+  if (!userId) return []
+  const rows = await restRequest<Array<{ user_group_id: string }>>('profile_user_groups?select=user_group_id&profile_id=eq.' + userId)
+  return rows.map(row => row.user_group_id)
 }
