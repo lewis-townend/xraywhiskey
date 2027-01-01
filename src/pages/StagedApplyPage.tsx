@@ -48,8 +48,9 @@ export default function StagedApplyPage() {
   async function reload() {
     const [formConfig,rows] = await Promise.all([getRecruitmentFormConfig(),listRecruitmentApplications()])
     setConfig(formConfig)
-    setApplications(rows)
-    return rows
+    const ownRows = rows.filter(row => row.applicant_profile_id === getSession()?.user.id)
+    setApplications(ownRows)
+    return ownRows
   }
   useEffect(() => {
     if (!getSession()) { setSessionMissing(true); setLoading(false); return }
