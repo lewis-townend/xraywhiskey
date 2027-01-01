@@ -65,7 +65,8 @@ export default function StagedApplyPage() {
         setRoleId(String(data.role_id ?? ''))
         setDeclarations((data.declarations as Record<string,boolean>) ?? {})
       } else if (requestedId) {
-        setError('That draft could not be found or is no longer editable.')
+        setDraftId(null)
+        setError('That draft could not be found or is no longer editable. You can start a new application.')
       }
       const current = rows.find(a => a.stage !== 'draft' && a.stage !== 'accepted' && a.stage !== 'rejected')
       if (current) listRecruitmentApplicationHistory(current.id).then(setHistory).catch(()=>{})
