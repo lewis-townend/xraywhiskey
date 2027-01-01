@@ -59,8 +59,8 @@ export function SiteHeader() {
   const canManageAccess = has('permission.edit', 'usergroup.manage')
   const publicLinks = [['News','/news'],['Discord','/discord']]
   const personalLinks = nonMember
-    ? []
-    : [['Dashboard','/xw']]
+    ? [['XW365 Mail','/xw365']]
+    : [['Dashboard','/xw'],['XW365 Mail','/xw365']]
   const engageatsLinks = [['Engageats','/engageats'], ...(signedIn ? [['My applications','/my-applications']] : [])]
   const myFormsLinks = nonMember
     ? [['My submitted forms','/my-forms']]
