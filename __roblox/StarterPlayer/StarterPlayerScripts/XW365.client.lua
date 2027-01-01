@@ -144,6 +144,7 @@ end)
 local currentFolder = "inbox"
 local currentMessages = {}
 local selectedMessage = nil
+local replyMode = nil
 local showFolder
 local showMessage
 local compose
@@ -206,9 +207,15 @@ showMessage = function(message)
 		UDim2.fromOffset(24,62), UDim2.new(1,-48,0,22), 12, C.muted)
 	local to = label(reading, "To  " .. tostring(message.recipient or "Unknown"),
 		UDim2.fromOffset(24,86), UDim2.new(1,-48,0,22), 12, C.muted)
-	line(reading, UDim2.fromOffset(24,120), UDim2.new(1,-48,0,1))
+	local ccLine = label(reading, "Cc  " .. tostring(message.cc or "—"), UDim2.fromOffset(24,110), UDim2.new(1,-48,0,22), 11, C.muted)
+	line(reading, UDim2.fromOffset(24,142), UDim2.new(1,-48,0,1))
+	local actionBar = make(reading, "Frame", { Position=UDim2.fromOffset(24,150), Size=UDim2.new(1,-48,34), BackgroundTransparency=1 })
+	button(actionBar,"↩ Reply",UDim2.fromOffset(0,0),UDim2.fromOffset(82,30),function() compose(message,"reply") end,true)
+	button(actionBar,"↩ Reply all",UDim2.fromOffset(90,0),UDim2.fromOffset(94,30),function() compose(message,"replyAll") end)
+	button(actionBar,"→ Forward",UDim2.fromOffset(192,0),UDim2.fromOffset(90,30),function() compose(message,"forward") end)
+	line(reading, UDim2.fromOffset(24,194), UDim2.new(1,-48,0,1))
 	local content = make(reading, "TextLabel", {
-		Position = UDim2.fromOffset(24,140), Size = UDim2.new(1,-48,1,-170),
+		Position = UDim2.fromOffset(24,212), Size = UDim2.new(1,-48,1,-240),
 		BackgroundTransparency = 1, Font = Enum.Font.Gotham, Text = tostring(message.body or ""),
 		TextColor3 = C.ink, TextSize = 14, TextWrapped = true,
 		TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top,
@@ -258,69 +265,51 @@ showFolder = function(folder)
 	renderRows()
 end
 
-compose = function()
+compose = function(original, mode)
 	selectedMessage = nil
 	clear(reading)
-	label(reading,"New message",UDim2.fromOffset(24,18),UDim2.new(1,-48,0,34),20,C.ink,Enum.Font.GothamSemibold)
+	local modeTitle = mode == "forward" and "Forward message" or (mode and "Reply" or "New message")
+	label(reading,modeTitle,UDim2.fromOffset(24,18),UDim2.new(1,-48,0,34),20,C.ink,Enum.Font.GothamSemibold)
 	line(reading,UDim2.fromOffset(24,58),UDim2.new(1,-48,0,1))
-	local recipientBox = make(reading,"TextBox",{
-		Position=UDim2.fromOffset(24,72),Size=UDim2.new(1,-48,0,34),
-		BackgroundColor3=C.soft,BorderSizePixel=0,PlaceholderText="To: Search directory by member name",
-		Text="",Font=Enum.Font.Gotham,TextSize=13,TextColor3=C.ink,ClearTextOnFocus=false,
-	})
-	round(recipientBox,4)
-	local chosen = label(reading,"No recipient selected",UDim2.fromOffset(26,110),UDim2.new(1,-52,0,22),11,C.muted)
-	local searchButton = button(reading,"Find recipient",UDim2.fromOffset(24,138),UDim2.fromOffset(120,30),function() end)
-	local results = make(reading,"ScrollingFrame",{
-		Position=UDim2.fromOffset(24,174),Size=UDim2.new(1,-48,0,92),
-		BackgroundColor3=C.soft,BorderSizePixel=0,ScrollBarThickness=3,CanvasSize=UDim2.new(),
-	})
-	local resultLayout = make(results,"UIListLayout",{Padding=UDim.new(0,2),SortOrder=Enum.SortOrder.LayoutOrder})
+	local toBox=make(reading,"TextBox",{Position=UDim2.fromOffset(24,70),Size=UDim2.new(1,-48,0,32),BackgroundColor3=C.soft,BorderSizePixel=0,PlaceholderText="To — search member directory",Text="",Font=Enum.Font.Gotham,TextSize=12,TextColor3=C.ink,ClearTextOnFocus=false})
+	local toPick=button(reading,"Find To",UDim2.new(1,-116,0,70),UDim2.fromOffset(92,32),function() end)
+	local toLabel=label(reading,"No To recipient selected",UDim2.fromOffset(26,104),UDim2.new(1,-52,0,20),11,C.muted)
+	local ccBox=make(reading,"TextBox",{Position=UDim2.fromOffset(24,130),Size=UDim2.new(1,-140,0,32),BackgroundColor3=C.soft,BorderSizePixel=0,PlaceholderText="Cc — search people to copy",Text="",Font=Enum.Font.Gotham,TextSize=12,TextColor3=C.ink,ClearTextOnFocus=false})
+	local ccPick=button(reading,"Add Cc",UDim2.new(1,-116,0,130),UDim2.fromOffset(92,32),function() end)
+	local ccLabel=label(reading,"Cc: none",UDim2.fromOffset(26,164),UDim2.new(1,-52,0,20),11,C.muted)
+	local results=make(reading,"ScrollingFrame",{Position=UDim2.fromOffset(24,190),Size=UDim2.new(1,-48,0,72),BackgroundColor3=C.soft,BorderSizePixel=0,ScrollBarThickness=3,CanvasSize=UDim2.new()})
+	local resultLayout=make(results,"UIListLayout",{Padding=UDim.new(0,2),SortOrder=Enum.SortOrder.LayoutOrder})
 	resultLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function() results.CanvasSize=UDim2.fromOffset(0,resultLayout.AbsoluteContentSize.Y+4) end)
-	local selectedId
-	searchButton.Activated:Connect(function()
-		clear(results,resultLayout)
-		local response=invoke({action="directory",query=recipientBox.Text})
-		if not response or not response.success then chosen.Text=response and response.message or "Directory unavailable"; return end
+	local selectedId=nil; local ccIds={}; local ccNames={}; local searchMode="to"
+	local function updateCc() ccLabel.Text="Cc: "..(#ccNames>0 and table.concat(ccNames,", ") or "none") end
+	local function searchDirectory(mode)
+		searchMode=mode; clear(results,resultLayout)
+		local query=mode=="to" and toBox.Text or ccBox.Text
+		local response=invoke({action="directory",query=query})
+		if not response or not response.success then toLabel.Text=response and response.message or "Directory unavailable"; return end
 		for _,contact in ipairs(response.contacts or {}) do
-			local pick=make(results,"TextButton",{
-				Size=UDim2.new(1,-4,0,28),BackgroundColor3=C.canvas,BorderSizePixel=0,
-				Text=contact.name.."  •  "..contact.email,Font=Enum.Font.Gotham,
-				TextSize=12,TextColor3=C.ink,TextXAlignment=Enum.TextXAlignment.Left,
-			})
+			local pick=make(results,"TextButton",{Size=UDim2.new(1,-4,0,27),BackgroundColor3=C.canvas,BorderSizePixel=0,Text=contact.name.."  •  "..contact.email,Font=Enum.Font.Gotham,TextSize=11,TextColor3=C.ink,TextXAlignment=Enum.TextXAlignment.Left})
 			pick.Activated:Connect(function()
-				selectedId=contact.id
-				chosen.Text="To: "..contact.name.." ("..contact.email..")"
+				if searchMode=="to" then selectedId=contact.id; toLabel.Text="To: "..contact.name.." ("..contact.email..")"
+				elseif contact.id~=selectedId and not table.find(ccIds,contact.id) then table.insert(ccIds,contact.id); table.insert(ccNames,contact.name); updateCc() end
 				clear(results,resultLayout)
 			end)
 		end
-		if #(response.contacts or {})==0 then chosen.Text="No matching members found." end
-	end)
-	local subject=make(reading,"TextBox",{
-		Position=UDim2.fromOffset(24,280),Size=UDim2.new(1,-48,0,34),
-		BackgroundColor3=C.soft,BorderSizePixel=0,PlaceholderText="Add a subject",
-		Text="",Font=Enum.Font.Gotham,TextSize=13,TextColor3=C.ink,ClearTextOnFocus=false,
-	})
-	round(subject,4)
-	local messageBody=make(reading,"TextBox",{
-		Position=UDim2.fromOffset(24,324),Size=UDim2.new(1,-48,1,-390),
-		BackgroundColor3=C.soft,BorderSizePixel=0,PlaceholderText="Write your message",
-		Text="",Font=Enum.Font.Gotham,TextSize=13,TextColor3=C.ink,
-		TextXAlignment=Enum.TextXAlignment.Left,TextYAlignment=Enum.TextYAlignment.Top,
-		TextWrapped=true,MultiLine=true,ClearTextOnFocus=false,
-	})
-	round(messageBody,4)
-	button(reading,"Send",UDim2.new(0,24,1,-52),UDim2.fromOffset(96,34),function()
-		if not selectedId then chosen.Text="Choose a recipient first."; return end
-		if messageBody.Text:match("^%s*$") then chosen.Text="Write a message before sending."; return end
-		chosen.Text="Sending..."
-		local result=invoke({action="send",recipientId=selectedId,subject=subject.Text,body=messageBody.Text})
-		if result and result.success then
-			chosen.Text="Message sent."
-			showFolder("sent")
-		else
-			chosen.Text=result and result.message or "Could not send message."
-		end
+		if #(response.contacts or {})==0 then toLabel.Text="No matching members found." end
+	end
+	toPick.Activated:Connect(function() searchDirectory("to") end)
+	ccPick.Activated:Connect(function() searchDirectory("cc") end)
+	if original and mode~="forward" then selectedId=original.isSent and original.recipientId or original.senderId; toLabel.Text="Replying to "..tostring(original.sender or original.recipient or "member") end
+	if original and mode=="replyAll" then for _,entry in ipairs(original.ccRecipients or {}) do if entry.id~=selectedId then table.insert(ccIds,entry.id); table.insert(ccNames,entry.name) end end; updateCc() end
+	local subject=make(reading,"TextBox",{Position=UDim2.fromOffset(24,272),Size=UDim2.new(1,-48,0,32),BackgroundColor3=C.soft,BorderSizePixel=0,PlaceholderText="Subject",Text=(original and ((mode=="forward" and "Fwd: " or "Re: ")..tostring(original.subject or "")) or ""),Font=Enum.Font.Gotham,TextSize=12,TextColor3=C.ink,ClearTextOnFocus=false})
+	local quoted=original and ((mode=="forward" and "\n\n---------- Forwarded message ----------\n" or "\n\n---------- Original message ----------\n")..tostring(original.body or "")) or ""
+	local messageBody=make(reading,"TextBox",{Position=UDim2.fromOffset(24,314),Size=UDim2.new(1,-48,1,-376),BackgroundColor3=C.soft,BorderSizePixel=0,PlaceholderText="Write your message",Text=quoted,Font=Enum.Font.Gotham,TextSize=12,TextColor3=C.ink,TextXAlignment=Enum.TextXAlignment.Left,TextYAlignment=Enum.TextYAlignment.Top,TextWrapped=true,MultiLine=true,ClearTextOnFocus=false})
+	button(reading,"Send",UDim2.fromOffset(24,reading.AbsoluteSize.Y-48),UDim2.fromOffset(92,32),function()
+		if not selectedId then toLabel.Text="Choose a To recipient first."; return end
+		if table.find(ccIds,selectedId) then toLabel.Text="To cannot also be copied in Cc."; return end
+		if messageBody.Text:match("^%s*$") then toLabel.Text="Write a message before sending."; return end
+		local result=invoke({action="send",recipientId=selectedId,ccRecipientIds=ccIds,subject=subject.Text,body=messageBody.Text})
+		if result and result.success then showFolder("sent") else toLabel.Text=result and result.message or "Could not send message." end
 	end,true)
 end
 
