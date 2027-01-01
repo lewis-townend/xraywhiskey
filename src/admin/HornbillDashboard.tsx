@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { ArrowUpRight, Building2, GraduationCap, Layers3, Plus, RefreshCw, ShieldCheck, Users } from 'lucide-react'
-import { createHornbillOrganisationRecord, getHornbillOverview, getMyPermissions, getMyProfile, listPermissionCatalog, signOut, type HornbillCountItem, type HornbillOverview, type PermissionDefinition } from '../lib/supabase'
+import { createHornbillOrganisationRecord, getHornbillOverview, getMyPermissions, refreshAllXW365InternalEmails, updateHornbillServiceEmailEnding, getMyProfile, listPermissionCatalog, signOut, type HornbillCountItem, type HornbillOverview, type PermissionDefinition } from '../lib/supabase'
 
 type Tab = 'overview' | 'members' | 'services' | 'divisions' | 'user_groups' | 'training_groups'
 const tabs: Array<{ id: Tab; label: string }> = [
@@ -84,6 +84,17 @@ export default function HornbillDashboard() {
     finally { setBusy(false) }
   }
 
+  async function saveServiceEnding(serviceId: string, ending: string) {
+    setBusy(true); setError(''); setNotice('')
+    try { const result = await updateHornbillServiceEmailEnding(serviceId, ending); await refresh(); setNotice('Service email ending saved. ' + result.updated_profiles + ' profile email(s) updated.') }
+    catch (e) { setError(e instanceof Error ? e.message : 'Could not update service email ending.') } finally { setBusy(false) }
+  }
+  async function refreshAllEmails() {
+    setBusy(true); setError(''); setNotice('')
+    try { const result = await refreshAllXW365InternalEmails(); setNotice(result.updated_profiles + ' internal email address(es) refreshed.') }
+    catch (e) { setError(e instanceof Error ? e.message : 'Could not refresh internal email addresses.') } finally { setBusy(false) }
+  }
+
   async function logout() { await signOut(); window.location.href = '/account' }
 
   const currentItems = useMemo(() => {
@@ -116,6 +127,7 @@ export default function HornbillDashboard() {
       {error && <div role="alert" className="border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{error}</div>}
       {notice && <div role="status" className="border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{notice}</div>}
 
+      {tab === 'services' && <div className="flex flex-wrap items-center justify-between gap-3 border border-sky-200 bg-sky-50 p-4"><div><strong className="block text-sm text-slate-900">Internal email administration</strong><span className="text-xs text-slate-600">Set each service email ending, or regenerate every profile address.</span></div><button type="button" disabled={busy} onClick={() => void refreshAllEmails()} className="min-h-10 bg-sky-800 px-4 text-sm font-bold text-white disabled:opacity-50">Refresh all internal emails</button></div>}
       {tab === 'overview' && overview && <>
         <div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-bold tracking-widest text-sky-800">WORKSPACE OVERVIEW</p><h2 className="mt-1 text-2xl font-black">Welcome, {profile?.display_name ?? 'administrator'}</h2><p className="mt-1 text-sm text-slate-600">A live summary of the current member structure and organisation.</p></div><span className="text-xs font-semibold text-slate-500">{profile?.ranks?.name ?? 'Community account'}</span></div>
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -153,7 +165,7 @@ export default function HornbillDashboard() {
         </form>}
         <section className="overflow-hidden border border-slate-200 bg-white">
           <div className="border-b border-slate-200 bg-slate-100 px-5 py-3 text-sm font-bold">{currentItems.length} {entityLabels[tab as keyof typeof entityLabels]}{currentItems.length === 1 ? '' : 's'}</div>
-          {currentItems.length ? <div className="divide-y divide-slate-200">{currentItems.map(item=><div key={item.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4"><div><h3 className="font-bold">{item.name}</h3><p className="mt-1 text-xs text-slate-500">{item.abbreviation ?? ''}{item.service_name ? ` · ${item.service_name}` : ''} · ID: {item.id}</p></div><span className="text-sm font-semibold tabular-nums text-slate-700">{item.member_count} {tab === 'user_groups' || tab === 'training_groups' ? 'assigned' : 'members'}</span></div>)}</div> : <p className="p-6 text-sm text-slate-500">No {entityLabels[tab as keyof typeof entityLabels]} records yet.</p>}
+          {currentItems.length ? <div className="divide-y divide-slate-200">{currentItems.map(item=><div key={item.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4"><div className="min-w-0"><h3 className="font-bold">{item.name}</h3><p className="mt-1 text-xs text-slate-500">{item.abbreviation ?? ''}{item.service_name ? ` · ${item.service_name}` : ''} · ID: {item.id}</p>{tab === 'services' && <label className="mt-3 block text-xs font-bold text-slate-700">Email ending<input aria-label={item.name + ' email ending'} defaultValue={item.email_ending ?? 'xw365.internal'} className="mt-1 block min-h-10 w-full max-w-sm border border-slate-300 px-3 text-sm font-normal" id={'service-ending-' + item.id} /></label>}</div><div className="flex items-center gap-3">{tab === 'services' && <button type="button" disabled={busy} onClick={() => { const field = document.getElementById('service-ending-' + item.id) as HTMLInputElement | null; if (field) void saveServiceEnding(item.id, field.value) }} className="min-h-10 border border-sky-700 px-3 text-xs font-bold text-sky-800 disabled:opacity-50">Save email ending</button>}<span className="text-sm font-semibold tabular-nums text-slate-700">{item.member_count} {tab === 'user_groups' || tab === 'training_groups' ? 'assigned' : 'members'}</span></div></div>)}</div> : <p className="p-6 text-sm text-slate-500">No {entityLabels[tab as keyof typeof entityLabels]} records yet.</p>}
         </section>
         {!canCreate && <p className="text-xs text-slate-500">You can view these records, but your account does not have the permission required to create them.</p>}
       </>}
