@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
-import { ArrowLeft, BookOpen, FileText, Folder, FolderPlus, LockKeyhole, Plus, Save, Trash2, X } from 'lucide-react'
+import { ArrowLeft, BookOpen, FileText, Folder, FolderPlus, LockKeyhole, Pencil, Plus, Save, Trash2, X } from 'lucide-react'
 import {
   deleteCommunityLibraryFolder, deleteCommunityLibraryItem, getMemberProfileOptions, getMyPermissions, getSession, listCommunityLibraryFolders,
   listCommunityLibraryItems, listMyCommunityUserGroupIds, listRanks, saveCommunityLibraryFolder, saveCommunityLibraryItem, submitCommunityLibraryForm,
@@ -52,6 +52,7 @@ export default function FormsDocumentsPage() {
   const [folderId, setFolderId] = useState<string | null>(null)
   const [selected, setSelected] = useState<CommunityLibraryItem | null>(null)
   const [folderName, setFolderName] = useState('')
+  const [editingFolderId, setEditingFolderId] = useState<string | null>(null)
   const [folderAudience, setFolderAudience] = useState<Audience>(emptyAudience)
   const [folderEditor, setFolderEditor] = useState(false)
   const [itemEditor, setItemEditor] = useState(false)
@@ -87,9 +88,10 @@ export default function FormsDocumentsPage() {
     setAudience({ visibility: item.visibility, allowed_rank_ids: item.allowed_rank_ids ?? [], allowed_user_group_ids: item.allowed_user_group_ids ?? [], allowed_training_group_ids: item.allowed_training_group_ids ?? [], allowed_service_ids: item.allowed_service_ids ?? [] })
     setResponseViewerGroupIds(item.response_viewer_user_group_ids ?? []); setResponsibleGroupIds(item.responsible_user_group_ids ?? []); setFields(item.form_fields ?? []); setItemEditor(true); setSelected(null)
   }
+  function openEditFolder(folder: CommunityLibraryFolder) { setEditingFolderId(folder.id); setFolderName(folder.name); setFolderAudience({visibility:folder.visibility,allowed_rank_ids:folder.allowed_rank_ids??[],allowed_user_group_ids:folder.allowed_user_group_ids??[],allowed_training_group_ids:folder.allowed_training_group_ids??[],allowed_service_ids:folder.allowed_service_ids??[]}); setFolderEditor(true) }
   async function saveFolder(event: FormEvent) {
     event.preventDefault(); setBusy(true); setError(''); setNotice('')
-    try { await saveCommunityLibraryFolder({ name: folderName, parent_id: null, ...folderAudience }); setFolderName(''); setFolderAudience(emptyAudience); setFolderEditor(false); await load(); setNotice('Folder created.') }
+    try { await saveCommunityLibraryFolder({ id: editingFolderId ?? undefined, name: folderName, parent_id: null, ...folderAudience }); const wasEditing=Boolean(editingFolderId); setEditingFolderId(null); setFolderName(''); setFolderAudience(emptyAudience); setFolderEditor(false); await load(); setNotice(wasEditing ? 'Folder updated.' : 'Folder created.') }
     catch (e) { setError(e instanceof Error ? e.message : 'Could not save the folder.') } finally { setBusy(false) }
   }
   async function saveItem(event: FormEvent) {
@@ -136,7 +138,7 @@ export default function FormsDocumentsPage() {
       {folderEditor && canManage && <form onSubmit={saveFolder} className="space-y-4 border border-slate-300 bg-white p-5">
         <h2 className="text-xl font-bold">Create a folder</h2><label className="block max-w-xl text-sm font-bold">Folder name<input required maxLength={100} value={folderName} onChange={e => setFolderName(e.target.value)} className="mt-1 block w-full border border-slate-400 px-3"/></label>
         <AudienceEditor value={folderAudience} onChange={setFolderAudience} ranks={ranks} groups={groups}/>
-        <div className="flex gap-2"><button disabled={busy} className="min-h-11 bg-sky-800 px-5 font-bold text-white">Create folder</button><button type="button" onClick={() => setFolderEditor(false)} className="min-h-11 border border-slate-400 px-4 font-bold">Cancel</button></div>
+        <div className="flex gap-2"><button disabled={busy} className="min-h-11 bg-sky-800 px-5 font-bold text-white">{editingFolderId ? 'Save folder' : 'Create folder'}</button><button type="button" onClick={() => { setFolderEditor(false); setEditingFolderId(null) }} className="min-h-11 border border-slate-400 px-4 font-bold">Cancel</button></div>
       </form>}
       <div className="grid gap-5 lg:grid-cols-[260px_minmax(0,1fr)]">
         <aside className="h-fit border border-slate-200 bg-white">
@@ -144,7 +146,7 @@ export default function FormsDocumentsPage() {
           <button type="button" onClick={() => { setFolderId(null); setSelected(null); setItemEditor(false) }} className={`flex min-h-12 w-full items-center gap-3 px-4 text-left font-semibold ${folderId === null ? 'bg-sky-50 text-sky-900' : 'hover:bg-slate-50'}`}><BookOpen size={17}/> All resources</button>
           {folders.map(folder => <div key={folder.id} className="flex items-center border-t border-slate-100">
             <button type="button" onClick={() => { setFolderId(folder.id); setSelected(null); setItemEditor(false) }} className={`flex min-h-12 min-w-0 flex-1 items-center gap-3 px-4 text-left font-semibold ${folderId === folder.id ? 'bg-sky-50 text-sky-900' : 'hover:bg-slate-50'}`}><Folder size={17}/><span className="truncate">{folder.name}</span>{folder.visibility === 'restricted' && <LockKeyhole size={14} className="ml-auto shrink-0"/>}</button>
-            {canManage && <button type="button" title="Delete folder" onClick={() => void removeFolder(folder)} className="px-3 py-3 text-slate-500 hover:text-red-700"><Trash2 size={15}/></button>}
+            {canManage && <button type="button" title="Edit folder" onClick={() => openEditFolder(folder)} className="px-2 py-3 text-slate-500 hover:text-sky-800"><Pencil size={15}/></button>}{canManage && <button type="button" title="Delete folder" onClick={() => void removeFolder(folder)} className="px-3 py-3 text-slate-500 hover:text-red-700"><Trash2 size={15}/></button>}
           </div>)}
           {!folders.length && <p className="p-4 text-sm text-slate-500">No folders yet.</p>}
         </aside>
