@@ -1004,3 +1004,137 @@ a:has(> svg) > svg {
 .xw365-page .wyrp-button--secondary:hover{background:#edf4fc}
 .xw365-page .xw365-account-menu{border-radius:4px}
 .xw365-page .xw365-login-card{border-top:4px solid #1763b5}
+
+
+/* XW365 desktop mail client: folder navigation, message list and reading pane. */
+.xw365-main { width:min(calc(100% - 32px),1440px); max-width:1440px; padding-top:22px; }
+.xw365-app { overflow:hidden; border:1px solid #d5dce5; background:#fff; box-shadow:0 5px 24px rgba(24,39,61,.09); }
+.xw365-appbar { position:relative; z-index:8; display:flex; align-items:center; justify-content:space-between; min-height:62px; padding:0 22px; background:#0f6cbd; color:#fff; }
+.xw365-appbrand,.xw365-appbar-account { display:flex; align-items:center; gap:13px; }
+.xw365-appbrand { font-size:19px; }
+.xw365-brand-mark { display:grid; width:34px; height:34px; place-items:center; border:1px solid rgba(255,255,255,.65); border-radius:5px; background:#fff; color:#0f6cbd; font-size:22px; font-weight:800; }
+.xw365-appbrand-divider { padding-left:13px; border-left:1px solid rgba(255,255,255,.45); font-size:16px; font-weight:500; }
+.xw365-account-name { max-width:220px; overflow:hidden; font-size:14px; text-overflow:ellipsis; white-space:nowrap; }
+.xw365-avatar { display:grid; width:36px; height:36px; place-items:center; border:1px solid rgba(255,255,255,.7); border-radius:50%; background:#dceeff; color:#124b7b; font-size:15px; font-weight:700; }
+.xw365-appbar .xw365-account-menu { position:absolute; top:52px; right:0; width:min(320px,calc(100vw - 40px)); margin:0; border:1px solid #cbd5e1; border-radius:4px; box-shadow:0 12px 30px rgba(15,23,42,.2); }
+.xw365-toolbar { display:flex; align-items:center; gap:22px; min-height:64px; padding:10px 18px; border-bottom:1px solid #dce2e9; background:#f8fafc; }
+.xw365-compose-button,.xw365-send-button { display:inline-flex; align-items:center; justify-content:center; gap:9px; min-height:42px; padding:9px 17px; border:1px solid #0f6cbd; border-radius:4px; background:#0f6cbd; color:#fff; font-size:14px; font-weight:650; }
+.xw365-compose-button:hover,.xw365-send-button:hover { background:#0b5798; }
+.xw365-compose-button span { font-size:20px; line-height:1; }
+.xw365-toolbar-address { display:grid; gap:2px; min-width:0; font-size:12px; }
+.xw365-toolbar-address span { color:#64748b; }
+.xw365-toolbar-address strong { overflow-wrap:anywhere; color:#334155; font-size:13px; }
+.xw365-workspace { display:grid; grid-template-columns:190px minmax(260px,360px) minmax(0,1fr); min-height:620px; }
+.xw365-sidebar { display:flex; flex-direction:column; padding:20px 10px 14px; border-right:1px solid #dce2e9; background:#f7f9fc; }
+.xw365-sidebar-heading,.xw365-sidebar-account > span { margin:0 10px 12px; color:#64748b; font-size:10px; font-weight:800; letter-spacing:.1em; }
+.xw365-folder { display:flex; align-items:center; gap:12px; width:100%; min-height:42px; padding:8px 12px; border:0; border-radius:4px; background:transparent; color:#334155; font-size:14px; text-align:left; }
+.xw365-folder > span { width:18px; color:#526579; font-size:18px; text-align:center; }
+.xw365-folder b { margin-left:auto; padding:2px 7px; border-radius:10px; background:#0f6cbd; color:#fff; font-size:11px; }
+.xw365-folder:hover { background:#e8eef6; }
+.xw365-folder.is-active { background:#e1effb; color:#075a9e; font-weight:700; }
+.xw365-sidebar-account { display:grid; gap:6px; margin-top:auto; padding:14px 9px 12px; border-top:1px solid #dce2e9; }
+.xw365-sidebar-account > span { margin:0; }
+.xw365-sidebar-account strong { color:#334155; font-size:13px; }
+.xw365-sidebar-account small { overflow-wrap:anywhere; color:#64748b; font-size:11px; line-height:1.4; }
+.xw365-sidebar-footnote { margin:8px 9px 0; color:#94a3b8; font-size:11px; }
+.xw365-message-list { min-width:0; border-right:1px solid #dce2e9; background:#fff; }
+.xw365-list-heading { display:flex; align-items:center; justify-content:space-between; min-height:82px; padding:16px 18px; border-bottom:1px solid #e5eaf0; }
+.xw365-list-heading h2,.xw365-reading-heading h2 { margin:0 0 3px; color:#1e293b; font-size:20px; font-weight:650; }
+.xw365-list-heading span { color:#64748b; font-size:12px; }
+.xw365-list-heading > button,.xw365-reading-heading > button { display:grid; width:34px; height:34px; place-items:center; border:0; border-radius:4px; background:transparent; color:#526579; font-size:23px; }
+.xw365-list-heading > button:hover,.xw365-reading-heading > button:hover { background:#edf2f7; }
+.xw365-message-items { margin:0; padding:0; list-style:none; }
+.xw365-message-items li { border-bottom:1px solid #e9edf2; }
+.xw365-message-row { position:relative; display:grid; width:100%; gap:6px; padding:15px 18px; border:0; background:#fff; color:#334155; text-align:left; }
+.xw365-message-row:hover { background:#f6f9fc; }
+.xw365-message-row.is-selected { background:#eaf3fb; box-shadow:inset 3px 0 #0f6cbd; }
+.xw365-message-row-top { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.xw365-message-row-top strong { overflow:hidden; color:#1e293b; font-size:13px; text-overflow:ellipsis; white-space:nowrap; }
+.xw365-message-row-top time { flex-shrink:0; color:#718096; font-size:10px; }
+.xw365-message-subject { overflow:hidden; color:#26384a; font-size:13px; font-weight:650; text-overflow:ellipsis; white-space:nowrap; }
+.xw365-message-preview { display:-webkit-box; overflow:hidden; color:#64748b; font-size:12px; line-height:1.45; -webkit-box-orient:vertical; -webkit-line-clamp:2; }
+.xw365-unread-dot { position:absolute; top:19px; right:8px; width:7px; height:7px; border-radius:50%; background:#0f6cbd; }
+.xw365-reading-pane { min-width:0; background:#fff; }
+.xw365-reading-view,.xw365-compose-view { min-height:100%; padding:24px clamp(18px,3vw,38px); }
+.xw365-reading-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:15px; padding-bottom:19px; border-bottom:1px solid #e5eaf0; }
+.xw365-reading-heading > div > span { display:block; margin-bottom:6px; color:#64748b; font-size:10px; font-weight:800; letter-spacing:.1em; }
+.xw365-reading-heading h2 { overflow-wrap:anywhere; font-size:22px; }
+.xw365-message-meta { display:flex; align-items:flex-start; gap:13px; padding:22px 0; border-bottom:1px solid #edf0f4; }
+.xw365-sender-avatar { display:grid; flex:0 0 40px; width:40px; height:40px; place-items:center; border-radius:50%; background:#e1effb; color:#075a9e; font-size:17px; font-weight:700; }
+.xw365-message-meta-details { display:grid; min-width:0; flex:1; gap:3px; }
+.xw365-message-meta-details strong { color:#1e293b; font-size:14px; }
+.xw365-message-meta-details span { overflow-wrap:anywhere; color:#64748b; font-size:12px; }
+.xw365-message-meta time { color:#64748b; font-size:11px; text-align:right; }
+.xw365-message-body { padding:25px 0; color:#263445; font-size:15px; line-height:1.7; white-space:pre-wrap; overflow-wrap:anywhere; }
+.xw365-no-selection,.xw365-empty { display:grid; justify-items:center; align-content:center; min-height:300px; padding:30px 20px; color:#64748b; text-align:center; }
+.xw365-no-selection > span,.xw365-empty > span { margin-bottom:12px; color:#9aaabd; font-size:38px; }
+.xw365-no-selection h2,.xw365-empty strong { margin:0 0 7px; color:#475569; font-size:16px; }
+.xw365-no-selection p,.xw365-empty p { margin:0; color:#718096; font-size:13px; }
+.xw365-compose-view { padding-top:22px; }
+.xw365-compose-form { display:grid; gap:0; }
+.xw365-compose-field { position:relative; display:grid; grid-template-columns:75px minmax(0,1fr); align-items:center; gap:12px; padding:13px 0; border-bottom:1px solid #e7ebf0; }
+.xw365-compose-field > label { color:#526579; font-size:13px; font-weight:650; }
+.xw365-compose-field > input,.xw365-recipient-search input { width:100%; min-width:0; min-height:38px; padding:7px 9px; border:1px solid #cbd5e1; border-radius:3px; background:#fff; color:#1e293b; font-size:14px; }
+.xw365-compose-field input:focus,.xw365-recipient-search input:focus,.xw365-compose-body textarea:focus { outline:2px solid #0f6cbd; outline-offset:1px; }
+.xw365-recipient-search { display:flex; gap:7px; min-width:0; }
+.xw365-recipient-search button,.xw365-recipient-chip button { padding:7px 11px; border:1px solid #cbd5e1; border-radius:3px; background:#f8fafc; color:#075a9e; font-size:12px; font-weight:650; }
+.xw365-recipient-chip { grid-column:2; display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding-top:7px; color:#334155; font-size:12px; }
+.xw365-contact-results { grid-column:2; max-height:190px; overflow:auto; margin:8px 0 0; padding:0; border:1px solid #dbe2ea; list-style:none; }
+.xw365-contact-results button { display:grid; width:100%; gap:3px; padding:9px 11px; border:0; background:#fff; text-align:left; }
+.xw365-contact-results button:hover { background:#f1f6fb; }
+.xw365-contact-results strong { color:#263445; font-size:13px; }
+.xw365-contact-results span { color:#64748b; font-size:11px; }
+.xw365-compose-body { align-items:start; border:0; }
+.xw365-compose-body textarea { grid-column:1/-1; width:100%; min-height:260px; padding:12px; border:1px solid #cbd5e1; border-radius:3px; color:#263445; font-size:14px; line-height:1.6; resize:vertical; }
+.xw365-compose-body label { grid-column:1/-1; }
+.xw365-compose-actions { display:flex; align-items:center; gap:10px; padding-top:18px; }
+.xw365-cancel-button { min-height:40px; padding:8px 15px; border:1px solid #cbd5e1; border-radius:4px; background:#fff; color:#475569; font-size:13px; font-weight:650; }
+.xw365-cancel-button:hover { background:#f1f5f9; }
+.xw365-privacy-note { margin:18px 0 0; color:#718096; font-size:11px; line-height:1.5; }
+.xw365-login-card { max-width:440px; padding:34px; border:1px solid #dce2e9; border-top:4px solid #0f6cbd; border-radius:5px; box-shadow:0 8px 28px rgba(15,23,42,.08); }
+.xw365-login-brand { display:flex; align-items:center; gap:11px; margin-bottom:28px; }
+.xw365-login-brand > div { display:grid; gap:2px; }
+.xw365-login-brand strong { color:#1e293b; font-size:19px; }
+.xw365-login-brand > div > span { color:#64748b; font-size:12px; }
+.xw365-login-card h1 { margin:0 0 10px; color:#1e293b; font-size:28px; }
+.xw365-login-card > p { color:#64748b; font-size:14px; line-height:1.5; }
+.xw365-login-form { gap:8px; }
+.xw365-login-form input { border-radius:3px; }
+.xw365-login-form button { border-radius:4px; }
+@media(max-width:1050px) {
+ .xw365-workspace { grid-template-columns:160px minmax(230px,310px) minmax(0,1fr); }
+ .xw365-sidebar { padding-right:7px; padding-left:7px; }
+}
+@media(max-width:760px) {
+ .xw365-main { width:calc(100% - 20px); padding-top:14px; }
+ .xw365-workspace { grid-template-columns:125px minmax(0,1fr); min-height:560px; }
+ .xw365-sidebar { grid-row:1; padding:14px 5px; }
+ .xw365-message-list { grid-column:2; grid-row:1; border-right:0; }
+ .xw365-reading-pane { grid-column:1/-1; grid-row:2; min-height:300px; border-top:2px solid #dce2e9; }
+ .xw365-sidebar-account { display:none; }
+ .xw365-sidebar-footnote { display:none; }
+ .xw365-folder { gap:5px; padding:8px 5px; font-size:12px; }
+ .xw365-list-heading { min-height:68px; padding:12px; }
+ .xw365-message-row { padding:12px; }
+ .xw365-reading-view,.xw365-compose-view { padding:18px 14px; }
+ .xw365-toolbar { gap:12px; padding:9px; }
+ .xw365-toolbar-address strong { max-width:180px; }
+}
+@media(max-width:480px) {
+ .xw365-appbar { min-height:56px; padding:0 11px; }
+ .xw365-appbrand { gap:8px; font-size:16px; }
+ .xw365-brand-mark { width:29px; height:29px; font-size:19px; }
+ .xw365-account-name { display:none; }
+ .xw365-toolbar { align-items:flex-start; flex-direction:column; gap:8px; }
+ .xw365-workspace { grid-template-columns:1fr; }
+ .xw365-sidebar { display:flex; flex-direction:row; gap:5px; padding:7px; border-right:0; border-bottom:1px solid #dce2e9; }
+ .xw365-sidebar-heading,.xw365-sidebar-footnote { display:none; }
+ .xw365-folder { justify-content:center; flex:1; min-height:38px; }
+ .xw365-message-list { grid-column:1; grid-row:2; border-bottom:1px solid #dce2e9; }
+ .xw365-reading-pane { grid-column:1; grid-row:3; }
+ .xw365-compose-field { grid-template-columns:1fr; gap:6px; }
+ .xw365-recipient-chip,.xw365-contact-results { grid-column:1; }
+ .xw365-compose-body textarea { grid-column:1; }
+ .xw365-message-meta { flex-wrap:wrap; }
+ .xw365-message-meta time { width:100%; padding-left:53px; text-align:left; }
+}
