@@ -69,7 +69,7 @@ export function SiteHeader() {
   const staffLinks = [
     ...(has('hr.view','members.read','members.update') ? [['Members','/hr/members']] : []),
     ...(canSeeHornbill ? [['Hornbill dashboard','/hornbill']] : []),
-    ...(canManageAccess ? [['Permissions','/hornbill/permissions']] : []),
+
     ...(has('forms_documents.manage') ? [['Manage forms & documents','/forms-documents']] : []),
   ]
   const handleDropdownToggle = (event: React.SyntheticEvent<HTMLDetailsElement>) => {
