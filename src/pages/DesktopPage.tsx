@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { AppWindow, Folder, Mail, Power, Search, Settings, Wifi, Volume2 } from 'lucide-react'
 import XW365Page from './XW365Page'
 import { getMyProfile, getSession, hasXW365DesktopPassword, loginXW365Desktop, setXW365DesktopPassword } from '../lib/supabase'
@@ -27,7 +27,7 @@ export default function DesktopPage({ initialApp }: { initialApp?: AppId }) {
   useEffect(()=>{const timer=window.setInterval(()=>setClock(new Date()),30000);return()=>window.clearInterval(timer)},[])
   useEffect(()=>{let live=true;(async()=>{try{if(getSession()){const [profile,configured]=await Promise.all([getMyProfile(),hasXW365DesktopPassword()]);if(!live)return;setInternalEmail(profile?.internal_email||'');setHasDesktopPassword(configured);setSetupMode(!configured)}}catch{}finally{if(live)setAuthChecking(false)}})();return()=>{live=false}},[])
   useEffect(()=>{if(unlocked&&initialApp)setWindows([{id:initialApp,title:appDetails[initialApp].title,minimized:false,maximized:true}])},[unlocked,initialApp])
-  async function submitDesktopAuth(e:React.FormEvent){e.preventDefault();setAuthBusy(true);setAuthError('');try{if(setupMode){if(desktopPassword!==confirmPassword)throw new Error('The passwords do not match.');await setXW365DesktopPassword(desktopPassword);setHasDesktopPassword(true);setSetupMode(false);setDesktopPassword('');setConfirmPassword('');setUnlocked(true)}else{const ok=await loginXW365Desktop(internalEmail,desktopPassword);if(!ok)throw new Error('That internal email or desktop password is incorrect. Please try again.');setUnlocked(true);setDesktopPassword('')}}catch(error){setAuthError(error instanceof Error?error.message:'Desktop sign-in failed.')}finally{setAuthBusy(false)}}
+  async function submitDesktopAuth(e:FormEvent){e.preventDefault();setAuthBusy(true);setAuthError('');try{if(setupMode){if(desktopPassword!==confirmPassword)throw new Error('The passwords do not match.');await setXW365DesktopPassword(desktopPassword);setHasDesktopPassword(true);setSetupMode(false);setDesktopPassword('');setConfirmPassword('');setUnlocked(true)}else{const ok=await loginXW365Desktop(internalEmail,desktopPassword);if(!ok)throw new Error('That internal email or desktop password is incorrect. Please try again.');setUnlocked(true);setDesktopPassword('')}}catch(error){setAuthError(error instanceof Error?error.message:'Desktop sign-in failed.')}finally{setAuthBusy(false)}}
   function lockDesktop(){setUnlocked(false);setWindows([]);setStartOpen(false);setDesktopPassword('');setAuthError('')}
   function launch(id:AppId){setWindows(current=>current.some(w=>w.id===id)?current.map(w=>w.id===id?{...w,minimized:false}:w):[...current,{id,title:appDetails[id].title,minimized:false,maximized:true}]);setStartOpen(false);setSelected(null)}
   function close(id:AppId){setWindows(current=>current.filter(w=>w.id!==id))}
