@@ -269,7 +269,7 @@ export default function RecruitmentAdminPage() {
     </aside>
     <div className="admin-layout__main member-workspace__body">
       <header className="admin-topbar member-workspace__hero">
-        <div><p>WYRP ENGAGEATS</p><h1>Engageats</h1></div>
+        <div><p>WYRPC ENGAGEATS</p><h1>Engageats</h1></div>
         <div className="admin-topbar__actions">
           <div className="admin-topbar__primary-actions"><a href="/"><ArrowLeft size={15}/> Website</a></div>
           <div className="admin-topbar__icon-actions"><button className="admin-icon-button" aria-label="Refresh applications" onClick={() => void refresh()} disabled={busy}><RefreshCw size={17}/></button></div>
