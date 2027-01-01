@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { ArrowLeft, BookOpen, FileText, Folder, FolderPlus, LockKeyhole, Plus, Save, Trash2, X } from 'lucide-react'
 import {
   deleteCommunityLibraryFolder, deleteCommunityLibraryItem, getMemberProfileOptions, getMyPermissions, getSession, listCommunityLibraryFolders,
-  listCommunityLibraryItems, listCommunityLibrarySubmissions, listRanks, saveCommunityLibraryFolder, saveCommunityLibraryItem, submitCommunityLibraryForm,
+  listCommunityLibraryItems, listCommunityLibrarySubmissions, listMyCommunityUserGroupIds, listRanks, saveCommunityLibraryFolder, saveCommunityLibraryItem, submitCommunityLibraryForm,
   type CommunityLibraryField, type CommunityLibraryFolder, type CommunityLibraryItem, type CommunityLibrarySubmission, type CommunityRank, type MemberProfileOptions,
 } from '../lib/supabase'
 
@@ -40,6 +40,7 @@ export default function FormsDocumentsPage() {
   const [ranks, setRanks] = useState<CommunityRank[]>([])
   const [groups, setGroups] = useState<MemberProfileOptions>({ services: [], divisions: [], userGroups: [], trainingGroups: [] })
   const [canManage, setCanManage] = useState(false)
+  const [myUserGroupIds, setMyUserGroupIds] = useState<string[]>([])
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -57,16 +58,17 @@ export default function FormsDocumentsPage() {
   const [description, setDescription] = useState('')
   const [publishedUrl, setPublishedUrl] = useState('')
   const [audience, setAudience] = useState<Audience>(emptyAudience)
+  const [responseViewerGroupIds, setResponseViewerGroupIds] = useState<string[]>([])
   const [fields, setFields] = useState<CommunityLibraryField[]>([])
   const [answers, setAnswers] = useState<Record<string, string>>({})
   const [search, setSearch] = useState('')
 
   async function load() {
     const [permissionRows, folderRows, itemRows, rankRows, options] = await Promise.all([
-      getMyPermissions(), listCommunityLibraryFolders(), listCommunityLibraryItems(), listRanks(), getMemberProfileOptions(),
+      getMyPermissions(), listCommunityLibraryFolders(), listCommunityLibraryItems(), listRanks(), getMemberProfileOptions(), listMyCommunityUserGroupIds(),
     ])
     setCanManage(permissionRows.includes('forms_documents.manage') || permissionRows.includes('web.dev') || permissionRows.includes('super.admin'))
-    setFolders(folderRows); setItems(itemRows); setRanks(rankRows); setGroups(options)
+    setFolders(folderRows); setItems(itemRows); setRanks(rankRows); setGroups(options); setMyUserGroupIds(await listMyCommunityUserGroupIds())
   }
   useEffect(() => { if (!getSession()) { window.location.replace('/account'); return } load().catch(e => setError(e instanceof Error ? e.message : 'Could not load the library.')).finally(() => setLoading(false)) }, [])
 
@@ -74,12 +76,12 @@ export default function FormsDocumentsPage() {
   const currentFolder = folders.find(folder => folder.id === folderId) ?? null
 
   function openNewItem(type: 'form' | 'document') {
-    setEditingId(null); setItemType(type); setTitle(''); setDescription(''); setPublishedUrl(''); setAudience(emptyAudience); setFields(type === 'form' ? [newField()] : []); setItemEditor(true); setSelected(null)
+    setEditingId(null); setItemType(type); setTitle(''); setDescription(''); setPublishedUrl(''); setAudience(emptyAudience); setResponseViewerGroupIds([]); setFields(type === 'form' ? [newField()] : []); setItemEditor(true); setSelected(null)
   }
   function openEditItem(item: CommunityLibraryItem) {
     setEditingId(item.id); setItemType(item.item_type); setTitle(item.title); setDescription(item.description); setPublishedUrl(item.published_url ?? '')
     setAudience({ visibility: item.visibility, allowed_rank_ids: item.allowed_rank_ids ?? [], allowed_user_group_ids: item.allowed_user_group_ids ?? [], allowed_training_group_ids: item.allowed_training_group_ids ?? [] })
-    setFields(item.form_fields ?? []); setItemEditor(true); setSelected(null)
+    setResponseViewerGroupIds(item.response_viewer_user_group_ids ?? []); setFields(item.form_fields ?? []); setItemEditor(true); setSelected(null)
   }
   async function saveFolder(event: FormEvent) {
     event.preventDefault(); setBusy(true); setError(''); setNotice('')
@@ -94,7 +96,7 @@ export default function FormsDocumentsPage() {
         const url = new URL(publishedUrl)
         if (url.protocol !== 'https:' || url.hostname !== 'docs.google.com' || !/^\/document\/d\/.+\/pub\/?$/.test(url.pathname)) throw new Error('Enter a Google Docs Publish to web link ending in /pub.')
       }
-      await saveCommunityLibraryItem({ id: editingId ?? undefined, folder_id: folderId, item_type: itemType, title, description, published_url: itemType === 'document' ? publishedUrl : null, form_fields: fields, ...audience, is_published: true })
+      await saveCommunityLibraryItem({ id: editingId ?? undefined, folder_id: folderId, item_type: itemType, title, description, published_url: itemType === 'document' ? publishedUrl : null, form_fields: fields, response_viewer_user_group_ids: itemType === 'form' ? responseViewerGroupIds : [], ...audience, is_published: true })
       setItemEditor(false); await load(); setNotice(editingId ? 'Item updated.' : 'Item published.')
     } catch (e) { setError(e instanceof Error ? e.message : 'Could not save this item.') } finally { setBusy(false) }
   }
@@ -110,7 +112,7 @@ export default function FormsDocumentsPage() {
     try { await deleteCommunityLibraryFolder(folder.id); if (folderId === folder.id) setFolderId(null); await load(); setNotice('Folder deleted.') }
     catch (e) { setError(e instanceof Error ? e.message : 'Could not delete this folder.') } finally { setBusy(false) }
   }
-  async function openItem(item: CommunityLibraryItem) { setSelected(item); setAnswers({}); setError(''); setNotice(''); setResponses([]); if (canManage && item.item_type === 'form') { try { setResponses(await listCommunityLibrarySubmissions(item.id)) } catch (e) { setError(e instanceof Error ? e.message : 'Could not load form responses.') } } }
+  async function openItem(item: CommunityLibraryItem) { setSelected(item); setAnswers({}); setError(''); setNotice(''); setResponses([]); if (item.item_type === 'form' && (canManage || (item.response_viewer_user_group_ids ?? []).some(id => myUserGroupIds.includes(id)))) { try { setResponses(await listCommunityLibrarySubmissions(item.id)) } catch (e) { setError(e instanceof Error ? e.message : 'Could not load form responses.') } } }
   async function submitForm(event: FormEvent) {
     event.preventDefault(); if (!selected) return
     setBusy(true); setError(''); setNotice('')
@@ -157,12 +159,12 @@ export default function FormsDocumentsPage() {
                 {field.type === 'select' && <label className="text-sm font-bold md:col-span-3">Dropdown options, one per line<textarea value={(field.options ?? []).join('\n')} onChange={e => setFields(current => current.map(f => f.id === field.id ? {...f,options:e.target.value.split('\n').map(v=>v.trim()).filter(Boolean)} : f))} rows={3} className="mt-1 block w-full border border-slate-400 p-2 font-normal"/></label>}
               </div>)}
             </fieldset>}
-            <div><h4 className="mb-2 text-sm font-bold">Access settings</h4><AudienceEditor value={audience} onChange={setAudience} ranks={ranks} groups={groups}/></div>
+            <div><h4 className="mb-2 text-sm font-bold">Access settings</h4><AudienceEditor value={audience} onChange={setAudience} ranks={ranks} groups={groups}/></div>{itemType === "form" && <div className="border border-slate-200 bg-slate-50 p-4"><label className="block text-sm font-bold">Who can view submissions?</label><p className="mt-1 text-sm font-normal text-slate-600">Choose the User Groups allowed to read responses. These groups do not automatically get permission to edit the form or change its access settings. Form managers can always view submissions.</p><select multiple value={responseViewerGroupIds} onChange={e => setResponseViewerGroupIds(Array.from(e.target.selectedOptions, o => o.value))} className="mt-3 block min-h-32 w-full border border-slate-400 bg-white p-2 font-normal">{groups.userGroups.map(group => <option key={group.id} value={group.id}>{group.name}</option>)}</select><span className="mt-1 block text-xs font-normal text-slate-500">Use Ctrl (Windows) or Command (Mac) to select multiple groups. Leave empty to allow form managers only.</span></div>}
             <div className="flex flex-wrap gap-2"><button disabled={busy} className="inline-flex min-h-11 items-center gap-2 bg-sky-800 px-5 font-bold text-white"><Save size={16}/>{busy ? 'Saving…' : editingId ? 'Save changes' : 'Publish'}</button><button type="button" onClick={() => setItemEditor(false)} className="min-h-11 border border-slate-400 px-4 font-bold">Cancel</button></div>
           </form>}
           {selected && <article className="space-y-4 border border-slate-300 bg-white p-5">
             <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-widest text-sky-800">{selected.item_type === 'form' ? 'Community form' : 'Published document'}</p><h3 className="mt-1 text-2xl font-bold">{selected.title}</h3><p className="mt-2 text-slate-600">{selected.description}</p></div><div className="flex gap-2">{canManage && <><button type="button" onClick={() => openEditItem(selected)} className="min-h-9 border border-slate-400 px-3 text-sm font-bold">Edit</button><button type="button" onClick={() => void removeItem(selected)} className="min-h-9 border border-red-300 px-3 text-sm font-bold text-red-700">Delete</button></>}<button type="button" onClick={() => setSelected(null)} className="min-h-9 border border-slate-400 px-3 text-sm font-bold">Close</button></div></div>
-            {canManage && selected.item_type === 'form' && <section className="border-t border-slate-200 pt-4"><h4 className="font-bold">Responses ({responses.length})</h4>{responses.length ? <div className="mt-3 space-y-3">{responses.map(response => <details key={response.id} className="border border-slate-200 p-3"><summary className="cursor-pointer text-sm font-bold">Submitted {new Date(response.submitted_at).toLocaleString()} · {response.applicant_profile_id}</summary><dl className="mt-3 space-y-2">{selected.form_fields.map(field => <div key={field.id}><dt className="text-xs font-bold text-slate-600">{field.label}</dt><dd className="whitespace-pre-wrap text-sm">{response.answers[field.id] || '—'}</dd></div>)}</dl></details>)}</div> : <p className="mt-2 text-sm text-slate-500">No responses have been submitted yet.</p>}</section>}{selected.item_type === 'document' && selected.published_url ? <div className="overflow-hidden border border-slate-300"><iframe title={selected.title} src={selected.published_url + (selected.published_url.includes('?') ? '&' : '?') + 'embedded=true'} className="h-[75vh] min-h-[520px] w-full" loading="lazy" referrerPolicy="strict-origin-when-cross-origin"/><p className="border-t border-slate-200 p-3 text-sm"><a href={selected.published_url} target="_blank" rel="noreferrer" className="font-bold text-sky-800 underline">Open published document in a new tab</a></p></div> : selected.item_type === 'form' && <form onSubmit={submitForm} className="space-y-4">
+            {selected.item_type === 'form' && (canManage || (selected.response_viewer_user_group_ids ?? []).some(id => myUserGroupIds.includes(id))) && <section className="border-t border-slate-200 pt-4"><h4 className="font-bold">Responses ({responses.length})</h4>{responses.length ? <div className="mt-3 space-y-3">{responses.map(response => <details key={response.id} className="border border-slate-200 p-3"><summary className="cursor-pointer text-sm font-bold">Submitted {new Date(response.submitted_at).toLocaleString()} · {response.applicant_profile_id}</summary><dl className="mt-3 space-y-2">{selected.form_fields.map(field => <div key={field.id}><dt className="text-xs font-bold text-slate-600">{field.label}</dt><dd className="whitespace-pre-wrap text-sm">{response.answers[field.id] || '—'}</dd></div>)}</dl></details>)}</div> : <p className="mt-2 text-sm text-slate-500">No responses have been submitted yet.</p>}</section>}{selected.item_type === 'document' && selected.published_url ? <div className="overflow-hidden border border-slate-300"><iframe title={selected.title} src={selected.published_url + (selected.published_url.includes('?') ? '&' : '?') + 'embedded=true'} className="h-[75vh] min-h-[520px] w-full" loading="lazy" referrerPolicy="strict-origin-when-cross-origin"/><p className="border-t border-slate-200 p-3 text-sm"><a href={selected.published_url} target="_blank" rel="noreferrer" className="font-bold text-sky-800 underline">Open published document in a new tab</a></p></div> : selected.item_type === 'form' && <form onSubmit={submitForm} className="space-y-4">
               {selected.form_fields.map(field => <label key={field.id} className="block text-sm font-bold">{field.label}{field.required && <span className="text-red-700"> *</span>}{field.type === 'textarea' ? <textarea required={field.required} value={answers[field.id] ?? ''} onChange={e => setAnswers(current => ({...current,[field.id]:e.target.value}))} rows={4} className="mt-1 block w-full border border-slate-400 p-3 font-normal"/> : field.type === 'select' ? <select required={field.required} value={answers[field.id] ?? ''} onChange={e => setAnswers(current => ({...current,[field.id]:e.target.value}))} className="mt-1 block min-h-11 w-full border border-slate-400 bg-white px-3 font-normal"><option value="">Choose an answer</option>{(field.options ?? []).map(option => <option key={option} value={option}>{option}</option>)}</select> : <input required={field.required} value={answers[field.id] ?? ''} onChange={e => setAnswers(current => ({...current,[field.id]:e.target.value}))} className="mt-1 block min-h-11 w-full border border-slate-400 px-3 font-normal"/>}</label>)}
               <button disabled={busy} className="min-h-11 bg-sky-800 px-5 font-bold text-white">{busy ? 'Submitting…' : 'Submit form'}</button>
             </form>}
