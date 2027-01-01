@@ -181,11 +181,20 @@ export default function RecruitmentAdminPage() {
     if (!selected) return
     setBusy(true); setError(''); setNotice('')
     try {
+      if (next === 'interview') {
+        if (!interviewAt.trim()) throw new Error('Set the interview date and time before moving this application to interview.')
+        if (!interviewLocation.trim()) throw new Error('Set the interview location or meeting method before moving this application to interview.')
+        const scheduledAt = new Date(interviewAt)
+        if (Number.isNaN(scheduledAt.getTime()) || scheduledAt.getTime() <= Date.now()) {
+          throw new Error('Choose a valid future interview date and time.')
+        }
+        await scheduleRecruitmentInterview(selected.id, scheduledAt.toISOString(), interviewLocation, interviewDetails)
+      }
       await moveRecruitmentApplication(selected.id, next, transitionNote)
       setTransitionNote('')
       await load()
       await loadDetail(selected.id)
-      setNotice('Application moved to ' + stageLabels[next] + '.')
+      setNotice(next === 'interview' ? 'Interview details saved and application moved to interview.' : 'Application moved to ' + stageLabels[next] + '.')
     } catch (e) { setError(e instanceof Error ? e.message : 'Could not update application stage.') }
     finally { setBusy(false) }
   }
@@ -324,14 +333,14 @@ export default function RecruitmentAdminPage() {
                       {selected.stage === 'submitted' && canCot && <><button disabled={busy} onClick={() => void transition('cot_review')} className="wyrp-button">Start COT review</button><button disabled={busy} onClick={() => void transition('rejected')} className="wyrp-button wyrp-button--secondary">Reject</button></>}
                       {selected.stage === 'cot_review' && canCot && <><button disabled={busy} onClick={() => void transition('hr_review')} className="wyrp-button">Forward to HR</button><button disabled={busy} onClick={() => void transition('rejected')} className="wyrp-button wyrp-button--secondary">Reject</button></>}
                       {selected.stage === 'hr_review' && canHr && <><button disabled={busy} onClick={() => void transition('assessment')} className="wyrp-button">Send to assessment</button><button disabled={busy} onClick={() => void transition('rejected')} className="wyrp-button wyrp-button--secondary">Reject</button></>}
-                      {selected.stage === 'assessment' && canHr && <><button disabled={busy || !selectedAssessmentAnswers || assessmentAnsweredCount !== assessmentQuestionCount} onClick={() => void transition('interview')} className="wyrp-button">Move to interview</button><button disabled={busy} onClick={() => void transition('rejected')} className="wyrp-button wyrp-button--secondary">Reject</button></>}
+                      {selected.stage === 'assessment' && canHr && <><button disabled={busy || !selectedAssessmentAnswers || assessmentAnsweredCount !== assessmentQuestionCount || !interviewAt || !interviewLocation.trim()} onClick={() => void transition('interview')} className="wyrp-button">Save details & move to interview</button><button disabled={busy} onClick={() => void transition('rejected')} className="wyrp-button wyrp-button--secondary">Reject</button></>}
                       {selected.stage === 'interview' && canHr && <><button disabled={busy || !selected.interview_at} onClick={() => void decide('accepted')} className="wyrp-button">Accept application</button><button disabled={busy || !selected.interview_at} onClick={() => void decide('rejected')} className="wyrp-button wyrp-button--secondary">Reject</button></>}
                     </div>
                   </div>}
                 </section>
-                {selected.stage === 'interview' && canHr && <section className="border border-slate-300 bg-white p-5">
+                {(selected.stage === 'assessment' || selected.stage === 'interview') && canHr && <section className="border border-slate-300 bg-white p-5">
                   <h3>Interview scheduling</h3>
-                  <p className="mt-1 text-sm text-slate-600">Set or update the interview details. The applicant can see these details on their application page.</p>
+                  <p className="mt-1 text-sm text-slate-600">{selected.stage === 'assessment' ? 'Complete these details before moving the applicant to interview. They will become visible to the applicant when the stage changes.' : 'Update the interview details shown to the applicant.'}</p>
                   <div className="mt-4 grid gap-4 sm:grid-cols-2">
                     <label className="block text-sm font-bold">Date and time
                       <input type="datetime-local" required value={interviewAt} onChange={e => setInterviewAt(e.target.value)} className="mt-2 block w-full border border-slate-300 p-3 text-sm" disabled={busy}/>
