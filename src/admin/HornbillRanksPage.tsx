@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { ArrowLeft, Pencil, Plus, RefreshCw, Save, Trash2, X } from 'lucide-react'
+import { ArrowLeft, Pencil, RefreshCw, Save, Trash2, X } from 'lucide-react'
 import { deleteRank, getMyPermissions, getSession, listRanks, saveRank, type CommunityRank } from '../lib/supabase'
 
 type RankForm = {
