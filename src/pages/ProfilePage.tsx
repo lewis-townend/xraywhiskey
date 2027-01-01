@@ -92,7 +92,7 @@ export default function ProfilePage() {
   const userGroups = memberships?.userGroups.map(item => item.user_groups).filter(Boolean) ?? []
   const trainingGroups = memberships?.trainingGroups.map(item => item.training_groups).filter(Boolean) ?? []
   return <div className="wyrp-page page-enter profile-page"><main id="main-content" className="wyrp-main profile-main">
-    <nav className="wyrp-breadcrumb"><a href="/">Home</a> / <a href="/members">Community dashboard</a> / Profile</nav>
+    <nav className="wyrp-breadcrumb"><a href="/">Home</a> / <a href="/xw">Community dashboard</a> / Profile</nav>
     <header className="profile-hero"><div><p className="wyrp-caption">COMMUNITY ACCOUNT</p><h1>Your profile</h1><p className="wyrp-lead">Your personal details, community membership and account settings — all in one place.</p></div>{profile && <div className="profile-identity"><span className="profile-identity__eyebrow">COMMUNITY ACCOUNT</span><strong>{profile.display_name || [profile.first_name, profile.last_name].filter(Boolean).join(' ') || 'Member account'}</strong><span>{profile.ranks?.name || 'Non Member'}</span></div>}</header>
     {loading ? <p>Loading your profile…</p> : !profile ? <section className="wyrp-panel"><h2>Sign in required</h2><p>Sign in to access your profile and account information.</p><a className="wyrp-button" href="/account">Go to sign in</a></section> : <>
       {error && <p className="wyrp-alert" role="alert">{error}</p>}
