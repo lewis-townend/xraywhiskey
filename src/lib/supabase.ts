@@ -787,3 +787,14 @@ export async function sendXW365Message(recipientProfileId: string, ccProfileIds:
 export async function markXW365MessageRead(id: string): Promise<void> {
   await restRequest('rpc/xw365_mark_message_read', { method: 'POST', body: JSON.stringify({ target_message_id: id }) })
 }
+
+export type XW365Notification = {
+  id: string; message_id: string; notification_type: 'new_message';
+  title: string; message: string; created_at: string; read_at: string | null
+}
+export async function listMyXW365Notifications(): Promise<XW365Notification[]> {
+  return restRequest('rpc/list_my_xw365_notifications', { method: 'POST', body: '{}' })
+}
+export async function markXW365NotificationRead(id: string): Promise<boolean> {
+  return restRequest('rpc/mark_xw365_notification_read', { method: 'POST', body: JSON.stringify({ target_notification_id: id }) })
+}
