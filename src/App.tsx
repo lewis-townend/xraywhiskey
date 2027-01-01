@@ -24,7 +24,7 @@ export default function App() {
   const [news,setNews] = useState<NewsArticle[]>([])
   const signedIn = Boolean(getSession())
   const [nonMember,setNonMember] = useState(false)
-  const dashboardHref = signedIn ? (nonMember ? '/engageats' : '/xw') : '/account'
+  const dashboardHref = signedIn ? (nonMember ? '/engageats' : '/xw') : '/profile'
   const dashboardLabel = signedIn ? (nonMember ? 'Continue application' : 'Open dashboard') : 'Sign in'
   useEffect(() => {
     void getPublicDiscordInvites().then(v=>setInvite(v.public)).catch(()=>{})
