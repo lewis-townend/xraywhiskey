@@ -349,7 +349,7 @@ export type MemberProfile = {
   warrant_number?: string
   email?: string | null
   rank_id?: string | null
-  ranks?: { name: string; sort_id: number } | null
+  ranks?: { name: string; abbreviation?: string; sort_id: number } | null
 }
 export type PrivacyRequest = {
   id: string
