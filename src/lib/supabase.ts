@@ -104,7 +104,7 @@ export async function signOut() {
 export async function getMyProfile() {
   const session = getSession()
   if (!session?.access_token) return null
-  const rows = await restRequest('profiles?select=id,display_name,internal_email,rank_id,created_at,first_name,last_name,roblox_id,discord_id,service_id,division_id,last_online,civ_score,ranks(name,sort_id,description),services(name,abbreviation),divisions(name,abbreviation)&id=eq.' + session.user.id)
+  const rows = await restRequest('profiles?select=id,display_name,internal_email,force_number,warrant_number,rank_id,created_at,first_name,last_name,roblox_id,discord_id,service_id,division_id,last_online,civ_score,ranks(name,sort_id,description),services(name,abbreviation),divisions(name,abbreviation)&id=eq.' + session.user.id)
   return rows[0] ?? null
 }
 
@@ -343,6 +343,9 @@ export async function saveDiscordInvites(links: DiscordInvites) {
 export type MemberProfile = {
   id: string
   display_name: string
+  internal_email?: string | null
+  force_number?: number
+  warrant_number?: string
   email?: string | null
   rank_id?: string | null
   ranks?: { name: string; sort_id: number } | null
@@ -655,6 +658,7 @@ export async function updateHornbillServiceEmailEnding(serviceId: string, emailE
   abbreviation?: string
   service_id?: string | null
   service_name?: string | null
+  email_ending?: string | null
   member_count: number
 }
 export type HornbillOverview = {
@@ -676,7 +680,7 @@ export async function createHornbillOrganisationRecord(entity: 'services' | 'div
 }
 
 export async function listHrMembers(): Promise<CommunityMember[]> {
-  return restRequest('profiles?select=id,display_name,first_name,last_name,rank_id,created_at,last_online,ranks(name,sort_id),services(name),divisions(name)&order=display_name.asc')
+  return restRequest('profiles?select=id,display_name,first_name,last_name,force_number,warrant_number,internal_email,rank_id,created_at,last_online,ranks(name,sort_id),services(name),divisions(name)&order=display_name.asc')
 }
 
 export type CommunityLibraryFolder = {
