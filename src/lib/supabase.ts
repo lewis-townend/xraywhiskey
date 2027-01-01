@@ -743,6 +743,10 @@ export type OutstandingCommunityForm = { item_id: string; title: string; descrip
 export async function listMyOutstandingCommunityForms(): Promise<OutstandingCommunityForm[]> { return restRequest('rpc/list_my_outstanding_forms', { method: 'POST', body: '{}' }) }
 export async function claimCommunityLibraryForm(itemId: string): Promise<void> { await restRequest('rpc/claim_community_library_form', { method: 'POST', body: JSON.stringify({ target_item_id: itemId }) }) }
 
+export type CommunityFormNotification = { id:string; submission_id:string; notification_type:'new_submission'|'status_update'|'comment'; title:string; message:string; created_at:string; read_at:string|null }
+export async function listMyCommunityFormNotifications():Promise<CommunityFormNotification[]>{return restRequest('rpc/list_my_community_form_notifications',{method:'POST',body:'{}'})}
+export async function markCommunityFormNotificationRead(id:string):Promise<boolean>{return restRequest('rpc/mark_community_form_notification_read',{method:'POST',body:JSON.stringify({target_notification_id:id})})}
+
 export type CommunityFormSubmission = { id:string; item_id:string; title:string; description:string; form_fields:CommunityLibraryField[]; answers:Record<string,string>; submitted_at:string; status:'pending'|'in_progress'|'approved'|'rejected'; status_updated_at:string; can_update_status?:boolean; applicant_profile_id?:string; applicant_name?:string }
 export type CommunityFormComment = { id:string; author_profile_id:string; author_name:string; visibility:'public'|'hr_private'; comment:string; created_at:string }
 export async function listCommunityFormResponses():Promise<CommunityFormSubmission[]> { return restRequest('rpc/list_community_library_responses',{method:'POST',body:'{}'}) }
