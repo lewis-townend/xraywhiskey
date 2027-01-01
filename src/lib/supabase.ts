@@ -675,7 +675,7 @@ export type CommunityLibraryFolder = {
   id: string; name: string; parent_id: string | null; visibility: 'community' | 'restricted';
   allowed_rank_ids: string[]; allowed_user_group_ids: string[]; allowed_training_group_ids: string[];
 }
-export type CommunityLibraryField = { id: string; label: string; type: 'text' | 'textarea' | 'select'; required: boolean; options?: string[] }
+export type CommunityLibraryField = { id: string; label: string; type: 'text' | 'textarea' | 'select' | 'checkbox' | 'checklist'; required: boolean; options?: string[] }
 export type CommunityLibraryItem = {
   id: string; folder_id: string | null; item_type: 'form' | 'document'; title: string; description: string;
   visibility: 'community' | 'restricted'; allowed_rank_ids: string[]; allowed_user_group_ids: string[];
