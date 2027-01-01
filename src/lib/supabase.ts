@@ -719,3 +719,8 @@ export async function submitCommunityLibraryForm(itemId: string, answers: Record
 export async function listMyCommunityLibrarySubmissions(): Promise<Array<{ id: string; item_id: string; submitted_at: string }>> {
   return restRequest('community_library_submissions?select=id,item_id,submitted_at&order=submitted_at.desc')
 }
+
+export type CommunityLibrarySubmission = { id: string; applicant_profile_id: string; answers: Record<string, string>; submitted_at: string }
+export async function listCommunityLibrarySubmissions(itemId: string): Promise<CommunityLibrarySubmission[]> {
+  return restRequest('community_library_submissions?select=id,applicant_profile_id,answers,submitted_at&item_id=eq.' + itemId + '&order=submitted_at.desc')
+}
