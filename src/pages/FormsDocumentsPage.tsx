@@ -59,6 +59,7 @@ export default function FormsDocumentsPage() {
   const [publishedUrl, setPublishedUrl] = useState('')
   const [audience, setAudience] = useState<Audience>(emptyAudience)
   const [responseViewerGroupIds, setResponseViewerGroupIds] = useState<string[]>([])
+  const [responsibleGroupIds, setResponsibleGroupIds] = useState<string[]>([])
   const [fields, setFields] = useState<CommunityLibraryField[]>([])
   const [answers, setAnswers] = useState<Record<string, string>>({})
   const [search, setSearch] = useState('')
@@ -76,12 +77,12 @@ export default function FormsDocumentsPage() {
   const currentFolder = folders.find(folder => folder.id === folderId) ?? null
 
   function openNewItem(type: 'form' | 'document') {
-    setEditingId(null); setItemType(type); setTitle(''); setDescription(''); setPublishedUrl(''); setAudience(emptyAudience); setResponseViewerGroupIds([]); setFields(type === 'form' ? [newField()] : []); setItemEditor(true); setSelected(null)
+    setEditingId(null); setItemType(type); setTitle(''); setDescription(''); setPublishedUrl(''); setAudience(emptyAudience); setResponseViewerGroupIds([]); setResponsibleGroupIds([]); setFields(type === 'form' ? [newField()] : []); setItemEditor(true); setSelected(null)
   }
   function openEditItem(item: CommunityLibraryItem) {
     setEditingId(item.id); setItemType(item.item_type); setTitle(item.title); setDescription(item.description); setPublishedUrl(item.published_url ?? '')
     setAudience({ visibility: item.visibility, allowed_rank_ids: item.allowed_rank_ids ?? [], allowed_user_group_ids: item.allowed_user_group_ids ?? [], allowed_training_group_ids: item.allowed_training_group_ids ?? [] })
-    setResponseViewerGroupIds(item.response_viewer_user_group_ids ?? []); setFields(item.form_fields ?? []); setItemEditor(true); setSelected(null)
+    setResponseViewerGroupIds(item.response_viewer_user_group_ids ?? []); setResponsibleGroupIds(item.responsible_user_group_ids ?? []); setFields(item.form_fields ?? []); setItemEditor(true); setSelected(null)
   }
   async function saveFolder(event: FormEvent) {
     event.preventDefault(); setBusy(true); setError(''); setNotice('')
@@ -96,7 +97,7 @@ export default function FormsDocumentsPage() {
         const url = new URL(publishedUrl)
         if (url.protocol !== 'https:' || url.hostname !== 'docs.google.com' || !/^\/document\/d\/.+\/pub\/?$/.test(url.pathname)) throw new Error('Enter a Google Docs Publish to web link ending in /pub.')
       }
-      await saveCommunityLibraryItem({ id: editingId ?? undefined, folder_id: folderId, item_type: itemType, title, description, published_url: itemType === 'document' ? publishedUrl : null, form_fields: fields, response_viewer_user_group_ids: itemType === 'form' ? responseViewerGroupIds : [], ...audience, is_published: true })
+      await saveCommunityLibraryItem({ id: editingId ?? undefined, folder_id: folderId, item_type: itemType, title, description, published_url: itemType === 'document' ? publishedUrl : null, form_fields: fields, response_viewer_user_group_ids: itemType === 'form' ? responseViewerGroupIds : [], responsible_user_group_ids: itemType === 'form' ? responsibleGroupIds : [], ...audience, is_published: true })
       setItemEditor(false); await load(); setNotice(editingId ? 'Item updated.' : 'Item published.')
     } catch (e) { setError(e instanceof Error ? e.message : 'Could not save this item.') } finally { setBusy(false) }
   }
@@ -159,7 +160,7 @@ export default function FormsDocumentsPage() {
                 {(field.type === 'select' || field.type === 'checklist') && <label className="text-sm font-bold md:col-span-3">{field.type === 'checklist' ? 'Checklist options' : 'Dropdown options'}, one per line<textarea value={(field.options ?? []).join('\n')} onChange={e => setFields(current => current.map(f => f.id === field.id ? {...f,options:e.target.value.split('\n').map(v=>v.trim()).filter(Boolean)} : f))} rows={3} className="mt-1 block w-full border border-slate-400 p-2 font-normal"/></label>}
               </div>)}
             </fieldset>}
-            <div><h4 className="mb-2 text-sm font-bold">Access settings</h4><AudienceEditor value={audience} onChange={setAudience} ranks={ranks} groups={groups}/></div>{itemType === "form" && <div className="border border-slate-200 bg-slate-50 p-4"><label className="block text-sm font-bold">Who can view submissions?</label><p className="mt-1 text-sm font-normal text-slate-600">Choose the User Groups allowed to read responses. These groups do not automatically get permission to edit the form or change its access settings. Form managers can always view submissions.</p><select multiple value={responseViewerGroupIds} onChange={e => setResponseViewerGroupIds(Array.from(e.target.selectedOptions, o => o.value))} className="mt-3 block min-h-32 w-full border border-slate-400 bg-white p-2 font-normal">{groups.userGroups.map(group => <option key={group.id} value={group.id}>{group.name}</option>)}</select><span className="mt-1 block text-xs font-normal text-slate-500">Use Ctrl (Windows) or Command (Mac) to select multiple groups. Leave empty to allow form managers only.</span></div>}
+            <div><h4 className="mb-2 text-sm font-bold">Access settings</h4><AudienceEditor value={audience} onChange={setAudience} ranks={ranks} groups={groups}/></div>{itemType === "form" && <div className="border border-slate-200 bg-slate-50 p-4"><label className="block text-sm font-bold">Responsible User Groups</label><p className="mt-1 text-sm text-slate-600">Members of these groups will see this form in Outstanding Actions. Anyone in the group can claim an unassigned form; once claimed, it is shown only to its assignee.</p><select multiple value={responsibleGroupIds} onChange={e => setResponsibleGroupIds(Array.from(e.target.selectedOptions, o => o.value))} className="mt-3 block min-h-28 w-full border border-slate-400 bg-white p-2 font-normal">{groups.userGroups.map(group => <option key={group.id} value={group.id}>{group.name}</option>)}</select></div>}{itemType === "form" && <div className="border border-slate-200 bg-slate-50 p-4"><label className="block text-sm font-bold">Who can view submissions?</label><p className="mt-1 text-sm font-normal text-slate-600">Choose the User Groups allowed to read responses. These groups do not automatically get permission to edit the form or change its access settings. Form managers can always view submissions.</p><select multiple value={responseViewerGroupIds} onChange={e => setResponseViewerGroupIds(Array.from(e.target.selectedOptions, o => o.value))} className="mt-3 block min-h-32 w-full border border-slate-400 bg-white p-2 font-normal">{groups.userGroups.map(group => <option key={group.id} value={group.id}>{group.name}</option>)}</select><span className="mt-1 block text-xs font-normal text-slate-500">Use Ctrl (Windows) or Command (Mac) to select multiple groups. Leave empty to allow form managers only.</span></div>}
             <div className="flex flex-wrap gap-2"><button disabled={busy} className="inline-flex min-h-11 items-center gap-2 bg-sky-800 px-5 font-bold text-white"><Save size={16}/>{busy ? 'Saving…' : editingId ? 'Save changes' : 'Publish'}</button><button type="button" onClick={() => setItemEditor(false)} className="min-h-11 border border-slate-400 px-4 font-bold">Cancel</button></div>
           </form>}
           {selected && <article className="space-y-4 border border-slate-300 bg-white p-5">
