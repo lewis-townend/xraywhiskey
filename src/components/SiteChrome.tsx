@@ -72,9 +72,18 @@ export function SiteHeader() {
     ...(canManageAccess ? [['Permissions','/hornbill/permissions']] : []),
     ...(has('forms_documents.manage') ? [['Manage forms & documents','/forms-documents']] : []),
   ]
+  const handleDropdownToggle = (event: React.SyntheticEvent<HTMLDetailsElement>) => {
+    const current = event.currentTarget
+    if (!current.open) return
+    current.closest('header')?.querySelectorAll<HTMLDetailsElement>('details[open]').forEach(other => {
+      // Keep the opened menu's parent and any of its own nested menus open.
+      // Close unrelated top-level menus and sibling nested menus.
+      if (other !== current && !other.contains(current) && !current.contains(other)) other.open = false
+    })
+  }
   const closeMobile = () => setOpen(false)
-  const myWyrpDropdown = (mobile = false) => <details className={mobile ? undefined : 'wyrp-nav-dropdown'}><summary>My WYRP</summary>{mobile ? <><div className="wyrp-mobile-nav__submenu">{personalLinks.map(([name,url]) => <a key={url} href={url} target={url === '/xw365' ? '_blank' : undefined} rel={url === '/xw365' ? 'noopener noreferrer' : undefined} onClick={closeMobile}>{name}</a>)}</div><details className="wyrp-mobile-nav__nested"><summary>Forms</summary>{myFormsLinks.map(([name,url]) => <a key={url} href={url} onClick={closeMobile}>{name}</a>)}</details></> : <div className="wyrp-nav-dropdown__menu">{personalLinks.map(([name,url]) => <a key={url} href={url} target={url === '/xw365' ? '_blank' : undefined} rel={url === '/xw365' ? 'noopener noreferrer' : undefined}>{name}</a>)}<details className="wyrp-nav-dropdown__nested"><summary>Forms</summary><div className="wyrp-nav-dropdown__submenu">{myFormsLinks.map(([name,url]) => <a key={url} href={url}>{name}</a>)}</div></details></div>}</details>
-  const navDropdown = (label: string, items: string[][], mobile = false) => <details className={mobile ? undefined : 'wyrp-nav-dropdown'}><summary>{label}</summary>{!mobile && <div className="wyrp-nav-dropdown__menu">{items.map(([name,url]) => <a key={url} href={url}>{name}</a>)}</div>}{mobile && items.map(([name,url]) => <a key={url} href={url} onClick={closeMobile}>{name}</a>)}</details>
+  const myWyrpDropdown = (mobile = false) => <details onToggle={handleDropdownToggle} className={mobile ? undefined : 'wyrp-nav-dropdown'}><summary>My WYRP</summary>{mobile ? <><div className="wyrp-mobile-nav__submenu">{personalLinks.map(([name,url]) => <a key={url} href={url} target={url === '/xw365' ? '_blank' : undefined} rel={url === '/xw365' ? 'noopener noreferrer' : undefined} onClick={closeMobile}>{name}</a>)}</div><details onToggle={handleDropdownToggle} className="wyrp-mobile-nav__nested"><summary>Forms</summary>{myFormsLinks.map(([name,url]) => <a key={url} href={url} onClick={closeMobile}>{name}</a>)}</details></> : <div className="wyrp-nav-dropdown__menu">{personalLinks.map(([name,url]) => <a key={url} href={url} target={url === '/xw365' ? '_blank' : undefined} rel={url === '/xw365' ? 'noopener noreferrer' : undefined}>{name}</a>)}<details onToggle={handleDropdownToggle} className="wyrp-nav-dropdown__nested"><summary>Forms</summary><div className="wyrp-nav-dropdown__submenu">{myFormsLinks.map(([name,url]) => <a key={url} href={url}>{name}</a>)}</div></details></div>}</details>
+  const navDropdown = (label: string, items: string[][], mobile = false) => <details onToggle={handleDropdownToggle} className={mobile ? undefined : 'wyrp-nav-dropdown'}><summary>{label}</summary>{!mobile && <div className="wyrp-nav-dropdown__menu">{items.map(([name,url]) => <a key={url} href={url}>{name}</a>)}</div>}{mobile && items.map(([name,url]) => <a key={url} href={url} onClick={closeMobile}>{name}</a>)}</details>
   return <><header className="wyrp-header">
     <div className="wyrp-header__inner">
       <a className="wyrp-brand" href="/" aria-label="West Yorkshire Roleplay home"><img src={logo} alt=""/><span>WEST YORKSHIRE<small>ROLEPLAY</small></span></a>
