@@ -93,41 +93,60 @@ export default function XW365Page() {
   }
   const unread = messages.filter(item => mailbox === 'inbox' && !item.read_at).length
 
-  return <div className="wyrp-page page-enter xw365-page"><main id="main-content" className="wyrp-main">
+  return <div className="wyrp-page page-enter xw365-page"><main id="main-content" className="wyrp-main xw365-main">
     <nav className="wyrp-breadcrumb"><a href="/">Home</a> / <a href="/xw">My WYRP</a> / XW365</nav>
-    <header className="profile-hero"><p className="wyrp-caption">WEST YORKSHIRE ROLEPLAY · INTERNAL SERVICES</p><h1>XW365</h1><p className="wyrp-lead">Your private internal mailbox. Messages stay inside the WYRP website and can only be sent to registered XW365 addresses.</p></header>
     {!signedIn ? <section className="xw365-login-card">
-      <p className="wyrp-caption">XW365 INTERNAL MAIL</p><h2>Sign in to your mailbox</h2>
-      <p>Use your WYRP website account. Your fictional XW365 address is assigned automatically.</p>
+      <div className="xw365-login-brand"><span className="xw365-brand-mark">X</span><div><strong>XW365</strong><span>Internal mail</span></div></div>
+      <h1>Sign in</h1><p>Use your WYRP website account to open your internal mailbox.</p>
       {error && <p className="wyrp-alert" role="alert">{error}</p>}{notice && <p className="wyrp-alert" role="status">{notice}</p>}
       <form onSubmit={login} className="xw365-login-form">
-        <label htmlFor="xw365-login-email">WYRP sign-in email</label><input id="xw365-login-email" type="email" autoComplete="username" required value={loginEmail} onChange={e => setLoginEmail(e.target.value)}/>
+        <label htmlFor="xw365-login-email">Email address</label><input id="xw365-login-email" type="email" autoComplete="username" required value={loginEmail} onChange={e => setLoginEmail(e.target.value)}/>
         <label htmlFor="xw365-login-password">Password</label><input id="xw365-login-password" type="password" autoComplete="current-password" required value={loginPassword} onChange={e => setLoginPassword(e.target.value)}/>
         <button className="wyrp-button" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
       </form>
       <p className="text-sm">Need a WYRP account? <a href="/profile">Go to your profile</a>.</p>
-      <p className="text-xs text-slate-500">XW365 is fictional and website-only. No external email is sent or received.</p>
-    </section> : <>
-      {error && <p className="wyrp-alert" role="alert">{error}</p>}{notice && <p className="wyrp-alert wyrp-alert--success" role="status">{notice}</p>}
-      <section className="wyrp-panel">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div><p className="wyrp-caption">YOUR MAILBOX</p><h2 className="text-2xl font-bold">XW365 Mail</h2><p className="text-sm text-slate-600">Fictional address: <strong>{myAddress || 'Loading address…'}</strong></p><p className="text-sm">Signed in as <strong>{myName || 'WYRP Member'}</strong></p></div>
-          <div className="flex gap-2"><button className="wyrp-button wyrp-button--secondary" type="button" onClick={() => setAccountMenu(v => !v)}>Account ▾</button><button className="wyrp-button" type="button" onClick={() => { setComposing(true); setSelected(null); setError(''); setNotice(''); setRecipient(null); setContacts([]) }}>Compose message</button></div>
+      <p className="xw365-privacy-note">XW365 is fictional and website-only. No external email is sent or received.</p>
+    </section> : <div className="xw365-app">
+      <header className="xw365-appbar">
+        <div className="xw365-appbrand"><span className="xw365-brand-mark">X</span><strong>XW365</strong><span className="xw365-appbrand-divider">Mail</span></div>
+        <div className="xw365-appbar-account">
+          <span className="xw365-account-name">{myName || 'WYRP Member'}</span>
+          <button type="button" className="xw365-avatar" aria-label="Account options" aria-expanded={accountMenu} onClick={() => setAccountMenu(v => !v)}>{(myName || 'M').trim().charAt(0).toUpperCase()}</button>
+          {accountMenu && <div className="xw365-account-menu"><p><strong>{myName}</strong><br/><span>{myAddress}</span></p><button type="button" disabled={busy} onClick={() => void switchAccount()}>Sign out and switch account</button><a href="/profile">WYRP profile settings</a></div>}
         </div>
-        {accountMenu && <div className="xw365-account-menu"><p><strong>{myName}</strong><br/><span>{myAddress}</span></p><button type="button" disabled={busy} onClick={() => void switchAccount()}>Sign out and switch account</button><a href="/profile">WYRP profile settings</a></div>}
-        <div className="wyrp-button-row mt-5"><button type="button" className={mailbox === 'inbox' ? 'wyrp-button' : 'wyrp-button wyrp-button--secondary'} onClick={() => void changeMailbox('inbox')}>Inbox{mailbox === 'inbox' && unread ? ` (${unread} unread)` : ''}</button><button type="button" className={mailbox === 'sent' ? 'wyrp-button' : 'wyrp-button wyrp-button--secondary'} onClick={() => void changeMailbox('sent')}>Sent</button></div>
-      </section>
-      {composing ? <section className="wyrp-panel"><h2>New internal message</h2><p className="wyrp-hint">Recipients must be selected from the XW365 directory. External email addresses cannot be used.</p>
-        <form onSubmit={submitMessage}>
-          <div className="wyrp-form-group"><label className="wyrp-label" htmlFor="xw365-recipient">Find recipient by name or XW365 address</label><div className="flex flex-wrap gap-2"><input id="xw365-recipient" className="wyrp-input min-w-0 flex-1" value={recipientQuery} onChange={e => setRecipientQuery(e.target.value)} placeholder="Search the internal directory"/><button type="button" className="wyrp-button wyrp-button--secondary" disabled={busy} onClick={() => void searchRecipients()}>Search</button></div>
-            {recipient && <p className="mt-2 text-sm">To: <strong>{recipient.display_name}</strong> · {recipient.internal_email} <button type="button" className="underline" onClick={() => setRecipient(null)}>Change</button></p>}
-            {contacts.length > 0 && !recipient && <ul className="mt-2 divide-y border border-slate-200">{contacts.map(contact => <li key={contact.profile_id}><button type="button" className="w-full p-3 text-left hover:bg-slate-50" onClick={() => { setRecipient(contact); setContacts([]) }}><strong className="block">{contact.display_name}</strong><span className="text-sm text-slate-600">{contact.internal_email}</span></button></li>)}</ul>}
-          </div>
-          <div className="wyrp-form-group"><label className="wyrp-label" htmlFor="xw365-subject">Subject</label><input id="xw365-subject" className="wyrp-input" required maxLength={180} value={subject} onChange={e => setSubject(e.target.value)}/></div>
-          <div className="wyrp-form-group"><label className="wyrp-label" htmlFor="xw365-body">Message</label><textarea id="xw365-body" className="wyrp-textarea" required maxLength={20000} rows={9} value={body} onChange={e => setBody(e.target.value)}/></div>
-          <div className="wyrp-button-row"><button className="wyrp-button" disabled={busy || !recipient}>{busy ? 'Sending…' : 'Send message'}</button><button type="button" className="wyrp-button wyrp-button--secondary" onClick={() => setComposing(false)}>Cancel</button></div>
-        </form>
-      </section> : selected ? <section className="wyrp-panel"><button type="button" className="mb-4 underline" onClick={() => setSelected(null)}>← Back to {mailbox}</button><h2 className="text-2xl font-bold">{selected.subject}</h2><dl className="my-4 grid gap-2 text-sm"><div><dt className="inline font-bold">From: </dt><dd className="inline">{selected.sender_name} · {selected.sender_email}</dd></div><div><dt className="inline font-bold">To: </dt><dd className="inline">{selected.recipient_name} · {selected.recipient_email}</dd></div><div><dt className="inline font-bold">Sent: </dt><dd className="inline">{new Date(selected.sent_at).toLocaleString()}</dd></div></dl><div className="whitespace-pre-wrap border-t border-slate-200 pt-5">{selected.body}</div></section> : <section className="wyrp-panel"><h2>{mailbox === 'inbox' ? 'Inbox' : 'Sent messages'}</h2>{loading ? <p>Loading messages…</p> : messages.length ? <ul className="divide-y divide-slate-200">{messages.map(message => <li key={message.id}><button type="button" className="w-full p-4 text-left hover:bg-slate-50" onClick={() => void openMessage(message)}><div className="flex flex-wrap justify-between gap-2"><strong>{mailbox === 'inbox' ? message.sender_name : `To: ${message.recipient_name}`}</strong><span className="text-xs text-slate-500">{new Date(message.sent_at).toLocaleString()}</span></div><span className="mt-1 block text-sm">{message.subject}</span><span className="mt-1 block truncate text-xs text-slate-500">{message.body}</span>{mailbox === 'inbox' && !message.read_at && <span className="mt-2 inline-block text-xs font-bold">Unread</span>}</button></li>)}</ul> : <p className="py-6 text-slate-600">No messages in this folder yet.</p>}</section>}
-    </>}
+      </header>
+      <div className="xw365-toolbar">
+        <button type="button" className="xw365-compose-button" onClick={() => { setComposing(true); setSelected(null); setError(''); setNotice(''); setRecipient(null); setContacts([]) }}><span aria-hidden="true">✎</span> New message</button>
+        <div className="xw365-toolbar-address"><span>Signed in as</span><strong>{myAddress || 'Loading address…'}</strong></div>
+      </div>
+      {error && <p className="wyrp-alert" role="alert">{error}</p>}{notice && <p className="wyrp-alert wyrp-alert--success" role="status">{notice}</p>}
+      <div className="xw365-workspace">
+        <aside className="xw365-sidebar" aria-label="Mail folders">
+          <p className="xw365-sidebar-heading">FOLDERS</p>
+          <button type="button" className={mailbox === 'inbox' && !composing ? 'xw365-folder is-active' : 'xw365-folder'} onClick={() => void changeMailbox('inbox')}><span aria-hidden="true">▣</span> Inbox{mailbox === 'inbox' && unread > 0 && <b>{unread}</b>}</button>
+          <button type="button" className={mailbox === 'sent' && !composing ? 'xw365-folder is-active' : 'xw365-folder'} onClick={() => void changeMailbox('sent')}><span aria-hidden="true">↗</span> Sent items</button>
+          <div className="xw365-sidebar-account"><span>MAILBOX ACCOUNT</span><strong>{myName || 'WYRP Member'}</strong><small>{myAddress}</small></div>
+          <p className="xw365-sidebar-footnote">Internal WYRP mail only</p>
+        </aside>
+        <section className="xw365-message-list" aria-label={mailbox === 'inbox' ? 'Inbox messages' : 'Sent messages'}>
+          <div className="xw365-list-heading"><div><h2>{composing ? 'New message' : mailbox === 'inbox' ? 'Inbox' : 'Sent items'}</h2><span>{composing ? 'Compose an internal email' : messages.length + (messages.length === 1 ? ' message' : ' messages')}</span></div><button type="button" title="Refresh folder" aria-label="Refresh folder" onClick={() => void loadMessages()}>↻</button></div>
+          {loading && !composing ? <p className="xw365-empty">Loading messages…</p> : !composing && messages.length ? <ul className="xw365-message-items">{messages.map(message => <li key={message.id}><button type="button" className={selected?.id === message.id ? 'xw365-message-row is-selected' : 'xw365-message-row'} onClick={() => void openMessage(message)}><span className="xw365-message-row-top"><strong>{mailbox === 'inbox' ? message.sender_name : 'To: ' + message.recipient_name}</strong><time>{new Date(message.sent_at).toLocaleDateString()}</time></span><span className="xw365-message-subject">{message.subject || '(no subject)'}</span><span className="xw365-message-preview">{message.body}</span>{mailbox === 'inbox' && !message.read_at && <span className="xw365-unread-dot" aria-label="Unread"/>}</button></li>)}</ul> : !composing ? <div className="xw365-empty"><span aria-hidden="true">✉</span><strong>Your folder is empty</strong><p>Messages sent to this mailbox will appear here.</p></div> : <div className="xw365-empty xw365-compose-hint"><span aria-hidden="true">✎</span><strong>New internal message</strong><p>Choose a recipient and write your message.</p></div>}
+        </section>
+        <section className="xw365-reading-pane" aria-label="Message content">
+          {composing ? <div className="xw365-compose-view"><div className="xw365-reading-heading"><div><span>NEW MESSAGE</span><h2>Compose</h2></div><button type="button" aria-label="Close compose" onClick={() => setComposing(false)}>×</button></div>
+            <form onSubmit={submitMessage} className="xw365-compose-form">
+              <div className="xw365-compose-field"><label htmlFor="xw365-recipient">To</label><div className="xw365-recipient-search"><input id="xw365-recipient" value={recipientQuery} onChange={e => setRecipientQuery(e.target.value)} placeholder="Search name or internal email"/><button type="button" disabled={busy} onClick={() => void searchRecipients()}>Find</button></div>
+                {recipient && <div className="xw365-recipient-chip"><span>{recipient.display_name} · {recipient.internal_email}</span><button type="button" onClick={() => setRecipient(null)}>Change</button></div>}
+                {contacts.length > 0 && !recipient && <ul className="xw365-contact-results">{contacts.map(contact => <li key={contact.profile_id}><button type="button" onClick={() => { setRecipient(contact); setContacts([]) }}><strong>{contact.display_name}</strong><span>{contact.internal_email}</span></button></li>)}</ul>}
+              </div>
+              <div className="xw365-compose-field"><label htmlFor="xw365-subject">Subject</label><input id="xw365-subject" required maxLength={180} value={subject} onChange={e => setSubject(e.target.value)} placeholder="Add a subject"/></div>
+              <div className="xw365-compose-field xw365-compose-body"><label htmlFor="xw365-body">Message</label><textarea id="xw365-body" required maxLength={20000} rows={12} value={body} onChange={e => setBody(e.target.value)} placeholder="Write your message…"/></div>
+              <div className="xw365-compose-actions"><button className="xw365-send-button" disabled={busy || !recipient}>{busy ? 'Sending…' : 'Send'}</button><button type="button" className="xw365-cancel-button" onClick={() => setComposing(false)}>Discard</button></div>
+              <p className="xw365-privacy-note">Recipients must be selected from the internal XW365 directory. External email is not supported.</p>
+            </form>
+          </div> : selected ? <article className="xw365-reading-view"><div className="xw365-reading-heading"><div><span>MESSAGE</span><h2>{selected.subject || '(no subject)'}</h2></div><button type="button" aria-label="Back to message list" onClick={() => setSelected(null)}>×</button></div><div className="xw365-message-meta"><div className="xw365-sender-avatar">{(selected.sender_name || '?').charAt(0).toUpperCase()}</div><div className="xw365-message-meta-details"><strong>{selected.sender_name}</strong><span>{selected.sender_email}</span><span>To: {selected.recipient_name} · {selected.recipient_email}</span></div><time>{new Date(selected.sent_at).toLocaleString()}</time></div><div className="xw365-message-body">{selected.body}</div></article> : <div className="xw365-no-selection"><span aria-hidden="true">✉</span><h2>Select a message</h2><p>Choose an email from the list to read it here.</p></div>}
+        </section>
+      </div>
+    </div>}
   </main><SiteFooter/></div>
 }
