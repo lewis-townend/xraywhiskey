@@ -1246,3 +1246,110 @@ a:has(> svg) > svg {
 .wy-lockscreen-error{margin:4px 0 0!important;color:#fecaca!important;font-size:12px!important}
 .wy-lockscreen-note{margin:16px 0 0!important;padding-top:14px;border-top:1px solid rgba(255,255,255,.14);font-size:11px!important}
 .wy-lockscreen-footer{position:absolute;bottom:18px;color:rgba(225,237,250,.65);font-size:10px;letter-spacing:.06em}
+
+
+/* Refined, more compact WYRPC laptop and desktop sign-in */
+.wy-laptop-stage{
+ min-height:calc(100svh - 72px);
+ padding:clamp(22px,3.2vw,42px) 4vw clamp(34px,4vw,54px);
+ background:
+  radial-gradient(ellipse at 50% 52%,rgba(255,255,255,.9) 0%,rgba(224,234,243,.7) 32%,transparent 67%),
+  linear-gradient(135deg,#d8e2eb 0%,#b8c7d4 48%,#899eaf 100%);
+}
+.wy-laptop{
+ width:min(1180px,84vw);
+ filter:drop-shadow(0 22px 26px rgba(16,35,52,.24));
+}
+.wy-laptop-screen{
+ max-height:min(70vh,690px);
+ padding:clamp(8px,.9vw,12px);
+ border-radius:20px 20px 6px 6px;
+ background:linear-gradient(145deg,#303a44 0%,#0b1118 28%,#1d2731 72%,#070b10 100%);
+ box-shadow:inset 0 1px 0 #ffffff65,inset 0 -2px 5px #000,0 0 0 1px #121b24;
+}
+.wy-laptop-screen:before{
+ top:5px;width:6px;height:6px;
+ background:radial-gradient(circle at 35% 30%,#263e55,#05080c 70%);
+ box-shadow:0 0 0 1px #65717d,0 0 5px #000;
+}
+.wy-laptop-base{
+ width:110%;height:17px;
+ background:linear-gradient(180deg,#d5dce2 0%,#9ba8b3 26%,#687783 65%,#303b45 100%);
+ box-shadow:inset 0 2px 2px #ffffffc9,inset 0 -2px 3px #0007,0 4px 8px #1b2b3a38;
+}
+.wy-laptop-notch{width:12%;height:5px;background:linear-gradient(180deg,#7f8b95,#c0c8ce)}
+.wy-desktop-lockscreen{
+ padding:clamp(18px,3vw,34px);
+ background:
+  radial-gradient(ellipse at 50% 46%,rgba(49,112,170,.5),transparent 42%),
+  radial-gradient(ellipse at 82% 12%,rgba(56,133,174,.2),transparent 35%),
+  linear-gradient(145deg,#061326 0%,#0b2441 48%,#07162a 100%);
+}
+.wy-desktop-lockscreen:before,.wy-desktop-lockscreen:after{
+ content:"";position:absolute;pointer-events:none;border:1px solid rgba(176,215,243,.08);border-radius:50%;
+ width:min(56vw,650px);aspect-ratio:1;right:-20%;top:-65%;
+}
+.wy-desktop-lockscreen:after{width:min(42vw,490px);right:auto;left:-23%;top:55%;border-color:rgba(176,215,243,.06)}
+.wy-lockscreen-brand{top:clamp(14px,2.3vw,26px);left:clamp(16px,2.8vw,32px);gap:9px;font-size:13px;color:#f4f8fc}
+.wy-lockscreen-mark{width:32px;height:32px;border-radius:9px;font-size:19px;box-shadow:0 5px 18px #0003}
+.wy-lockscreen-card{
+ position:relative;z-index:1;width:min(100%,350px);padding:clamp(18px,2.5vw,25px);
+ border:1px solid rgba(205,229,248,.2);border-radius:15px;
+ background:linear-gradient(155deg,rgba(13,35,59,.88),rgba(5,19,36,.82));
+ box-shadow:0 18px 55px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.08);
+ backdrop-filter:blur(20px);
+}
+.wy-lockscreen-avatar{
+ width:54px;height:54px;margin-bottom:12px;
+ border:2px solid rgba(255,255,255,.7);
+ background:linear-gradient(145deg,#f2f8ff,#a9c8e3);
+ box-shadow:0 7px 22px #0003;font-size:24px;
+}
+.wy-lockscreen-eyebrow{font-size:9px;letter-spacing:.19em}
+.wy-lockscreen-card h1{margin:7px 0 8px;font-size:clamp(21px,2.4vw,26px);letter-spacing:-.035em}
+.wy-lockscreen-card>p{margin-bottom:14px;font-size:12px;line-height:1.5}
+.wy-lockscreen-form{gap:6px}
+.wy-lockscreen-form label{margin-top:4px;font-size:11px}
+.wy-lockscreen-form input{min-height:38px;padding:8px 11px;border-radius:7px;font-size:13px;box-shadow:inset 0 1px 2px #172b3b12}
+.wy-lockscreen-form input:focus{outline:2px solid #8fcaff;outline-offset:2px}
+.wy-lockscreen-form button{min-height:40px;margin-top:8px;border-radius:7px;background:linear-gradient(180deg,#f0f7ff,#c9e2f7);box-shadow:0 3px 0 #7fa7c8;color:#123657;font-size:13px;transition:filter .15s,transform .15s}
+.wy-lockscreen-form button:hover:not(:disabled){filter:brightness(1.06);transform:translateY(-1px)}
+.wy-lockscreen-note{margin-top:12px!important;padding-top:11px;font-size:10px!important}
+.wy-lockscreen-note a{color:#a9d7ff}
+.wy-lockscreen-footer{bottom:12px;font-size:9px;letter-spacing:.1em}
+.wy-desktop{font-size:14px}
+.wy-desktop-welcome{left:clamp(120px,16vw,230px);top:clamp(75px,20vh,165px);max-width:400px}
+.wy-desktop-welcome h1{font-size:clamp(28px,3.3vw,42px)}
+.wy-desktop-welcome p{font-size:14px}
+.wy-desktop-shortcuts{top:16px;left:13px;gap:6px}
+.wy-desktop-shortcut{min-height:76px;font-size:11px}
+.wy-shortcut-icon{width:37px;height:37px}
+.wy-taskbar{height:48px}
+.wy-taskbar button{min-width:37px;height:37px}
+.wy-taskbar-search{width:138px}
+.wy-start-menu{bottom:58px;width:min(470px,calc(100% - 24px));padding:18px}
+.wy-start-footer{margin:18px -18px -18px;padding:10px 18px}
+.wy-app-window{inset:18px 22px 58px}
+.wy-app-window.is-maximized{inset:0 0 48px}
+@media(max-width:760px){
+ .wy-laptop-stage{min-height:calc(100svh - 72px);padding:18px 3vw 38px}
+ .wy-laptop{width:94vw}
+ .wy-laptop-screen{aspect-ratio:10/9;max-height:calc(100svh - 155px);padding:7px}
+ .wy-laptop-base{height:12px}
+ .wy-lockscreen-card{width:min(100%,330px);padding:17px}
+ .wy-lockscreen-brand{top:12px;left:13px;font-size:11px}
+ .wy-lockscreen-mark{width:27px;height:27px;font-size:16px}
+ .wy-lockscreen-footer{bottom:8px;font-size:8px}
+ .wy-desktop-welcome{top:112px;left:112px;right:14px}
+ .wy-desktop-welcome h1{font-size:27px}
+ .wy-taskbar{height:44px}
+ .wy-app-window,.wy-app-window.is-maximized{inset:0 0 44px}
+ .wy-start-menu{bottom:52px}
+}
+@media(max-width:420px){
+ .wy-laptop-screen{aspect-ratio:9/10;max-height:calc(100svh - 150px)}
+ .wy-lockscreen-card{padding:14px}
+ .wy-lockscreen-card>p{font-size:11px}
+ .wy-lockscreen-form input{min-height:35px}
+ .wy-lockscreen-form button{min-height:37px}
+}
