@@ -59,7 +59,7 @@ function RouteAccess({ route, children }: { route: string; children: React.React
     if (!getSession()) { setChecking(false); return }
     getMyProfile().then(profile => {
       const nonMember = !profile || String(profile.ranks?.name ?? 'Non Member').toLowerCase() === 'non member'
-      const allowed = ['/', '/account', '/engageats', '/my-applications', '/my-forms']
+      const allowed = ['/', '/account', '/profile', '/engageats', '/my-applications', '/my-forms', '/news', '/discord']
       setRestricted(nonMember && !allowed.includes(route))
     }).catch(() => setRestricted(true)).finally(() => setChecking(false))
   }, [route])
