@@ -587,6 +587,9 @@ export async function submitRecruitmentAssessment(id: string, answers: Record<st
 export async function listRecruitmentApplications(): Promise<RecruitmentApplication[]> {
   return restRequest('rpc/list_recruitment_applications', { method: 'POST', body: '{}' })
 }
+export async function deleteRecruitmentApplication(id: string): Promise<void> {
+  await restRequest('rpc/delete_recruitment_application', { method: 'POST', body: JSON.stringify({ target_application_id: id }) })
+}
 export async function scheduleRecruitmentInterview(id: string, scheduledAt: string, location: string, details: string) {
   return restRequest('rpc/schedule_recruitment_interview', {
     method: 'POST',
@@ -762,6 +765,7 @@ export type CommunityFormSubmission = { id:string; item_id:string; title:string;
 export type CommunityFormComment = { id:string; author_profile_id:string; author_name:string; visibility:'public'|'hr_private'; comment:string; created_at:string }
 export async function listCommunityFormResponses():Promise<CommunityFormSubmission[]> { return restRequest('rpc/list_community_library_responses',{method:'POST',body:'{}'}) }
 export async function updateCommunityFormResponseStatus(id:string,status:CommunityFormSubmission['status']):Promise<void>{ await restRequest('rpc/update_community_library_submission_status',{method:'POST',body:JSON.stringify({target_submission_id:id,new_status:status})}) }
+export async function deleteCommunityFormSubmission(id:string):Promise<void>{ await restRequest('rpc/delete_community_library_submission',{method:'POST',body:JSON.stringify({target_submission_id:id})}) }
 export async function listCommunityFormComments(id:string):Promise<CommunityFormComment[]>{return restRequest('rpc/list_community_library_submission_comments',{method:'POST',body:JSON.stringify({target_submission_id:id})})}
 export async function addCommunityFormComment(id:string,comment:string,visibility:'public'|'hr_private'='public'):Promise<void>{await restRequest('rpc/add_community_library_submission_comment',{method:'POST',body:JSON.stringify({target_submission_id:id,comment_text:comment,comment_visibility:visibility})})}
 
