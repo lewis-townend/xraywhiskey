@@ -813,6 +813,18 @@ export async function listXW365Drafts(): Promise<Array<{id:string;recipient_prof
 export async function deleteXW365Draft(id:string): Promise<void> {
   await restRequest('xw365_drafts?id=eq.'+id,{method:'DELETE',headers:{Prefer:'return=minimal'}})
 }
+export async function previewXW365Attachment(file:XW365Attachment): Promise<void> {
+  if (!file.content_type.startsWith('image/') && file.content_type !== 'application/pdf') throw new Error('Preview is available for images and PDF files.')
+  const tab = window.open('about:blank', '_blank')
+  if (!tab) throw new Error('Allow pop-ups to preview this attachment.')
+  try {
+    const session=await getValidSession(), {url,key}=config()
+    const response=await fetch(url+'/storage/v1/object/authenticated/xw365-attachments/'+file.storage_path.split('/').map(encodeURIComponent).join('/'),{headers:{apikey:key,Authorization:'Bearer '+session.access_token}})
+    if(!response.ok) throw new Error('Could not preview attachment.')
+    const blob=await response.blob(), objectUrl=URL.createObjectURL(blob)
+    tab.location.href=objectUrl
+  } catch(error) { tab.close(); throw error }
+}
 export async function downloadXW365Attachment(file:XW365Attachment): Promise<void> {
   const session=await getValidSession(), {url,key}=config()
   const response=await fetch(url+'/storage/v1/object/authenticated/xw365-attachments/'+file.storage_path.split('/').map(encodeURIComponent).join('/'),{headers:{apikey:key,Authorization:'Bearer '+session.access_token}})
