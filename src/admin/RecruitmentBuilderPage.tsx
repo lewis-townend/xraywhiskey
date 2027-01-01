@@ -5,7 +5,7 @@ import type { RecruitmentFormConfig,RecruitmentFormPage,RecruitmentQuestion,Recr
 import BackToTop from '../components/BackToTop'
 
 const slug=(value:string)=>value.toLowerCase().trim().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'')||'new_item'
-const blankQuestion=(index:number):RecruitmentQuestion=>({id:'question_'+index,label:'New question',type:'textarea',required:true})
+const blankQuestion=(pageId:string,index:number):RecruitmentQuestion=>({id:slug(pageId+'_question_'+index),label:'New question',type:'textarea',required:true})
 export default function RecruitmentBuilderPage(){
  const [config,setConfig]=useState<RecruitmentFormConfig|null>(null)
  const [selectedPage,setSelectedPage]=useState('')
@@ -52,7 +52,7 @@ export default function RecruitmentBuilderPage(){
  }
  function addQuestion(){
   if(!page)return
-  updatePage({questions:[...page.questions,blankQuestion(page.questions.length+1)]})
+  updatePage({questions:[...page.questions,blankQuestion(page.id,page.questions.length+1)]})
  }
  function addService(){
   if(!config)return
@@ -62,7 +62,7 @@ export default function RecruitmentBuilderPage(){
  }
  function addRole(){
   if(!service)return
-  updateService({roles:[...service.roles,{id:'role_'+(service.roles.length+1),name:'New role'}]})
+  updateService({roles:[...service.roles,{id:slug(service.id+'_role_'+(service.roles.length+1)),name:'New role'}]})
  }
  if(loading)return <main className="wyrp-page member-workspace"><div className="member-workspace__content">Loading recruitment builder…</div></main>
  return <main className="wyrp-page page-enter member-workspace">
