@@ -15,6 +15,7 @@ import RecruitmentBuilderPage from './admin/RecruitmentBuilderPage'
 import NewsPage from './pages/NewsPage'
 import ProfilePage from './pages/ProfilePage'
 import FormsDocumentsPage from './pages/FormsDocumentsPage'
+import CommunityFormSubmissionsPage from './pages/CommunityFormSubmissionsPage'
 import BackToTop from './components/BackToTop'
 import { SiteHeader } from './components/SiteChrome'
 import { getMyProfile, getSession } from './lib/supabase'
@@ -37,6 +38,8 @@ const pageNames: Record<string, string> = {
   '/engageats': 'Engageats',
   '/my-applications': 'My Applications',
   '/forms-documents': 'Forms & Documents',
+  '/my-forms': 'My Submitted Forms',
+  '/form-responses': 'Form Responses',
   '/hr/engageats': 'Engageats',
   '/hr/members': 'HR Members',
 }
@@ -56,7 +59,7 @@ function RouteAccess({ route, children }: { route: string; children: React.React
     if (!getSession()) { setChecking(false); return }
     getMyProfile().then(profile => {
       const nonMember = !profile || String(profile.ranks?.name ?? 'Non Member').toLowerCase() === 'non member'
-      const allowed = ['/', '/account', '/engageats', '/my-applications']
+      const allowed = ['/', '/account', '/engageats', '/my-applications', '/my-forms']
       setRestricted(nonMember && !allowed.includes(route))
     }).catch(() => setRestricted(true)).finally(() => setChecking(false))
   }, [route])
@@ -70,7 +73,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <>
       <SiteHeader />
-      <RouteAccess route={route}>{route === '/account' ? <AccountPage /> : route === '/profile' ? <ProfilePage /> : route === '/hornbill/recruitment' ? <RecruitmentBuilderPage /> : route === '/my-applications' ? <MyApplicationsPage /> : route === '/forms-documents' ? <FormsDocumentsPage /> : route === '/hornbill/news' ? <NewsAdminPage /> : route === '/hornbill/permissions' ? <PermissionAdminPage /> : route === '/hr/engageats' ? <RecruitmentAdminPage /> : route === '/hr/members' ? <HrMembersPage /> : route === '/hornbill' ? <HornbillDashboard /> : route === '/discord' ? <DiscordPage /> : route === '/engageats' ? <StagedApplyPage /> : route === '/xw' ? <MemberDashboard /> : route === '/news' ? <NewsPage /> : <App />}</RouteAccess>
+      <RouteAccess route={route}>{route === '/account' ? <AccountPage /> : route === '/profile' ? <ProfilePage /> : route === '/hornbill/recruitment' ? <RecruitmentBuilderPage /> : route === '/my-applications' ? <MyApplicationsPage /> : route === '/forms-documents' ? <FormsDocumentsPage /> : route === '/my-forms' || route === '/form-responses' ? <CommunityFormSubmissionsPage /> : route === '/hornbill/news' ? <NewsAdminPage /> : route === '/hornbill/permissions' ? <PermissionAdminPage /> : route === '/hr/engageats' ? <RecruitmentAdminPage /> : route === '/hr/members' ? <HrMembersPage /> : route === '/hornbill' ? <HornbillDashboard /> : route === '/discord' ? <DiscordPage /> : route === '/engageats' ? <StagedApplyPage /> : route === '/xw' ? <MemberDashboard /> : route === '/news' ? <NewsPage /> : <App />}</RouteAccess>
       <BackToTop />
     </>
   </React.StrictMode>,
