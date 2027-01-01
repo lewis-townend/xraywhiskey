@@ -59,7 +59,7 @@ export default function App() {
         <div className="wyrp-main wyrp-main--wide">
           <p className="wyrp-caption">COMMUNITY MANAGEMENT</p><h2>Tools for running the community</h2>
           <div className="wyrp-grid wyrp-grid--three">{features.map(([Icon,title,desc])=><article className="wyrp-panel" key={String(title)}><div className="wyrp-panel__heading"><Icon size={26} aria-hidden="true"/><h3>{String(title)}</h3></div><p>{String(desc)}</p></article>)}</div>
-          <div className="home-member-workspace-wrap"><a className="wyrp-button wyrp-button--secondary home-member-workspace" href="/members">Member dashboard and sign in <ArrowRight size={18} aria-hidden="true"/></a></div>
+          <div className="home-member-workspace-wrap"><a className="wyrp-button wyrp-button--secondary home-member-workspace" href="/xw">Member dashboard and sign in <ArrowRight size={18} aria-hidden="true"/></a></div>
         </div>
       </section>
       <section className="wyrp-section">
