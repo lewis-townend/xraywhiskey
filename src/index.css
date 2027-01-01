@@ -1623,3 +1623,6 @@ a:has(> svg) > svg {
 .hornbill-division-list span{color:#718395;font-size:11px}
 .hornbill-management-panel a,.hornbill-management-panel button,.hornbill-masthead a{text-decoration:none!important}
 @media(max-width:640px){.hornbill-selected-service{grid-template-columns:1fr}.hornbill-service-divisions{padding:14px 0 0;border-left:0;border-top:1px solid #d9e3eb}.hornbill-panel-heading{align-items:flex-start;flex-direction:column}.hornbill-division-list article{flex-direction:column}}
+
+.member-workspace > .member-workspace__content a{text-decoration:none!important}
+.member-workspace > .member-workspace__content a:hover{text-decoration:none!important}
