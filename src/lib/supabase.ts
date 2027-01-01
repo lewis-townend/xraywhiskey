@@ -108,15 +108,6 @@ export async function getMyProfile() {
   return rows[0] ?? null
 }
 
-export async function getMyAccountEmail(): Promise<string> {
-  const session = await getValidSession()
-  const { url, key } = config()
-  const response = await fetch(url + '/auth/v1/user', { headers: { apikey: key, Authorization: 'Bearer ' + session.access_token } })
-  const data = await response.json().catch(() => ({}))
-  if (!response.ok) throw new Error('Account details could not be verified. Please sign in again.')
-  return String(data.email ?? session.user.email ?? '')
-}
-
 export async function confirmMyPassword(password: string): Promise<string> {
   const email = getSession()?.user.email
   if (!email) throw new Error('Your account email is unavailable. Please sign in again.')
