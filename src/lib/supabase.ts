@@ -735,8 +735,8 @@ export async function listCommunityLibrarySubmissions(itemId: string): Promise<C
 export async function listMyCommunityUserGroupIds(): Promise<string[]> {
   const userId = getSession()?.user.id
   if (!userId) return []
-  const rows = await restRequest<Array<{ user_group_id: string }>>('profile_user_groups?select=user_group_id&profile_id=eq.' + userId)
-  return rows.map(row => row.user_group_id)
+  const rows = await restRequest('profile_user_groups?select=user_group_id&profile_id=eq.' + userId) as Array<{ user_group_id: string }>
+  return rows.map((row: { user_group_id: string }) => row.user_group_id)
 }
 
 export type OutstandingCommunityForm = { item_id: string; title: string; description: string; assigned_profile_id: string | null; assigned_name: string | null; is_assigned_to_me: boolean }
