@@ -1,3 +1,4 @@
+-- XW365 Mail: Outlook-inspired compact desktop client.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
@@ -5,457 +6,322 @@ local TweenService = game:GetService("TweenService")
 local player = Players.LocalPlayer
 local remote = ReplicatedStorage:WaitForChild("XW365MailRequest")
 
-local palette = {
-	desktopTop = Color3.fromRGB(23, 39, 67),
-	desktopBottom = Color3.fromRGB(70, 101, 143),
-	taskbar = Color3.fromRGB(20, 27, 40),
-	window = Color3.fromRGB(248, 249, 252),
-	titlebar = Color3.fromRGB(237, 240, 246),
-	sidebar = Color3.fromRGB(242, 244, 248),
-	text = Color3.fromRGB(35, 45, 62),
-	muted = Color3.fromRGB(105, 115, 130),
-	accent = Color3.fromRGB(55, 94, 151),
-	row = Color3.fromRGB(246, 248, 251),
-	border = Color3.fromRGB(224, 229, 237),
+local C = {
+	blue = Color3.fromRGB(0, 103, 192),
+	blueDark = Color3.fromRGB(0, 84, 155),
+	ink = Color3.fromRGB(32, 31, 30),
+	muted = Color3.fromRGB(96, 94, 92),
+	line = Color3.fromRGB(225, 223, 221),
+	canvas = Color3.fromRGB(255, 255, 255),
+	soft = Color3.fromRGB(250, 249, 248),
+	hover = Color3.fromRGB(243, 242, 241),
+	selected = Color3.fromRGB(232, 240, 250),
+	nav = Color3.fromRGB(248, 247, 246),
+	green = Color3.fromRGB(16, 124, 65),
 }
 
-local function make(parent, className, properties)
-	local object = Instance.new(className)
-	for key, value in pairs(properties or {}) do
-		object[key] = value
-	end
-	object.Parent = parent
-	return object
+local function make(parent, className, props)
+	local item = Instance.new(className)
+	for k, v in pairs(props or {}) do item[k] = v end
+	item.Parent = parent
+	return item
 end
-
-local function round(object, radius)
-	make(object, "UICorner", { CornerRadius = UDim.new(0, radius or 8) })
+local function round(item, radius)
+	make(item, "UICorner", { CornerRadius = UDim.new(0, radius or 5) })
 end
-
-local function stroke(object, colour, transparency)
-	make(object, "UIStroke", {
-		Color = colour or palette.border,
-		Transparency = transparency or 0,
-		Thickness = 1,
+local function line(parent, position, size)
+	return make(parent, "Frame", { Position = position, Size = size, BackgroundColor3 = C.line, BorderSizePixel = 0 })
+end
+local function label(parent, text, position, size, fontSize, colour, font, align)
+	return make(parent, "TextLabel", {
+		Position = position, Size = size, BackgroundTransparency = 1,
+		Font = font or Enum.Font.Gotham, Text = text, TextColor3 = colour or C.ink,
+		TextSize = fontSize or 13, TextXAlignment = align or Enum.TextXAlignment.Left,
+		TextYAlignment = Enum.TextYAlignment.Center, TextTruncate = Enum.TextTruncate.AtEnd,
 	})
 end
-
+local function button(parent, text, position, size, callback, primary)
+	local b = make(parent, "TextButton", {
+		Position = position, Size = size, BackgroundColor3 = primary and C.blue or C.canvas,
+		BorderSizePixel = 0, Text = text, Font = Enum.Font.GothamMedium,
+		TextSize = 13, TextColor3 = primary and Color3.new(1,1,1) or C.ink,
+		AutoButtonColor = true,
+	})
+	round(b, 4)
+	if not primary then
+		make(b, "UIStroke", { Color = C.line, Thickness = 1 })
+	end
+	b.Activated:Connect(callback)
+	return b
+end
 local function invoke(payload)
-	local ok, result = pcall(function()
-		return remote:InvokeServer(payload)
-	end)
-	if not ok then
-		return { success = false, message = "Could not connect to XW365." }
+	local ok, result = pcall(function() return remote:InvokeServer(payload) end)
+	if not ok then return { success = false, message = "Could not connect to XW365." } end
+	return result
+end
+local function clear(parent, keep)
+	for _, child in ipairs(parent:GetChildren()) do
+		if child ~= keep and child:IsA("GuiObject") then child:Destroy() end
+	end
+end
+
+local gui = make(player:WaitForChild("PlayerGui"), "ScreenGui", {
+	Name = "XW365Outlook", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 40,
+})
+local shortcut = make(gui, "TextButton", {
+	Name = "XW365MailShortcut", AnchorPoint = Vector2.new(1,1),
+	Position = UDim2.new(1,-24,1,-24), Size = UDim2.fromOffset(132,42),
+	BackgroundColor3 = C.canvas, BorderSizePixel = 0, Text = "✉   XW365 Mail",
+	Font = Enum.Font.GothamSemibold, TextSize = 13, TextColor3 = C.blue,
+})
+round(shortcut, 7)
+make(shortcut, "UIStroke", { Color = C.line, Thickness = 1 })
+
+-- Compact floating application window, not a full-screen desktop.
+local win = make(gui, "Frame", {
+	Name = "OutlookWindow", Visible = false, AnchorPoint = Vector2.new(.5,.5),
+	Position = UDim2.fromScale(.5,.49), Size = UDim2.new(.84,0,.78,0),
+	BackgroundColor3 = C.canvas, BorderSizePixel = 0,
+})
+round(win, 8)
+make(win, "UIStroke", { Color = Color3.fromRGB(185,190,196), Thickness = 1 })
+make(win, "UISizeConstraint", { MinSize = Vector2.new(650,440), MaxSize = Vector2.new(1180,790) })
+
+-- Outlook blue application header.
+local top = make(win, "Frame", { Size = UDim2.new(1,0,0,42), BackgroundColor3 = C.blue, BorderSizePixel = 0 })
+label(top, "✉", UDim2.fromOffset(14,0), UDim2.fromOffset(28,42), 21, Color3.new(1,1,1), Enum.Font.GothamBold)
+label(top, "Outlook", UDim2.fromOffset(48,0), UDim2.fromOffset(100,42), 16, Color3.new(1,1,1), Enum.Font.GothamSemibold)
+local search = make(top, "TextBox", {
+	Position = UDim2.new(.5,-145,.5,-14), Size = UDim2.fromOffset(290,28),
+	BackgroundColor3 = Color3.fromRGB(255,255,255), BackgroundTransparency = .08,
+	BorderSizePixel = 0, PlaceholderText = "Search mail", Text = "",
+	Font = Enum.Font.Gotham, TextSize = 12, TextColor3 = C.ink,
+	ClearTextOnFocus = false,
+})
+round(search, 4)
+local minimise = button(top, "—", UDim2.new(1,-76,.5,-14), UDim2.fromOffset(30,28), function() win.Visible = false end)
+local close = button(top, "×", UDim2.new(1,-40,.5,-14), UDim2.fromOffset(30,28), function() win.Visible = false end)
+
+-- Ribbon toolbar.
+local ribbon = make(win, "Frame", {
+	Position = UDim2.fromOffset(0,42), Size = UDim2.new(1,0,0,48),
+	BackgroundColor3 = C.canvas, BorderSizePixel = 0,
+})
+line(ribbon, UDim2.new(0,0,1,-1), UDim2.new(1,0,0,1))
+local body = make(win, "Frame", {
+	Position = UDim2.fromOffset(0,90), Size = UDim2.new(1,0,1,-90),
+	BackgroundColor3 = C.canvas, BorderSizePixel = 0,
+})
+local nav = make(body, "Frame", {
+	Size = UDim2.new(0,174,1,0), BackgroundColor3 = C.nav, BorderSizePixel = 0,
+})
+line(nav, UDim2.new(1,-1,0,0), UDim2.new(0,1,1,0))
+local listPane = make(body, "Frame", {
+	Position = UDim2.fromOffset(174,0), Size = UDim2.new(0,310,1,0),
+	BackgroundColor3 = C.canvas, BorderSizePixel = 0,
+})
+line(listPane, UDim2.new(1,-1,0,0), UDim2.new(0,1,1,0))
+local reading = make(body, "Frame", {
+	Position = UDim2.fromOffset(484,0), Size = UDim2.new(1,-484,1,0),
+	BackgroundColor3 = C.canvas, BorderSizePixel = 0,
+})
+local folderTitle = label(nav, "FAVOURITES", UDim2.fromOffset(16,12), UDim2.new(1,-28,0,22), 10, C.muted, Enum.Font.GothamBold)
+local listTitle = label(listPane, "Inbox", UDim2.fromOffset(16,10), UDim2.new(1,-32,0,28), 19, C.ink, Enum.Font.GothamSemibold)
+local listSub = label(listPane, "Messages", UDim2.fromOffset(16,38), UDim2.new(1,-32,0,20), 11, C.muted)
+local rows = make(listPane, "ScrollingFrame", {
+	Position = UDim2.fromOffset(0,66), Size = UDim2.new(1,0,1,-66),
+	BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 4,
+	CanvasSize = UDim2.new(),
+})
+local rowLayout = make(rows, "UIListLayout", { Padding = UDim.new(0,1), SortOrder = Enum.SortOrder.LayoutOrder })
+rowLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+	rows.CanvasSize = UDim2.fromOffset(0,rowLayout.AbsoluteContentSize.Y+8)
+end)
+local currentFolder = "inbox"
+local currentMessages = {}
+local selectedMessage = nil
+local showFolder
+local showMessage
+local compose
+
+local status = label(reading, "Select a message to read", UDim2.fromOffset(22,20), UDim2.new(1,-44,0,22), 12, C.muted)
+local function readingPlaceholder(text)
+	clear(reading)
+	status = label(reading, text, UDim2.fromOffset(22,20), UDim2.new(1,-44,0,22), 12, C.muted)
+end
+
+local function navItem(text, y, folder, icon)
+	local b = make(nav, "TextButton", {
+		Position = UDim2.fromOffset(8,y), Size = UDim2.new(1,-16,0,34),
+		BackgroundColor3 = C.nav, BorderSizePixel = 0, Text = icon .. "   " .. text,
+		Font = Enum.Font.Gotham, TextSize = 13, TextColor3 = C.ink,
+		TextXAlignment = Enum.TextXAlignment.Left, AutoButtonColor = false,
+	})
+	round(b,4)
+	b.Activated:Connect(function() showFolder(folder) end)
+	return b
+end
+local inboxNav = navItem("Inbox",42,"inbox","▣")
+local sentNav = navItem("Sent Items",78,"sent","➤")
+local newNav = button(nav, "＋   New mail", UDim2.fromOffset(8,126), UDim2.new(1,-16,0,36), function() compose() end, true)
+label(nav, "FOLDERS", UDim2.fromOffset(16,178), UDim2.new(1,-28,0,20), 10, C.muted, Enum.Font.GothamBold)
+navItem("Inbox",204,"inbox","▣")
+navItem("Sent Items",240,"sent","➤")
+label(nav, "WYRPC  •  XW365", UDim2.fromOffset(14,0), UDim2.new(1,-24,0,0), 1, C.muted)
+
+local refreshButton = button(ribbon, "↻   Refresh", UDim2.fromOffset(12,8), UDim2.fromOffset(104,32), function() showFolder(currentFolder) end)
+local newButton = button(ribbon, "＋   New mail", UDim2.fromOffset(124,8), UDim2.fromOffset(112,32), function() compose() end, true)
+local ribbonHint = label(ribbon, "Mail", UDim2.new(1,-100,0,0), UDim2.fromOffset(80,48), 12, C.muted, Enum.Font.Gotham, Enum.TextXAlignment.Right)
+
+local function filteredMessages()
+	local q = string.lower(search.Text)
+	local result = {}
+	for _, m in ipairs(currentMessages) do
+		local sender = string.lower(tostring(m.sender or ""))
+		local recipient = string.lower(tostring(m.recipient or ""))
+		local subject = string.lower(tostring(m.subject or ""))
+		local bodyText = string.lower(tostring(m.body or ""))
+		if q == "" or string.find(sender,q,1,true) or string.find(recipient,q,1,true)
+			or string.find(subject,q,1,true) or string.find(bodyText,q,1,true) then
+			table.insert(result,m)
+		end
 	end
 	return result
 end
 
-local gui = make(player:WaitForChild("PlayerGui"), "ScreenGui", {
-	Name = "WYRPCDesktop",
-	ResetOnSpawn = false,
-	IgnoreGuiInset = true,
-	DisplayOrder = 40,
-})
-
-local desktop = make(gui, "Frame", {
-	Name = "Desktop",
-	Size = UDim2.fromScale(1, 1),
-	BackgroundTransparency = 1,
-	BorderSizePixel = 0,
-})
-local taskbar = make(desktop, "Frame", {
-	Visible = false,
-	AnchorPoint = Vector2.new(0.5, 1),
-	Position = UDim2.new(0.5, 0, 1, -8),
-	Size = UDim2.new(1, -16, 0, 48),
-	BackgroundColor3 = palette.taskbar,
-	BackgroundTransparency = 0.08,
-	BorderSizePixel = 0,
-})
-round(taskbar, 12)
-make(taskbar, "TextLabel", {
-	BackgroundTransparency = 1,
-	Position = UDim2.fromOffset(12, 0),
-	Size = UDim2.fromOffset(54, 48),
-	Font = Enum.Font.GothamBold,
-	Text = "⊞",
-	TextColor3 = Color3.fromRGB(245, 248, 255),
-	TextSize = 25,
-})
-
-local clock = make(taskbar, "TextLabel", {
-	AnchorPoint = Vector2.new(1, 0.5),
-	Position = UDim2.new(1, -16, 0.5, 0),
-	Size = UDim2.fromOffset(120, 30),
-	BackgroundTransparency = 1,
-	Font = Enum.Font.Gotham,
-	Text = os.date("%H:%M"),
-	TextColor3 = Color3.fromRGB(240, 244, 250),
-	TextSize = 14,
-})
-task.spawn(function()
-	while gui.Parent do
-		clock.Text = os.date("%H:%M")
-		task.wait(30)
-	end
-end)
-
-local appShortcut = make(desktop, "TextButton", {
-	Name = "XW365Shortcut",
-	Position = UDim2.new(1, -150, 1, -74),
-	Size = UDim2.fromOffset(132, 48),
-	BackgroundTransparency = 1,
-	Text = "",
-	AutoButtonColor = false,
-})
--- The shortcut's icon area is intentionally left completely blank.
-make(appShortcut, "TextLabel", {
-	Position = UDim2.fromOffset(0, 0),
-	Size = UDim2.new(1, 0, 1, 0),
-	BackgroundTransparency = 1,
-	Font = Enum.Font.Gotham,
-	Text = "XW365 Mail",
-	TextColor3 = Color3.fromRGB(255, 255, 255),
-	TextSize = 13,
-	TextStrokeTransparency = 1,
-	BackgroundColor3 = Color3.fromRGB(248, 249, 252),
-	BackgroundTransparency = 0.08,
-})
-round(appShortcut, 9)
-stroke(appShortcut, Color3.fromRGB(210, 218, 230), 0.2)
-
-local window = make(desktop, "Frame", {
-	Name = "XW365Window",
-	Visible = false,
-	AnchorPoint = Vector2.new(0.5, 0.5),
-	Position = UDim2.fromScale(0.5, 0.49),
-	Size = UDim2.new(0.78, 0, 0.76, 0),
-	BackgroundColor3 = palette.window,
-	BorderSizePixel = 0,
-})
-round(window, 12)
-stroke(window, Color3.fromRGB(190, 199, 212), 0.15)
-make(window, "UISizeConstraint", { MinSize = Vector2.new(560, 390), MaxSize = Vector2.new(1040, 720) })
-
-local titlebar = make(window, "Frame", {
-	Size = UDim2.new(1, 0, 0, 48),
-	BackgroundColor3 = palette.titlebar,
-	BorderSizePixel = 0,
-})
-round(titlebar, 12)
-make(titlebar, "TextLabel", {
-	Position = UDim2.fromOffset(18, 0),
-	Size = UDim2.new(1, -70, 1, 0),
-	BackgroundTransparency = 1,
-	Font = Enum.Font.GothamSemibold,
-	Text = "XW365  |  Internal Mail",
-	TextColor3 = palette.text,
-	TextSize = 16,
-	TextXAlignment = Enum.TextXAlignment.Left,
-})
-local minimise = make(titlebar, "TextButton", {
-	AnchorPoint = Vector2.new(1, 0.5),
-	Position = UDim2.new(1, -48, 0.5, 0),
-	Size = UDim2.fromOffset(30, 30),
-	BackgroundColor3 = Color3.fromRGB(225, 229, 236),
-	Text = "–", Font = Enum.Font.Gotham, TextColor3 = palette.text, TextSize = 20, BorderSizePixel = 0,
-})
-round(minimise, 7)
-minimise.Activated:Connect(function() window.Visible = false end)
-
-local close = make(titlebar, "TextButton", {
-	AnchorPoint = Vector2.new(1, 0.5),
-	Position = UDim2.new(1, -10, 0.5, 0),
-	Size = UDim2.fromOffset(32, 30),
-	BackgroundColor3 = Color3.fromRGB(225, 229, 236),
-	Text = "×",
-	Font = Enum.Font.Gotham,
-	TextColor3 = palette.text,
-	TextSize = 22,
-	BorderSizePixel = 0,
-})
-round(close, 7)
-
-local sidebar = make(window, "Frame", {
-	Position = UDim2.fromOffset(0, 48),
-	Size = UDim2.new(0, 148, 1, -48),
-	BackgroundColor3 = palette.sidebar,
-	BorderSizePixel = 0,
-})
-local content = make(window, "Frame", {
-	Position = UDim2.fromOffset(148, 48),
-	Size = UDim2.new(1, -148, 1, -48),
-	BackgroundColor3 = palette.window,
-	BorderSizePixel = 0,
-})
-local status = make(content, "TextLabel", {
-	Position = UDim2.fromOffset(16, 8),
-	Size = UDim2.new(1, -32, 0, 28),
-	BackgroundTransparency = 1,
-	Font = Enum.Font.Gotham,
-	Text = "Your WYRPC mailbox",
-	TextColor3 = palette.muted,
-	TextSize = 13,
-	TextXAlignment = Enum.TextXAlignment.Left,
-})
-local list = make(content, "ScrollingFrame", {
-	Position = UDim2.fromOffset(14, 42),
-	Size = UDim2.new(1, -28, 1, -56),
-	BackgroundTransparency = 1,
-	BorderSizePixel = 0,
-	ScrollBarThickness = 5,
-	CanvasSize = UDim2.new(),
-})
-local listLayout = make(list, "UIListLayout", {
-	Padding = UDim.new(0, 7),
-	SortOrder = Enum.SortOrder.LayoutOrder,
-})
-listLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
-	list.CanvasSize = UDim2.fromOffset(0, listLayout.AbsoluteContentSize.Y + 12)
-end)
-
-local function clearList()
-	for _, child in ipairs(list:GetChildren()) do
-		if child:IsA("GuiObject") and child ~= listLayout then
-			child:Destroy()
-		end
-	end
-end
-
-local function addButton(parent, text, position, size, callback, primary)
-	local button = make(parent, "TextButton", {
-		Position = position,
-		Size = size,
-		BackgroundColor3 = primary and palette.accent or Color3.fromRGB(228, 234, 243),
-		Text = text,
-		Font = Enum.Font.GothamMedium,
-		TextColor3 = primary and Color3.new(1, 1, 1) or palette.text,
-		TextSize = 13,
-		BorderSizePixel = 0,
-		AutoButtonColor = true,
+showMessage = function(message)
+	selectedMessage = message
+	clear(reading)
+	local subject = label(reading, message.subject ~= "" and message.subject or "(no subject)",
+		UDim2.fromOffset(24,18), UDim2.new(1,-48,0,36), 20, C.ink, Enum.Font.GothamSemibold)
+	local meta = label(reading, "From  " .. tostring(message.sender or "Unknown"),
+		UDim2.fromOffset(24,62), UDim2.new(1,-48,0,22), 12, C.muted)
+	local to = label(reading, "To  " .. tostring(message.recipient or "Unknown"),
+		UDim2.fromOffset(24,86), UDim2.new(1,-48,0,22), 12, C.muted)
+	line(reading, UDim2.fromOffset(24,120), UDim2.new(1,-48,0,1))
+	local content = make(reading, "TextLabel", {
+		Position = UDim2.fromOffset(24,140), Size = UDim2.new(1,-48,1,-170),
+		BackgroundTransparency = 1, Font = Enum.Font.Gotham, Text = tostring(message.body or ""),
+		TextColor3 = C.ink, TextSize = 14, TextWrapped = true,
+		TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top,
 	})
-	round(button, 7)
-	button.Activated:Connect(callback)
-	return button
-end
-
-local function addText(parent, text, position, size, textSize, colour, font)
-	return make(parent, "TextLabel", {
-		Position = position,
-		Size = size,
-		BackgroundTransparency = 1,
-		Font = font or Enum.Font.Gotham,
-		Text = text,
-		TextColor3 = colour or palette.text,
-		TextSize = textSize or 13,
-		TextWrapped = true,
-		TextXAlignment = Enum.TextXAlignment.Left,
-		TextYAlignment = Enum.TextYAlignment.Center,
-	})
-end
-
-local loadFolder
-local function showMessage(message, folder)
-	clearList()
-	status.Text = message.subject
-	addText(list, "From: " .. message.sender .. "     To: " .. message.recipient,
-		UDim2.fromOffset(4, 0), UDim2.new(1, -8, 0, 30), 12, palette.muted)
-	addText(list, message.body, UDim2.fromOffset(4, 38),
-		UDim2.new(1, -8, 0, 260), 14, palette.text)
 	if not message.isSent and not message.read then
 		invoke({ action = "read", messageId = message.id })
+		message.read = true
 	end
-	addButton(list, "← Back to " .. (folder == "sent" and "Sent" or "Inbox"),
-		UDim2.fromOffset(4, 308), UDim2.fromOffset(130, 34), function()
-			loadFolder(folder)
-		end)
 end
 
-loadFolder = function(folder)
-	clearList()
-	status.Text = "Loading..."
-	local result = invoke({ action = "list", folder = folder })
-	if not result or not result.success then
-		status.Text = result and result.message or "The mailbox could not be loaded."
+local function renderRows()
+	clear(rows,rowLayout)
+	for index,message in ipairs(filteredMessages()) do
+		local selected = selectedMessage and selectedMessage.id == message.id
+		local row = make(rows,"TextButton",{
+			Size = UDim2.new(1,0,0,78), BackgroundColor3 = selected and C.selected or C.canvas,
+			BorderSizePixel = 0, Text = "", AutoButtonColor = false, LayoutOrder = index,
+		})
+		local accent = make(row,"Frame",{
+			Size = UDim2.new(0,3,1,0), BackgroundColor3 = selected and C.blue or C.canvas,
+			BorderSizePixel = 0,
+		})
+		local who = currentFolder == "sent" and ("To: " .. tostring(message.recipient or "")) or tostring(message.sender or "Unknown")
+		label(row,who,UDim2.fromOffset(14,7),UDim2.new(1,-24,0,20),12,C.ink,Enum.Font.GothamSemibold)
+		label(row,message.subject ~= "" and message.subject or "(no subject)",UDim2.fromOffset(14,29),UDim2.new(1,-24,0,19),12,C.ink)
+		label(row,tostring(message.body or ""),UDim2.fromOffset(14,50),UDim2.new(1,-24,0,18),11,C.muted)
+		row.Activated:Connect(function()
+			showMessage(message)
+			renderRows()
+		end)
+	end
+	listSub.Text = tostring(#filteredMessages()) .. " messages"
+end
+
+showFolder = function(folder)
+	currentFolder = folder
+	selectedMessage = nil
+	listTitle.Text = folder == "sent" and "Sent Items" or "Inbox"
+	readingPlaceholder("Select a message to read")
+	listSub.Text = "Loading messages..."
+	local response = invoke({ action = "list", folder = folder })
+	if not response or not response.success then
+		listSub.Text = response and response.message or "Mailbox unavailable"
 		return
 	end
-	local messages = result.messages or {}
-	status.Text = (folder == "sent" and "Sent items" or "Inbox") .. "  •  " .. tostring(#messages) .. " messages"
-	for _, message in ipairs(messages) do
-		local row = make(list, "TextButton", {
-			Size = UDim2.new(1, -8, 0, 68),
-			BackgroundColor3 = palette.row,
-			Text = "",
-			BorderSizePixel = 0,
-			AutoButtonColor = true,
-		})
-		round(row, 8)
-		stroke(row, palette.border, 0.25)
-		local heading = folder == "sent" and ("To: " .. message.recipient) or ("From: " .. message.sender)
-		addText(row, heading .. "  •  " .. message.subject,
-			UDim2.fromOffset(12, 7), UDim2.new(1, -24, 0, 23), 13, palette.text, Enum.Font.GothamSemibold)
-		addText(row, message.body, UDim2.fromOffset(12, 33),
-			UDim2.new(1, -24, 0, 24), 12, palette.muted)
-		row.Activated:Connect(function()
-			showMessage(message, folder)
-		end)
-	end
+	currentMessages = response.messages or {}
+	renderRows()
 end
 
-local function compose()
-	clearList()
-	status.Text = "New message"
-
-	local form = make(list, "Frame", {
-		Size = UDim2.new(1, -8, 0, 460),
-		BackgroundTransparency = 1,
+compose = function()
+	selectedMessage = nil
+	clear(reading)
+	label(reading,"New message",UDim2.fromOffset(24,18),UDim2.new(1,-48,0,34),20,C.ink,Enum.Font.GothamSemibold)
+	line(reading,UDim2.fromOffset(24,58),UDim2.new(1,-48,0,1))
+	local recipientBox = make(reading,"TextBox",{
+		Position=UDim2.fromOffset(24,72),Size=UDim2.new(1,-48,0,34),
+		BackgroundColor3=C.soft,BorderSizePixel=0,PlaceholderText="To: Search directory by member name",
+		Text="",Font=Enum.Font.Gotham,TextSize=13,TextColor3=C.ink,ClearTextOnFocus=false,
 	})
-	local search = make(form, "TextBox", {
-		Size = UDim2.new(1, 0, 0, 36),
-		BackgroundColor3 = palette.row,
-		PlaceholderText = "Find a member by name or internal email",
-		Text = "",
-		Font = Enum.Font.Gotham,
-		TextSize = 13,
-		TextColor3 = palette.text,
-		ClearTextOnFocus = false,
-		BorderSizePixel = 0,
+	round(recipientBox,4)
+	local chosen = label(reading,"No recipient selected",UDim2.fromOffset(26,110),UDim2.new(1,-52,0,22),11,C.muted)
+	local searchButton = button(reading,"Find recipient",UDim2.fromOffset(24,138),UDim2.fromOffset(120,30),function() end)
+	local results = make(reading,"ScrollingFrame",{
+		Position=UDim2.fromOffset(24,174),Size=UDim2.new(1,-48,0,92),
+		BackgroundColor3=C.soft,BorderSizePixel=0,ScrollBarThickness=3,CanvasSize=UDim2.new(),
 	})
-	round(search, 7)
-	local chosen = addText(form, "No recipient selected",
-		UDim2.fromOffset(2, 42), UDim2.new(1, -8, 0, 25), 12, palette.muted)
-	local results = make(form, "Frame", {
-		Position = UDim2.fromOffset(0, 104),
-		Size = UDim2.new(1, -8, 0, 90),
-		BackgroundTransparency = 1,
-	})
-	local subject = make(form, "TextBox", {
-		Position = UDim2.fromOffset(0, 202),
-		Size = UDim2.new(1, -8, 0, 36),
-		BackgroundColor3 = palette.row,
-		PlaceholderText = "Subject",
-		Text = "",
-		Font = Enum.Font.Gotham,
-		TextSize = 13,
-		TextColor3 = palette.text,
-		ClearTextOnFocus = false,
-		BorderSizePixel = 0,
-	})
-	round(subject, 7)
-	local body = make(form, "TextBox", {
-		Position = UDim2.fromOffset(0, 246),
-		Size = UDim2.new(1, -8, 0, 150),
-		BackgroundColor3 = palette.row,
-		PlaceholderText = "Write your message...",
-		Text = "",
-		Font = Enum.Font.Gotham,
-		TextSize = 13,
-		TextColor3 = palette.text,
-		TextXAlignment = Enum.TextXAlignment.Left,
-		TextYAlignment = Enum.TextYAlignment.Top,
-		TextWrapped = true,
-		MultiLine = true,
-		ClearTextOnFocus = false,
-		BorderSizePixel = 0,
-	})
-	round(body, 7)
-
+	local resultLayout = make(results,"UIListLayout",{Padding=UDim.new(0,2),SortOrder=Enum.SortOrder.LayoutOrder})
+	resultLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function() results.CanvasSize=UDim2.fromOffset(0,resultLayout.AbsoluteContentSize.Y+4) end)
 	local selectedId
-	addButton(form, "Search directory", UDim2.fromOffset(0, 72),
-		UDim2.fromOffset(132, 27), function()
-			for _, child in ipairs(results:GetChildren()) do
-				child:Destroy()
-			end
-			status.Text = "Searching the member directory..."
-			local response = invoke({ action = "directory", query = search.Text })
-			if not response or not response.success then
-				status.Text = response and response.message or "The directory is unavailable."
-				return
-			end
-			status.Text = "Select a recipient"
-			for index, contact in ipairs(response.contacts or {}) do
-				local pick = addButton(results,
-					contact.name .. "  •  " .. contact.email,
-					UDim2.fromOffset(0, (index - 1) * 30),
-					UDim2.new(1, 0, 0, 27), function()
-						selectedId = contact.id
-						chosen.Text = "To: " .. contact.name .. "  (" .. contact.email .. ")"
-						for _, child in ipairs(results:GetChildren()) do
-							child:Destroy()
-						end
-					end)
-				pick.TextXAlignment = Enum.TextXAlignment.Left
-			end
-			if #(response.contacts or {}) == 0 then
-				chosen.Text = "No matching members found."
-			end
-		end)
-
-	addButton(form, "Send message", UDim2.fromOffset(0, 406),
-		UDim2.fromOffset(120, 36), function()
-			if not selectedId then
-				status.Text = "Choose a recipient from the directory first."
-				return
-			end
-			if body.Text:match("^%s*$") then
-				status.Text = "Enter a message before sending."
-				return
-			end
-			status.Text = "Sending..."
-			local response = invoke({
-				action = "send",
-				recipientId = selectedId,
-				subject = subject.Text,
-				body = body.Text,
+	searchButton.Activated:Connect(function()
+		clear(results,resultLayout)
+		local response=invoke({action="directory",query=recipientBox.Text})
+		if not response or not response.success then chosen.Text=response and response.message or "Directory unavailable"; return end
+		for _,contact in ipairs(response.contacts or {}) do
+			local pick=make(results,"TextButton",{
+				Size=UDim2.new(1,-4,0,28),BackgroundColor3=C.canvas,BorderSizePixel=0,
+				Text=contact.name.."  •  "..contact.email,Font=Enum.Font.Gotham,
+				TextSize=12,TextColor3=C.ink,TextXAlignment=Enum.TextXAlignment.Left,
 			})
-			if response and response.success then
-				status.Text = "Message sent successfully."
-				subject.Text = ""
-				body.Text = ""
-			else
-				status.Text = response and response.message or "The message could not be sent."
-			end
-		end, true)
-end
-
-local function navButton(text, y, callback)
-	return addButton(sidebar, text, UDim2.fromOffset(10, y),
-		UDim2.new(1, -20, 0, 36), callback)
-end
-
-navButton("Inbox", 14, function()
-	loadFolder("inbox")
-end)
-navButton("Sent", 58, function()
-	loadFolder("sent")
-end)
-navButton("New mail", 102, compose)
-
-local searchBox = make(sidebar, "TextBox", {
-	Position = UDim2.fromOffset(10, 154), Size = UDim2.new(1, -20, 0, 34),
-	BackgroundColor3 = Color3.fromRGB(255, 255, 255), BorderSizePixel = 0,
-	PlaceholderText = "Search mail", Text = "", ClearTextOnFocus = false,
-	Font = Enum.Font.Gotham, TextSize = 12, TextColor3 = palette.text,
-})
-round(searchBox, 6)
-searchBox:GetPropertyChangedSignal("Text"):Connect(function()
-	local query = string.lower(searchBox.Text)
-	for _, child in ipairs(list:GetChildren()) do
-		if child:IsA("TextButton") then
-			child.Visible = query == "" or string.find(string.lower(child.Text), query, 1, true) ~= nil
+			pick.Activated:Connect(function()
+				selectedId=contact.id
+				chosen.Text="To: "..contact.name.." ("..contact.email..")"
+				clear(results,resultLayout)
+			end)
 		end
-	end
-end)
+		if #(response.contacts or {})==0 then chosen.Text="No matching members found." end
+	end)
+	local subject=make(reading,"TextBox",{
+		Position=UDim2.fromOffset(24,280),Size=UDim2.new(1,-48,0,34),
+		BackgroundColor3=C.soft,BorderSizePixel=0,PlaceholderText="Add a subject",
+		Text="",Font=Enum.Font.Gotham,TextSize=13,TextColor3=C.ink,ClearTextOnFocus=false,
+	})
+	round(subject,4)
+	local messageBody=make(reading,"TextBox",{
+		Position=UDim2.fromOffset(24,324),Size=UDim2.new(1,-48,1,-390),
+		BackgroundColor3=C.soft,BorderSizePixel=0,PlaceholderText="Write your message",
+		Text="",Font=Enum.Font.Gotham,TextSize=13,TextColor3=C.ink,
+		TextXAlignment=Enum.TextXAlignment.Left,TextYAlignment=Enum.TextYAlignment.Top,
+		TextWrapped=true,MultiLine=true,ClearTextOnFocus=false,
+	})
+	round(messageBody,4)
+	button(reading,"Send",UDim2.new(0,24,1,-52),UDim2.fromOffset(96,34),function()
+		if not selectedId then chosen.Text="Choose a recipient first."; return end
+		if messageBody.Text:match("^%s*$") then chosen.Text="Write a message before sending."; return end
+		chosen.Text="Sending..."
+		local result=invoke({action="send",recipientId=selectedId,subject=subject.Text,body=messageBody.Text})
+		if result and result.success then
+			chosen.Text="Message sent."
+			showFolder("sent")
+		else
+			chosen.Text=result and result.message or "Could not send message."
+		end
+	end,true)
+end
 
-appShortcut.Activated:Connect(function()
-	window.Visible = true
-	window.Size = UDim2.new(0.72, 0, 0.68, 0)
-	TweenService:Create(window, TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-		Size = UDim2.new(0.78, 0, 0.76, 0),
+search:GetPropertyChangedSignal("Text"):Connect(renderRows)
+shortcut.Activated:Connect(function()
+	win.Visible=true
+	win.Size=UDim2.new(.80,0,.74,0)
+	TweenService:Create(win,TweenInfo.new(.15,Enum.EasingStyle.Quad,Enum.EasingDirection.Out),{
+		Size=UDim2.new(.84,0,.78,0),
 	}):Play()
-	loadFolder("inbox")
-end)
-
-close.Activated:Connect(function()
-	window.Visible = false
+	showFolder("inbox")
 end)
