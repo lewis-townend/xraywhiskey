@@ -39,6 +39,7 @@ export default function HornbillDashboard() {
   const [formOpen, setFormOpen] = useState(false)
   const [name, setName] = useState('')
   const [abbreviation, setAbbreviation] = useState('')
+  const [serviceEmailEnding, setServiceEmailEnding] = useState('xw365.internal')
   const [serviceId, setServiceId] = useState('')
   const [permissionCatalog, setPermissionCatalog] = useState<PermissionDefinition[]>([])
   const [selectedPermissionKeys, setSelectedPermissionKeys] = useState<string[]>([])
@@ -76,8 +77,9 @@ export default function HornbillDashboard() {
     if (!['services', 'divisions', 'user_groups', 'training_groups'].includes(tab) || !canCreate) return
     setBusy(true); setError(''); setNotice('')
     try {
-      await createHornbillOrganisationRecord(tab as 'services' | 'divisions' | 'user_groups' | 'training_groups', name, abbreviation, tab === 'divisions' ? serviceId : undefined, tab === 'user_groups' ? selectedPermissionKeys : [])
-      setName(''); setAbbreviation(''); setServiceId(''); setSelectedPermissionKeys([]); setFormOpen(false)
+      const created = await createHornbillOrganisationRecord(tab as 'services' | 'divisions' | 'user_groups' | 'training_groups', name, abbreviation, tab === 'divisions' ? serviceId : undefined, tab === 'user_groups' ? selectedPermissionKeys : []) as { id?: string }
+      if (tab === 'services' && created?.id) await updateHornbillServiceEmailEnding(created.id, serviceEmailEnding)
+      setName(''); setAbbreviation(''); setServiceId(''); setServiceEmailEnding('xw365.internal'); setSelectedPermissionKeys([]); setFormOpen(false)
       await refresh()
       setNotice(`${entityLabels[tab as keyof typeof entityLabels]} created successfully.`)
     } catch (e) { setError(e instanceof Error ? e.message : 'Could not create this record.') }
@@ -149,6 +151,7 @@ export default function HornbillDashboard() {
         {formOpen && canCreate && <form onSubmit={submitCreate} className="grid gap-4 border border-sky-200 bg-white p-5 md:grid-cols-3">
           <label className="text-sm font-bold">Name<input required maxLength={100} value={name} onChange={e => setName(e.target.value)} className="mt-2 block min-h-11 w-full border border-slate-400 px-3 font-normal" placeholder="Name"/></label>
           <label className="text-sm font-bold">Abbreviation<input required maxLength={16} value={abbreviation} onChange={e => setAbbreviation(e.target.value)} className="mt-2 block min-h-11 w-full border border-slate-400 px-3 font-normal" placeholder="ABC"/></label>
+          {tab === 'services' && <label className="text-sm font-bold">Service email ending<input required maxLength={190} value={serviceEmailEnding} onChange={e => setServiceEmailEnding(e.target.value)} className="mt-2 block min-h-11 w-full border border-slate-400 px-3 font-normal" placeholder="service.example"/><span className="mt-1 block text-xs font-normal text-slate-500">Enter the domain only, without @.</span></label>}
           {tab === 'divisions' && <label className="text-sm font-bold">Parent service<select required value={serviceId} onChange={e => setServiceId(e.target.value)} className="mt-2 block min-h-11 w-full border border-slate-400 bg-white px-3 font-normal"><option value="">Choose service</option>{overview?.services.map(service => <option key={service.id} value={service.id}>{service.name}</option>)}</select></label>}
           {tab === 'user_groups' && <fieldset className="md:col-span-3">
             <legend className="text-sm font-bold">Permissions for this user group</legend>
