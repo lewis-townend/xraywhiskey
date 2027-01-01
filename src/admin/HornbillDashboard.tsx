@@ -31,7 +31,7 @@ export default function HornbillDashboard() {
   const [tab, setTab] = useState<Tab>(tabs.some(item => item.id === initialTab) ? initialTab! : 'overview')
   const [overview, setOverview] = useState<HornbillOverview | null>(null)
   const [permissions, setPermissions] = useState<string[]>([])
-  const [profile, setProfile] = useState<{ display_name?: string; ranks?: { name?: string } } | null>(null)
+  const [profile, setProfile] = useState<{ display_name?: string; ranks?: { name?: string; abbreviation?: string } } | null>(null)
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
