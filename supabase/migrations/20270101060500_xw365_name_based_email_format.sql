@@ -30,3 +30,6 @@ update public.profiles set internal_email=public.xw365_build_internal_email(id);
 alter table public.profiles enable trigger protect_web_dev_profile_before_change;
 alter table public.profiles add constraint profiles_internal_email_format_check
  check (internal_email is null or internal_email ~ '^[a-z0-9]+[.][a-z0-9]+[0-9]+@[a-z0-9.-]+$');
+
+revoke all on function public.xw365_build_internal_email(uuid) from public,anon,authenticated;
+revoke all on function public.assign_xw365_internal_email() from public,anon,authenticated;
