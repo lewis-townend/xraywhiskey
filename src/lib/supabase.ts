@@ -771,7 +771,7 @@ export type XW365Contact = { profile_id: string; display_name: string; internal_
 export type XW365Message = {
   id: string; sender_profile_id: string; recipient_profile_id: string; is_cc?: boolean;
   sender_name: string; sender_email: string; recipient_name: string; recipient_email: string;
-  subject: string; body: string; sent_at: string; read_at: string | null; mailbox: 'inbox' | 'sent' | 'archive' | 'spam' | 'trash' | 'starred'; is_starred?: boolean; attachments?: XW365Attachment[]
+  subject: string; body: string; sent_at: string; read_at: string | null; mailbox: 'inbox' | 'sent' | 'archive' | 'spam' | 'trash' | 'starred'; is_starred?: boolean; attachments?: XW365Attachment[]; cc_profile_ids?: string[]
 }
 export async function searchXW365Directory(searchText = ''): Promise<XW365Contact[]> {
   return restRequest('rpc/xw365_directory', { method: 'POST', body: JSON.stringify({ search_text: searchText }) })
