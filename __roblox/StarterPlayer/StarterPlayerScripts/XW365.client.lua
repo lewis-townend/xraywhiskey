@@ -60,25 +60,11 @@ local gui = make(player:WaitForChild("PlayerGui"), "ScreenGui", {
 local desktop = make(gui, "Frame", {
 	Name = "Desktop",
 	Size = UDim2.fromScale(1, 1),
-	BackgroundColor3 = palette.desktopTop,
+	BackgroundTransparency = 1,
 	BorderSizePixel = 0,
 })
-make(desktop, "UIGradient", {
-	Rotation = 35,
-	Color = ColorSequence.new(palette.desktopTop, palette.desktopBottom),
-})
-make(desktop, "TextLabel", {
-	BackgroundTransparency = 1,
-	Position = UDim2.fromOffset(30, 22),
-	Size = UDim2.fromOffset(300, 34),
-	Font = Enum.Font.GothamMedium,
-	Text = "WYRPC",
-	TextColor3 = Color3.fromRGB(240, 245, 255),
-	TextSize = 19,
-	TextXAlignment = Enum.TextXAlignment.Left,
-})
-
 local taskbar = make(desktop, "Frame", {
+	Visible = false,
 	AnchorPoint = Vector2.new(0.5, 1),
 	Position = UDim2.new(0.5, 0, 1, -8),
 	Size = UDim2.new(1, -16, 0, 48),
@@ -116,35 +102,40 @@ end)
 
 local appShortcut = make(desktop, "TextButton", {
 	Name = "XW365Shortcut",
-	Position = UDim2.fromOffset(30, 82),
-	Size = UDim2.fromOffset(112, 88),
+	Position = UDim2.new(1, -150, 1, -74),
+	Size = UDim2.fromOffset(132, 48),
 	BackgroundTransparency = 1,
 	Text = "",
 	AutoButtonColor = false,
 })
 -- The shortcut's icon area is intentionally left completely blank.
 make(appShortcut, "TextLabel", {
-	Position = UDim2.new(0, -4, 0, 58),
-	Size = UDim2.new(1, 8, 0, 24),
+	Position = UDim2.fromOffset(0, 0),
+	Size = UDim2.new(1, 0, 1, 0),
 	BackgroundTransparency = 1,
 	Font = Enum.Font.Gotham,
 	Text = "XW365 Mail",
 	TextColor3 = Color3.fromRGB(255, 255, 255),
 	TextSize = 13,
-	TextStrokeTransparency = 0.65,
+	TextStrokeTransparency = 1,
+	BackgroundColor3 = Color3.fromRGB(248, 249, 252),
+	BackgroundTransparency = 0.08,
 })
+round(appShortcut, 9)
+stroke(appShortcut, Color3.fromRGB(210, 218, 230), 0.2)
 
 local window = make(desktop, "Frame", {
 	Name = "XW365Window",
 	Visible = false,
 	AnchorPoint = Vector2.new(0.5, 0.5),
 	Position = UDim2.fromScale(0.5, 0.49),
-	Size = UDim2.new(0.86, 0, 0.78, 0),
+	Size = UDim2.new(0.78, 0, 0.76, 0),
 	BackgroundColor3 = palette.window,
 	BorderSizePixel = 0,
 })
 round(window, 12)
 stroke(window, Color3.fromRGB(190, 199, 212), 0.15)
+make(window, "UISizeConstraint", { MinSize = Vector2.new(560, 390), MaxSize = Vector2.new(1040, 720) })
 
 local titlebar = make(window, "Frame", {
 	Size = UDim2.new(1, 0, 0, 48),
@@ -162,6 +153,16 @@ make(titlebar, "TextLabel", {
 	TextSize = 16,
 	TextXAlignment = Enum.TextXAlignment.Left,
 })
+local minimise = make(titlebar, "TextButton", {
+	AnchorPoint = Vector2.new(1, 0.5),
+	Position = UDim2.new(1, -48, 0.5, 0),
+	Size = UDim2.fromOffset(30, 30),
+	BackgroundColor3 = Color3.fromRGB(225, 229, 236),
+	Text = "–", Font = Enum.Font.Gotham, TextColor3 = palette.text, TextSize = 20, BorderSizePixel = 0,
+})
+round(minimise, 7)
+minimise.Activated:Connect(function() window.Visible = false end)
+
 local close = make(titlebar, "TextButton", {
 	AnchorPoint = Vector2.new(1, 0.5),
 	Position = UDim2.new(1, -10, 0.5, 0),
@@ -430,11 +431,27 @@ navButton("Sent", 58, function()
 end)
 navButton("New mail", 102, compose)
 
+local searchBox = make(sidebar, "TextBox", {
+	Position = UDim2.fromOffset(10, 154), Size = UDim2.new(1, -20, 0, 34),
+	BackgroundColor3 = Color3.fromRGB(255, 255, 255), BorderSizePixel = 0,
+	PlaceholderText = "Search mail", Text = "", ClearTextOnFocus = false,
+	Font = Enum.Font.Gotham, TextSize = 12, TextColor3 = palette.text,
+})
+round(searchBox, 6)
+searchBox:GetPropertyChangedSignal("Text"):Connect(function()
+	local query = string.lower(searchBox.Text)
+	for _, child in ipairs(list:GetChildren()) do
+		if child:IsA("TextButton") then
+			child.Visible = query == "" or string.find(string.lower(child.Text), query, 1, true) ~= nil
+		end
+	end
+end)
+
 appShortcut.Activated:Connect(function()
 	window.Visible = true
-	window.Size = UDim2.new(0.82, 0, 0.74, 0)
+	window.Size = UDim2.new(0.72, 0, 0.68, 0)
 	TweenService:Create(window, TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-		Size = UDim2.new(0.86, 0, 0.78, 0),
+		Size = UDim2.new(0.78, 0, 0.76, 0),
 	}):Play()
 	loadFolder("inbox")
 end)
