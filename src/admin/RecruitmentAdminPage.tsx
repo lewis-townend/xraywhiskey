@@ -17,6 +17,7 @@ const stageLabels: Record<RecruitmentStage, string> = {
   submitted: 'Submitted',
   cot_review: 'Chief Officer Team review',
   hr_review: 'HR review',
+  assessment: 'Assessment',
   interview: 'Interview',
   accepted: 'Accepted',
   rejected: 'Rejected',
@@ -58,6 +59,7 @@ export default function RecruitmentAdminPage() {
     if (item.stage === 'submitted') return canCot ? 'Action needed · COT' : 'Awaiting COT review'
     if (item.stage === 'cot_review') return canCot ? 'In COT review' : 'Awaiting COT review'
     if (item.stage === 'hr_review') return canHr ? 'Action needed · HR' : 'Awaiting HR review'
+    if (item.stage === 'assessment') return canHr ? 'Assessment submitted / in progress' : 'Awaiting assessment review'
     if (item.stage === 'interview') return canHr && !item.interview_at ? 'Interview details needed' : canHr ? 'Interview stage' : 'Awaiting HR decision'
     return 'Closed'
   }
@@ -65,7 +67,8 @@ export default function RecruitmentAdminPage() {
     if (item.stage === 'submitted' && canCot) return 0
     if (item.stage === 'cot_review' && canCot) return 1
     if (item.stage === 'hr_review' && canHr) return 2
-    if (item.stage === 'interview' && canHr) return 3
+    if (item.stage === 'assessment' && canHr) return 3
+    if (item.stage === 'interview' && canHr) return 4
     if (item.stage === 'submitted' || item.stage === 'cot_review' || item.stage === 'hr_review' || item.stage === 'interview') return 4
     return 5
   }
@@ -272,7 +275,8 @@ export default function RecruitmentAdminPage() {
                     <div className="mt-3 flex flex-wrap gap-2">
                       {selected.stage === 'submitted' && canCot && <><button disabled={busy} onClick={() => void transition('cot_review')} className="wyrp-button">Start COT review</button><button disabled={busy} onClick={() => void transition('rejected')} className="wyrp-button wyrp-button--secondary">Reject</button></>}
                       {selected.stage === 'cot_review' && canCot && <><button disabled={busy} onClick={() => void transition('hr_review')} className="wyrp-button">Forward to HR</button><button disabled={busy} onClick={() => void transition('rejected')} className="wyrp-button wyrp-button--secondary">Reject</button></>}
-                      {selected.stage === 'hr_review' && canHr && <><button disabled={busy} onClick={() => void transition('interview')} className="wyrp-button">Arrange interview</button><button disabled={busy} onClick={() => void transition('rejected')} className="wyrp-button wyrp-button--secondary">Reject</button></>}
+                      {selected.stage === 'hr_review' && canHr && <><button disabled={busy} onClick={() => void transition('assessment')} className="wyrp-button">Send to assessment</button><button disabled={busy} onClick={() => void transition('rejected')} className="wyrp-button wyrp-button--secondary">Reject</button></>}
+                      {selected.stage === 'assessment' && canHr && <><button disabled={busy || !selected.application_data.assessment_answers} onClick={() => void transition('interview')} className="wyrp-button">Move to interview</button><button disabled={busy} onClick={() => void transition('rejected')} className="wyrp-button wyrp-button--secondary">Reject</button></>}
                       {selected.stage === 'interview' && canHr && <><button disabled={busy || !selected.interview_at} onClick={() => void decide('accepted')} className="wyrp-button">Accept application</button><button disabled={busy || !selected.interview_at} onClick={() => void decide('rejected')} className="wyrp-button wyrp-button--secondary">Reject</button></>}
                     </div>
                   </div>}
