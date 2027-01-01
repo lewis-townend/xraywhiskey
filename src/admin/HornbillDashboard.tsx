@@ -41,6 +41,7 @@ export default function HornbillDashboard() {
   const [groupPermissionCatalog,setGroupPermissionCatalog] = useState<PermissionDefinition[]>([])
   const [groupPermissionIds,setGroupPermissionIds] = useState<string[]>([])
   const [error, setError] = useState('')
+  const [notice,setNotice] = useState('')
   async function refresh() {
     setLoading(true); setError('')
     try {
@@ -88,6 +89,7 @@ export default function HornbillDashboard() {
     </header>
     <div className="member-workspace__content mx-auto max-w-7xl space-y-7 px-5 py-8 lg:px-8">
       {error && <div role="alert" className="border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{error}</div>}
+      {notice && <div role="status" className="border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{notice}</div>}
       {overview && <>
         <nav className="hornbill-tabs" aria-label="Hornbill sections">{[{id:'overview',label:'Overview'},{id:'services',label:'Services'},{id:'divisions',label:'Divisions'},{id:'user_groups',label:'User groups'},{id:'training_groups',label:'Training groups'}].map(tab=><button type="button" key={tab.id} className={activeTab===tab.id?'active':''} onClick={()=>openTab(tab.id)}>{tab.label}</button>)}</nav>
         {activeTab==='services'&&<section className="hornbill-management-panel"><div className="hornbill-panel-heading"><div><p className="text-xs font-bold tracking-widest text-sky-800">SERVICE DIRECTORY</p><h2 className="mt-1 text-2xl font-black">Manage services</h2><p className="mt-1 text-sm text-slate-600">Choose a service to view its details and the divisions assigned to it.</p></div>{canConfigure&&<button type="button" onClick={()=>setCreatingService(value=>!value)} className="hornbill-manage-button">{creatingService?'Cancel':'Add service'}</button>}</div>
