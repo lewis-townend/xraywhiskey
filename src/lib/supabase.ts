@@ -690,7 +690,7 @@ export async function createHornbillOrganisationRecord(entity: 'services' | 'div
     body: JSON.stringify({ p_entity: entity, p_name: name, p_abbreviation: abbreviation, p_service_id: serviceId ?? null }),
   })
 }
-export async function updateHornbillOrganisationRecord(entity: 'services' | 'divisions', id: string, name: string, abbreviation: string, serviceId?: string, desktopColour: 'blue' | 'green' | 'red' | 'purple' | 'grey' = 'grey'): Promise<void> {
+export async function updateHornbillOrganisationRecord(entity: 'services' | 'divisions' | 'user_groups' | 'training_groups', id: string, name: string, abbreviation: string, serviceId?: string, desktopColour: 'blue' | 'green' | 'red' | 'purple' | 'grey' = 'grey'): Promise<void> {
   await restRequest('rpc/update_hornbill_organisation_record', { method: 'POST', body: JSON.stringify({ p_entity: entity, p_id: id, p_name: name, p_abbreviation: abbreviation, p_service_id: serviceId ?? null, p_desktop_colour: desktopColour }) })
 }
 
