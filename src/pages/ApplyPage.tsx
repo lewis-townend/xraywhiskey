@@ -276,7 +276,7 @@ export default function ApplyPage() {
               <label className="mt-4 block text-sm font-bold">Relevant roleplay or community experience
                 <textarea rows={4} maxLength={3000} value={experience} onChange={e => setExperience(e.target.value)} className="mt-2 block w-full border border-slate-400 bg-white p-3 font-normal" placeholder="You can include previous roleplay communities or relevant experience."/>
               </label>
-              <label className="mt-5 block text-sm font-bold">Why would you like to join WYRP?
+              <label className="mt-5 block text-sm font-bold">Why would you like to join WYRPC?
                 <textarea required rows={5} maxLength={3000} value={motivation} onChange={e => setMotivation(e.target.value)} className="mt-2 block w-full border border-slate-400 bg-white p-3 font-normal"/>
               </label>
               <label className="mt-5 block text-sm font-bold">Typical availability
