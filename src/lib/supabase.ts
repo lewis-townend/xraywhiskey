@@ -768,7 +768,7 @@ export async function addCommunityFormComment(id:string,comment:string,visibilit
 
 export type XW365Contact = { profile_id: string; display_name: string; internal_email: string }
 export type XW365Message = {
-  id: string; sender_profile_id: string; recipient_profile_id: string;
+  id: string; sender_profile_id: string; recipient_profile_id: string; is_cc?: boolean;
   sender_name: string; sender_email: string; recipient_name: string; recipient_email: string;
   subject: string; body: string; sent_at: string; read_at: string | null; mailbox: 'inbox' | 'sent'
 }
@@ -778,11 +778,11 @@ export async function searchXW365Directory(searchText = ''): Promise<XW365Contac
 export async function listXW365Mailbox(mailbox: 'inbox' | 'sent'): Promise<XW365Message[]> {
   return restRequest('rpc/xw365_list_mailbox', { method: 'POST', body: JSON.stringify({ target_mailbox: mailbox }) })
 }
-export async function sendXW365Message(recipientProfileId: string, subject: string, body: string): Promise<void> {
+export async function sendXW365Message(recipientProfileId: string, ccProfileIds: string[], subject: string, body: string): Promise<void> {
   const senderProfileId = getSession()?.user.id
   if (!senderProfileId) throw new Error('Please sign in to use XW365.')
   await restRequest('xw365_messages', { method: 'POST', headers: { Prefer: 'return=minimal' },
-    body: JSON.stringify({ sender_profile_id: senderProfileId, recipient_profile_id: recipientProfileId, subject: subject.trim(), body: body.trim() }) })
+    body: JSON.stringify({ sender_profile_id: senderProfileId, recipient_profile_id: recipientProfileId, cc_profile_ids: ccProfileIds, subject: subject.trim(), body: body.trim() }) })
 }
 export async function markXW365MessageRead(id: string): Promise<void> {
   await restRequest('rpc/xw365_mark_message_read', { method: 'POST', body: JSON.stringify({ target_message_id: id }) })
