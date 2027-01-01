@@ -844,6 +844,25 @@ export async function markXW365MessageRead(id: string): Promise<void> {
   await restRequest('rpc/xw365_mark_message_read', { method: 'POST', body: JSON.stringify({ target_message_id: id }) })
 }
 
+
+export async function hasXW365DesktopPassword(): Promise<boolean> {
+  const result = await restRequest('rpc/xw365_desktop_has_password', { method: 'POST', body: '{}' })
+  return Boolean(result)
+}
+export async function setXW365DesktopPassword(password: string): Promise<void> {
+  await restRequest('rpc/xw365_desktop_set_password', { method: 'POST', body: JSON.stringify({ new_password: password }) })
+}
+export async function loginXW365Desktop(email: string, password: string): Promise<boolean> {
+  const { url, key } = config()
+  const response = await fetch(url + '/rest/v1/rpc/xw365_desktop_login', {
+    method: 'POST', headers: { apikey: key, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ login_email: email.trim().toLowerCase(), login_password: password }),
+  })
+  const result = await response.json().catch(() => false)
+  if (!response.ok) throw new Error('Desktop sign-in is temporarily unavailable. Please try again.')
+  return result === true
+}
+
 export type XW365Notification = {
   id: string; message_id: string; notification_type: 'new_message';
   title: string; message: string; created_at: string; read_at: string | null
