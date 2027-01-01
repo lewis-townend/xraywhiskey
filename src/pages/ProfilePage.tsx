@@ -17,7 +17,7 @@ type MembershipData = {
 }
 const shown = (value: unknown) => value === null || value === undefined || value === '' ? 'Not provided' : String(value)
 const dateText = (value: unknown) => value ? new Date(String(value)).toLocaleString() : 'Not recorded'
-const Field = ({ label, value }: { label: string; value: unknown }) => <div className="wyrp-form-group"><strong>{label}</strong><p>{shown(value)}</p></div>
+const Field = ({ label, value }: { label: string; value: unknown }) => <div className="profile-field"><span className="profile-field__label">{label}</span><span className="profile-field__value">{shown(value)}</span></div>
 
 export default function ProfilePage() {
   const [profile, setProfile] = useState<ProfileRecord | null>(null)
@@ -91,15 +91,14 @@ export default function ProfilePage() {
 
   const userGroups = memberships?.userGroups.map(item => item.user_groups).filter(Boolean) ?? []
   const trainingGroups = memberships?.trainingGroups.map(item => item.training_groups).filter(Boolean) ?? []
-  return <div className="wyrp-page page-enter"><main id="main-content" className="wyrp-main">
+  return <div className="wyrp-page page-enter profile-page"><main id="main-content" className="wyrp-main profile-main">
     <nav className="wyrp-breadcrumb"><a href="/">Home</a> / <a href="/members">Member dashboard</a> / Profile</nav>
-    <p className="wyrp-caption">MEMBER SERVICES</p><h1>Your profile</h1>
-    <p className="wyrp-lead">A complete view of the information currently associated with your community account.</p>
+    <header className="profile-hero"><div><p className="wyrp-caption">MEMBER SERVICES</p><h1>Your profile</h1><p className="wyrp-lead">Your personal details, community membership and account settings — all in one place.</p></div>{profile && <div className="profile-identity"><span className="profile-identity__eyebrow">SIGNED-IN MEMBER</span><strong>{profile.display_name || [profile.first_name, profile.last_name].filter(Boolean).join(' ') || 'Member account'}</strong><span>{profile.ranks?.name || 'Membership profile'}</span></div>}</header>
     {loading ? <p>Loading your profile…</p> : !profile ? <section className="wyrp-panel"><h2>Sign in required</h2><p>Sign in to access your profile and account information.</p><a className="wyrp-button" href="/account">Go to sign in</a></section> : <>
       {error && <p className="wyrp-alert" role="alert">{error}</p>}
       {notice && <p className="wyrp-alert wyrp-alert--success" role="status">{notice}</p>}
       <section className="profile-section">
-        <h2>Personal information</h2>
+        <div className="profile-section__heading"><span className="profile-section__number">01</span><div><h2>Personal information</h2><p>How your identity appears across the community.</p></div></div>
         <form onSubmit={saveProfile}>
           <div className="wyrp-form-group"><label className="wyrp-label" htmlFor="display-name">Display name</label><input id="display-name" className="wyrp-input" required minLength={2} maxLength={60} value={displayName} onChange={e => setDisplayName(e.target.value)} /></div>
           <Field label="First name" value={profile.first_name} />
@@ -111,7 +110,7 @@ export default function ProfilePage() {
         </form>
       </section>
       <section className="profile-section">
-        <h2>Account security</h2>
+        <div className="profile-section__heading"><span className="profile-section__number">02</span><div><h2>Account security</h2><p>Manage the credentials used to access your account.</p></div></div>
         <div className="wyrp-form-group"><strong>Email address</strong><p>{revealedEmail ? revealedEmail : '••••••••••••••••'}</p>
           {!revealedEmail && !showEmailPrompt && <button type="button" className="wyrp-button" onClick={() => setShowEmailPrompt(true)}>Reveal email</button>}
           {showEmailPrompt && <form onSubmit={revealEmail}><label className="wyrp-label" htmlFor="email-confirm-password">Confirm your password to reveal your email</label><input id="email-confirm-password" className="wyrp-input" type="password" autoComplete="current-password" required value={emailPassword} onChange={e => setEmailPassword(e.target.value)} /><button className="wyrp-button" disabled={busy}>{busy ? 'Checking…' : 'Confirm and reveal'}</button> <button type="button" className="wyrp-button wyrp-button--secondary" onClick={() => { setShowEmailPrompt(false); setEmailPassword('') }}>Cancel</button></form>}
@@ -126,7 +125,7 @@ export default function ProfilePage() {
         </form>
       </section>
       <section className="profile-section">
-        <h2>Community membership</h2>
+        <div className="profile-section__heading"><span className="profile-section__number">03</span><div><h2>Community membership</h2><p>Your current role, organisational placement and access.</p></div></div>
         <Field label="Rank" value={profile.ranks?.name ?? 'Pending setup'} />
         <Field label="Rank description" value={profile.ranks?.description} />
         <Field label="Service" value={profile.services?.name} />
@@ -136,26 +135,26 @@ export default function ProfilePage() {
         <Field label="Roblox user ID" value={profile.roblox_id} />
         <Field label="Discord user ID" value={profile.discord_id} />
         <Field label="Civilian score" value={profile.civ_score} />
-        <h3>User groups</h3>{userGroups.length ? <ul>{userGroups.map(group => <li key={group!.id}>{group!.name} ({group!.abbreviation})</li>)}</ul> : <p>No user groups assigned.</p>}
-        <h3>Training groups</h3>{trainingGroups.length ? <ul>{trainingGroups.map(group => <li key={group!.id}>{group!.name} ({group!.abbreviation})</li>)}</ul> : <p>No training groups assigned.</p>}
-        <h3>Effective permissions</h3>{memberships?.permissions.length ? <ul>{memberships.permissions.map(permission => <li key={permission}>{permission}</li>)}</ul> : <p>No permissions currently assigned.</p>}
+        <h3>User groups</h3>{userGroups.length ? <ul className="profile-chip-list">{userGroups.map(group => <li key={group!.id}>{group!.name} <span>{group!.abbreviation}</span></li>)}</ul> : <p className="profile-empty">No user groups assigned.</p>}
+        <h3>Training groups</h3>{trainingGroups.length ? <ul className="profile-chip-list">{trainingGroups.map(group => <li key={group!.id}>{group!.name} <span>{group!.abbreviation}</span></li>)}</ul> : <p className="profile-empty">No training groups assigned.</p>}
+        <h3>Effective permissions</h3>{memberships?.permissions.length ? <ul className="profile-permission-list">{memberships.permissions.map(permission => <li key={permission}>{permission}</li>)}</ul> : <p className="profile-empty">No permissions currently assigned.</p>}
       </section>
       <section className="profile-section">
-        <h2>Recruitment applications</h2>
-        {memberships?.applications.length ? memberships.applications.map(application => <details key={application.id} className="profile-application"><summary>Application — {application.stage} · {dateText(application.created_at)}</summary>
+        <div className="profile-section__heading"><span className="profile-section__number">04</span><div><h2>Recruitment applications</h2><p>Review your application history and submitted information.</p></div></div>
+        {memberships?.applications.length ? memberships.applications.map(application => <details key={application.id} className="profile-application"><summary><span><strong>Application · {application.stage}</strong><small>Submitted {dateText(application.created_at)}</small></span><span className="profile-expand-label">View details</span></summary>
           <Field label="Application reference" value={application.id} /><Field label="Stage" value={application.stage} />
           <Field label="Submitted" value={dateText(application.created_at)} /><Field label="Last updated" value={dateText(application.updated_at)} />
           <Field label="Closed" value={dateText(application.closed_at)} /><Field label="Interview date" value={dateText(application.interview_at)} />
           <Field label="Interview location" value={application.interview_location} /><Field label="Interview details" value={application.interview_details} />
-          <h3>Your submitted answers</h3><pre className="wyrp-code">{JSON.stringify(application.application_data ?? {}, null, 2)}</pre>
+          <h3>Your submitted answers</h3><pre className="wyrp-code profile-answer-data">{JSON.stringify(application.application_data ?? {}, null, 2)}</pre>
         </details>) : <p>No recruitment applications found.</p>}
       </section>
       <section className="profile-section">
-        <h2>Account notifications</h2>
+        <div className="profile-section__heading"><span className="profile-section__number">05</span><div><h2>Account notifications</h2><p>Updates and messages sent to your account.</p></div></div>
         {notifications.length ? <div className="wyrp-table-wrap"><table className="wyrp-table"><thead><tr><th>Notification</th><th>Received</th><th>Read</th></tr></thead><tbody>{notifications.map(item => <tr key={item.id}><td><strong>{item.title}</strong><p>{item.message}</p></td><td>{dateText(item.created_at)}</td><td>{item.read_at ? 'Read' : 'Unread'}</td></tr>)}</tbody></table></div> : <p>No recruitment notifications have been recorded.</p>}
       </section>
       <section className="profile-section">
-        <h2>Your data and privacy</h2>
+        <div className="profile-section__heading"><span className="profile-section__number">06</span><div><h2>Your data and privacy</h2><p>Understand and manage requests relating to your personal data.</p></div></div>
         <p>You can ask the community to provide a copy of personal information associated with your account, or request erasure. Submitting a request does not immediately delete your account or information. The team will review it and contact you if clarification is needed. Some information may need to be retained where there is a valid reason.</p>
         <form onSubmit={submitRequest}>
           <div className="wyrp-form-group"><label className="wyrp-label" htmlFor="request-type">Request type</label><select id="request-type" className="wyrp-select" value={requestType} onChange={e => setRequestType(e.target.value as 'access' | 'erasure')}><option value="access">Request a copy of my personal data</option><option value="erasure">Request erasure of my personal data</option></select></div>
@@ -164,10 +163,10 @@ export default function ProfilePage() {
         </form>
       </section>
       <section className="profile-section">
-        <h2>Privacy request history</h2>
+        <div className="profile-section__heading"><span className="profile-section__number">07</span><div><h2>Privacy request history</h2><p>Track previous requests submitted by you.</p></div></div>
         {requests.length ? <div className="wyrp-table-wrap"><table className="wyrp-table"><thead><tr><th>Request</th><th>Submitted</th><th>Status</th></tr></thead><tbody>{requests.map(request => <tr key={request.id}><td>{request.request_type === 'erasure' ? 'Personal data erasure' : 'Personal data access'}</td><td>{dateText(request.created_at)}</td><td><span className="wyrp-status">{request.status}</span></td></tr>)}</tbody></table></div> : <p>You have not submitted any privacy requests.</p>}
       </section>
     </>}
-    <p className="wyrp-hint">Only information belonging to your own account is shown here. For urgent account-security concerns, contact the community team through an official channel.</p>
+    <p className="wyrp-hint profile-footnote">Only information belonging to your own account is shown here. For urgent account-security concerns, contact the community team through an official channel.</p>
   </main><SiteFooter /><BackToTop /></div>
 }
