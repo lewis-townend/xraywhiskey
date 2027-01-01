@@ -6,8 +6,8 @@ import {
   type CommunityLibraryField, type CommunityLibraryFolder, type CommunityLibraryItem, type CommunityRank, type MemberProfileOptions,
 } from '../lib/supabase'
 
-type Audience = { visibility: 'community' | 'restricted'; allowed_rank_ids: string[]; allowed_user_group_ids: string[]; allowed_training_group_ids: string[] }
-const emptyAudience: Audience = { visibility: 'community', allowed_rank_ids: [], allowed_user_group_ids: [], allowed_training_group_ids: [] }
+type Audience = { visibility: 'community' | 'restricted'; allowed_rank_ids: string[]; allowed_user_group_ids: string[]; allowed_training_group_ids: string[]; allowed_service_ids: string[] }
+const emptyAudience: Audience = { visibility: 'community', allowed_rank_ids: [], allowed_user_group_ids: [], allowed_training_group_ids: [], allowed_service_ids: [] }
 const newField = (): CommunityLibraryField => ({ id: String(Date.now()), label: '', type: 'text', required: false })
 
 function AudienceEditor({ value, onChange, ranks, groups }: { value: Audience; onChange: (value: Audience) => void; ranks: CommunityRank[]; groups: MemberProfileOptions }) {
@@ -19,7 +19,7 @@ function AudienceEditor({ value, onChange, ranks, groups }: { value: Audience; o
       </select>
     </label>
     {value.visibility === 'restricted' && <>
-      <p className="self-end text-sm text-slate-600">People matching at least one selected rank or group can access this item. Leave all lists empty to keep it manager-only.</p>
+      <p className="self-end text-sm text-slate-600">People matching at least one selected rank, group or service can access this item. Leave all lists empty to keep it manager-only.</p>
       <label className="text-sm font-bold">Allowed ranks
         <select multiple value={value.allowed_rank_ids} onChange={e => patch({ allowed_rank_ids: Array.from(e.target.selectedOptions, o => o.value) })} className="mt-1 block min-h-28 w-full border border-slate-400 bg-white p-2 font-normal">{ranks.map(rank => <option key={rank.id} value={rank.id}>{rank.name}</option>)}</select>
         <span className="mt-1 block text-xs font-normal text-slate-500">Use Ctrl (Windows) or Command (Mac) to select more than one.</span>
@@ -29,6 +29,10 @@ function AudienceEditor({ value, onChange, ranks, groups }: { value: Audience; o
       </label>
       <label className="text-sm font-bold md:col-span-2">Allowed training groups
         <select multiple value={value.allowed_training_group_ids} onChange={e => patch({ allowed_training_group_ids: Array.from(e.target.selectedOptions, o => o.value) })} className="mt-1 block min-h-28 w-full border border-slate-400 bg-white p-2 font-normal">{groups.trainingGroups.map(group => <option key={group.id} value={group.id}>{group.name}</option>)}</select>
+      </label>
+      <label className="text-sm font-bold md:col-span-2">Allowed services
+        <select multiple value={value.allowed_service_ids} onChange={e => patch({ allowed_service_ids: Array.from(e.target.selectedOptions, o => o.value) })} className="mt-1 block min-h-28 w-full border border-slate-400 bg-white p-2 font-normal">{groups.services.map(service => <option key={service.id} value={service.id}>{service.name} ({service.abbreviation})</option>)}</select>
+        <span className="mt-1 block text-xs font-normal text-slate-500">Members of any selected service can access this resource.</span>
       </label>
     </>}
   </div>
@@ -80,7 +84,7 @@ export default function FormsDocumentsPage() {
   }
   function openEditItem(item: CommunityLibraryItem) {
     setEditingId(item.id); setItemType(item.item_type); setTitle(item.title); setDescription(item.description); setPublishedUrl(item.published_url ?? '')
-    setAudience({ visibility: item.visibility, allowed_rank_ids: item.allowed_rank_ids ?? [], allowed_user_group_ids: item.allowed_user_group_ids ?? [], allowed_training_group_ids: item.allowed_training_group_ids ?? [] })
+    setAudience({ visibility: item.visibility, allowed_rank_ids: item.allowed_rank_ids ?? [], allowed_user_group_ids: item.allowed_user_group_ids ?? [], allowed_training_group_ids: item.allowed_training_group_ids ?? [], allowed_service_ids: item.allowed_service_ids ?? [] })
     setResponseViewerGroupIds(item.response_viewer_user_group_ids ?? []); setResponsibleGroupIds(item.responsible_user_group_ids ?? []); setFields(item.form_fields ?? []); setItemEditor(true); setSelected(null)
   }
   async function saveFolder(event: FormEvent) {
