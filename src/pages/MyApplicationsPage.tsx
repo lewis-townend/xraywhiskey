@@ -33,10 +33,10 @@ export default function MyApplicationsPage(){
   return index<0?0:Math.round((index+1)/stages.length*100)
  }
  return <div className="wyrp-page page-enter"><main className="wyrp-main">
-  <nav className="wyrp-breadcrumb"><a href="/">Home</a> / <a href="/members">Members</a> / My Applications</nav>
+  <nav className="wyrp-breadcrumb"><a href="/">Home</a> / <a href="/xw">Community dashboard</a> / My Applications</nav>
   <p className="wyrp-caption">ENGAGEATS</p><h1>My Applications</h1>
   <p className="wyrp-lead">Track your application to join West Yorkshire Roleplay Communities, or continue a saved draft.</p>
-  <div className="mt-6 flex flex-wrap gap-3"><a href="/engageats" className="wyrp-button"><FilePlus2 size={17} className="inline"/> Start an application</a><a href="/members" className="wyrp-button wyrp-button--secondary">Member dashboard</a></div>
+  <div className="mt-6 flex flex-wrap gap-3"><a href="/engageats" className="wyrp-button"><FilePlus2 size={17} className="inline"/> Start an application</a><a href="/xw" className="wyrp-button wyrp-button--secondary">Member dashboard</a></div>
   {error&&<p role="alert" className="wyrp-alert mt-5">{error}</p>}
   {loading?<p className="mt-6">Loading your applications…</p>:rows.length===0?<section className="wyrp-panel mt-6"><ClipboardList size={28}/><h2>No applications yet</h2><p>You have not started an application. When you do, you can track it here.</p><a className="wyrp-button mt-4" href="/engageats">Start an application <ArrowRight size={16} className="inline"/></a></section>:
    <div className="mt-6 space-y-4">{rows.map(app=>{
