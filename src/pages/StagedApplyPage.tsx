@@ -3,10 +3,10 @@ import type { FormEvent } from 'react'
 import { ArrowLeft, ArrowRight, CheckCircle2, ChevronRight, Save } from 'lucide-react'
 import { SiteFooter } from '../components/SiteChrome'
 import {
-  getRecruitmentFormConfig, getSession, listRecruitmentApplications, listRecruitmentApplicationHistory,
+  getRecruitmentFormConfig, getSession, listRecruitmentApplications, listRecruitmentApplicationHistory, listRecruitmentApplicationComments,
   saveRecruitmentApplicationDraft, submitRecruitmentApplicationDraft, submitRecruitmentAssessment,
 } from '../lib/supabase'
-import type { RecruitmentApplication, RecruitmentFormConfig, RecruitmentQuestion, RecruitmentApplicationHistoryEntry } from '../lib/supabase'
+import type { RecruitmentApplication, RecruitmentFormConfig, RecruitmentQuestion, RecruitmentApplicationHistoryEntry, RecruitmentApplicationComment } from '../lib/supabase'
 import { assessmentQuestions } from './ApplyPage'
 
 const stageLabels: Record<string,string> = {
@@ -27,6 +27,7 @@ export default function StagedApplyPage() {
   const [declarations,setDeclarations] = useState<Record<string,boolean>>({})
   const [pageIndex,setPageIndex] = useState(0)
   const [history,setHistory] = useState<RecruitmentApplicationHistoryEntry[]>([])
+   const [teamMessages,setTeamMessages] = useState<RecruitmentApplicationComment[]>([])
   const [assessmentAnswers,setAssessmentAnswers] = useState<Record<string,string>>({})
   const [loading,setLoading] = useState(true)
   const [busy,setBusy] = useState(false)
@@ -73,7 +74,11 @@ export default function StagedApplyPage() {
         setError('That draft could not be found or is no longer editable. You can start a new application.')
       }
       const current = rows.find(a => a.stage !== 'draft' && a.stage !== 'accepted' && a.stage !== 'rejected')
-      if (current) listRecruitmentApplicationHistory(current.id).then(setHistory).catch(()=>{})
+      if (current) {
+         Promise.all([listRecruitmentApplicationHistory(current.id),listRecruitmentApplicationComments(current.id)])
+           .then(([updates,messages])=>{setHistory(updates);setTeamMessages(messages.filter(message=>message.visibility==='public'))})
+           .catch(()=>{})
+       }
     }).catch(e => setError(e instanceof Error ? e.message : 'The application form could not be loaded.'))
       .finally(()=>setLoading(false))
   },[])
@@ -156,7 +161,8 @@ export default function StagedApplyPage() {
         <ol className="mt-4 grid gap-2 sm:grid-cols-3">{stages.map((s,i)=><li key={s.id} className={`border p-3 text-sm ${i<=currentStageIndex?'border-sky-700 bg-sky-50':'border-slate-200'}`}><strong>{i+1}. {s.label}</strong></li>)}</ol>
         {active.interview_at&&<section className="mt-6 border-l-4 border-sky-700 bg-sky-50 p-4" aria-labelledby="applicant-interview-details"><h3 id="applicant-interview-details" className="text-lg font-bold">Interview details</h3><p className="mt-2 text-sm"><strong>Date and time:</strong> {new Date(active.interview_at).toLocaleString()}</p>{active.interview_location&&<p className="mt-1 text-sm"><strong>Location or meeting method:</strong> {active.interview_location}</p>}{active.interview_details&&<div className="mt-3"><p className="text-sm font-bold">Instructions from the recruitment team</p><p className="mt-1 whitespace-pre-wrap text-sm">{active.interview_details}</p></div>}</section>}
         {active.stage==='assessment'&&<section className="mt-7 border-t pt-5"><h3 className="text-xl font-bold">Assessment</h3><p className="mt-2 text-sm text-slate-600">Answer each scenario in your own words.</p>{savedAssessment?<p className="mt-4 border-l-4 border-green-700 bg-green-50 p-4 font-semibold">Your assessment has been submitted and is awaiting review.</p>:<form onSubmit={sendAssessment} className="mt-5 space-y-6">{sections.map((section,si)=><fieldset key={section.title} className="border p-4"><legend className="px-2 font-bold">{si+1}. {section.title}</legend>{section.scenarios.map((question,qi)=>{const key=section.title+'_'+(qi+1);return <label key={key} className="mt-4 block text-sm font-semibold">Scenario {qi+1}: {question}<textarea required rows={5} maxLength={5000} value={assessmentAnswers[key]??''} onChange={e=>setAssessmentAnswers(current=>({...current,[key]:e.target.value}))} className="mt-2 block w-full border p-3 font-normal"/></label>})}</fieldset>)}<button disabled={busy} className="wyrp-button">{busy?'Submitting…':'Submit assessment'}</button></form>}</section>}
-        {history.length>0&&<section className="mt-6 border-t pt-5"><h3 className="font-bold">Application updates</h3><ol className="mt-3 space-y-3">{history.map(item=><li key={item.id} className="border-l-2 border-slate-400 pl-3"><p className="text-sm font-bold">{item.from_stage===item.to_stage?(item.note||stageLabels[item.to_stage]):item.from_stage?stageLabels[item.from_stage]+' → '+stageLabels[item.to_stage]:stageLabels[item.to_stage]}</p><p className="text-xs text-slate-500">{new Date(item.created_at).toLocaleString()}</p>{item.note&&<p className="mt-1 text-sm">{item.note}</p>}</li>)}</ol></section>}
+        {teamMessages.length>0&&<section className="mt-6 border-t pt-5" aria-labelledby="recruitment-team-messages"><h3 id="recruitment-team-messages" className="text-lg font-bold">Messages from the recruitment team</h3><p className="mt-1 text-sm text-slate-600">Updates and messages shared with you about this application.</p><ol className="mt-3 space-y-3">{teamMessages.map(message=><li key={message.id} className="border-l-4 border-sky-700 bg-sky-50 p-3"><div className="flex flex-wrap justify-between gap-2"><p className="text-sm font-bold">{message.author_name||'Recruitment team'}</p><p className="text-xs text-slate-600">{new Date(message.created_at).toLocaleString()}</p></div><p className="mt-2 whitespace-pre-wrap text-sm">{message.comment}</p></li>)}</ol></section>}
+         {history.length>0&&<section className="mt-6 border-t pt-5"><h3 className="font-bold">Application updates</h3><ol className="mt-3 space-y-3">{history.map(item=><li key={item.id} className="border-l-2 border-slate-400 pl-3"><p className="text-sm font-bold">{item.from_stage===item.to_stage?(item.note||stageLabels[item.to_stage]):item.from_stage?stageLabels[item.from_stage]+' → '+stageLabels[item.to_stage]:stageLabels[item.to_stage]}</p><p className="text-xs text-slate-500">{new Date(item.created_at).toLocaleString()}</p>{item.note&&<p className="mt-1 text-sm">{item.note}</p>}</li>)}</ol></section>}
       </section>
       <p className="mt-5"><a className="font-bold underline" href="/my-applications">View all my applications</a></p>
     </main><SiteFooter/></div>
