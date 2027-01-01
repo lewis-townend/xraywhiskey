@@ -670,3 +670,52 @@ export async function createHornbillOrganisationRecord(entity: 'services' | 'div
 export async function listHrMembers(): Promise<CommunityMember[]> {
   return restRequest('profiles?select=id,display_name,first_name,last_name,rank_id,created_at,last_online,ranks(name,sort_id),services(name),divisions(name)&order=display_name.asc')
 }
+
+export type CommunityLibraryFolder = {
+  id: string; name: string; parent_id: string | null; visibility: 'community' | 'restricted';
+  allowed_rank_ids: string[]; allowed_user_group_ids: string[]; allowed_training_group_ids: string[];
+}
+export type CommunityLibraryField = { id: string; label: string; type: 'text' | 'textarea' | 'select'; required: boolean; options?: string[] }
+export type CommunityLibraryItem = {
+  id: string; folder_id: string | null; item_type: 'form' | 'document'; title: string; description: string;
+  visibility: 'community' | 'restricted'; allowed_rank_ids: string[]; allowed_user_group_ids: string[];
+  allowed_training_group_ids: string[]; form_fields: CommunityLibraryField[]; published_url: string | null;
+  is_published: boolean; created_at: string; updated_at: string;
+}
+export async function listCommunityLibraryFolders(): Promise<CommunityLibraryFolder[]> {
+  return restRequest('community_library_folders?select=id,name,parent_id,visibility,allowed_rank_ids,allowed_user_group_ids,allowed_training_group_ids&order=name.asc')
+}
+export async function listCommunityLibraryItems(): Promise<CommunityLibraryItem[]> {
+  return restRequest('community_library_items?select=id,folder_id,item_type,title,description,visibility,allowed_rank_ids,allowed_user_group_ids,allowed_training_group_ids,form_fields,published_url,is_published,created_at,updated_at&is_published=eq.true&order=created_at.desc')
+}
+export async function saveCommunityLibraryFolder(folder: Partial<CommunityLibraryFolder> & { name: string }): Promise<void> {
+  const payload = { name: folder.name.trim(), parent_id: folder.parent_id ?? null, visibility: folder.visibility ?? 'community',
+    allowed_rank_ids: folder.allowed_rank_ids ?? [], allowed_user_group_ids: folder.allowed_user_group_ids ?? [],
+    allowed_training_group_ids: folder.allowed_training_group_ids ?? [], created_by: getSession()?.user.id }
+  await restRequest(folder.id ? 'community_library_folders?id=eq.' + folder.id : 'community_library_folders', {
+    method: folder.id ? 'PATCH' : 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(payload),
+  })
+}
+export async function saveCommunityLibraryItem(item: Partial<CommunityLibraryItem> & { item_type: 'form' | 'document'; title: string }): Promise<void> {
+  const payload = { folder_id: item.folder_id ?? null, item_type: item.item_type, title: item.title.trim(), description: item.description?.trim() ?? '',
+    visibility: item.visibility ?? 'community', allowed_rank_ids: item.allowed_rank_ids ?? [],
+    allowed_user_group_ids: item.allowed_user_group_ids ?? [], allowed_training_group_ids: item.allowed_training_group_ids ?? [],
+    form_fields: item.item_type === 'form' ? item.form_fields ?? [] : [], published_url: item.item_type === 'document' ? item.published_url : null,
+    is_published: item.is_published ?? true, created_by: getSession()?.user.id }
+  await restRequest(item.id ? 'community_library_items?id=eq.' + item.id : 'community_library_items', {
+    method: item.id ? 'PATCH' : 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(payload),
+  })
+}
+export async function deleteCommunityLibraryItem(id: string): Promise<void> {
+  await restRequest('community_library_items?id=eq.' + id, { method: 'DELETE', headers: { Prefer: 'return=minimal' } })
+}
+export async function deleteCommunityLibraryFolder(id: string): Promise<void> {
+  await restRequest('community_library_folders?id=eq.' + id, { method: 'DELETE', headers: { Prefer: 'return=minimal' } })
+}
+export async function submitCommunityLibraryForm(itemId: string, answers: Record<string, string>): Promise<void> {
+  await restRequest('community_library_submissions', { method: 'POST', headers: { Prefer: 'return=minimal' },
+    body: JSON.stringify({ item_id: itemId, applicant_profile_id: getSession()?.user.id, answers }) })
+}
+export async function listMyCommunityLibrarySubmissions(): Promise<Array<{ id: string; item_id: string; submitted_at: string }>> {
+  return restRequest('community_library_submissions?select=id,item_id,submitted_at&order=submitted_at.desc')
+}
