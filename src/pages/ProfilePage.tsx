@@ -1,44 +1,167 @@
-import { useEffect,useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
-import { getMyProfile,getMyPrivacyRequests,getSession,submitPrivacyRequest,updateMyDisplayName } from '../lib/supabase'
-import type { PrivacyRequest,MemberProfile } from '../lib/supabase'
+import {
+  changeMyPassword, confirmMyPassword, getMyProfile, getMyProfileMemberships,
+  getMyPrivacyRequests, getSession, submitPrivacyRequest, updateMyDisplayName,
+} from '../lib/supabase'
+import type { PrivacyRequest, MemberProfile } from '../lib/supabase'
 import BackToTop from '../components/BackToTop'
 import { SiteFooter } from '../components/SiteChrome'
 
+type ProfileRecord = MemberProfile & Record<string, any>
+type MembershipData = {
+  userGroups: Array<{ user_groups?: { id: string; name: string; abbreviation: string } | null }>
+  trainingGroups: Array<{ training_groups?: { id: string; name: string; abbreviation: string } | null }>
+  permissions: string[]
+  applications: Array<Record<string, any>>
+}
+const shown = (value: unknown) => value === null || value === undefined || value === '' ? 'Not provided' : String(value)
+const dateText = (value: unknown) => value ? new Date(String(value)).toLocaleString() : 'Not recorded'
+const Field = ({ label, value }: { label: string; value: unknown }) => <div className="wyrp-form-group"><strong>{label}</strong><p>{shown(value)}</p></div>
+
 export default function ProfilePage() {
- const [profile,setProfile]=useState<MemberProfile|null>(null)
- const [requests,setRequests]=useState<PrivacyRequest[]>([])
- const [displayName,setDisplayName]=useState('')
- const [requestType,setRequestType]=useState<'access'|'erasure'>('access')
- const [details,setDetails]=useState('')
- const [busy,setBusy]=useState(false)
- const [loading,setLoading]=useState(true)
- const [error,setError]=useState('')
- const [notice,setNotice]=useState('')
- async function load(){setLoading(true);setError('');try{const [member,history]=await Promise.all([getMyProfile(),getMyPrivacyRequests()]);if(!member)throw new Error('Please sign in to view your profile.');setProfile(member);setDisplayName(member.display_name??'');setRequests(history)}catch(e){setError(e instanceof Error?e.message:'Could not load your profile.')}finally{setLoading(false)}}
- useEffect(()=>{if(getSession())void load();else setLoading(false)},[])
- async function saveProfile(event:FormEvent){event.preventDefault();setBusy(true);setError('');setNotice('');try{await updateMyDisplayName(displayName);await load();setNotice('Your profile has been updated.')}catch(e){setError(e instanceof Error?e.message:'Could not update your profile.')}finally{setBusy(false)}}
- async function submitRequest(event:FormEvent){event.preventDefault();setBusy(true);setError('');setNotice('');try{await submitPrivacyRequest(requestType,details);setDetails('');setNotice('Your request has been submitted. The community team will review it.');setRequests(await getMyPrivacyRequests())}catch(e){setError(e instanceof Error?e.message:'Could not submit your request.')}finally{setBusy(false)}}
- return <div className="wyrp-page page-enter"><main id="main-content" className="wyrp-main">
-  <nav className="wyrp-breadcrumb"><a href="/">Home</a> / <a href="/members">Member dashboard</a> / Profile</nav>
-  <p className="wyrp-caption">MEMBER SERVICES</p><h1>Your profile</h1><p className="wyrp-lead">Manage your member details and make requests about the personal information held by the community.</p>
-  {loading?<p>Loading your profile…</p>:!profile?<section className="wyrp-panel"><h2>Sign in required</h2><p>Sign in to access your profile and privacy controls.</p><a className="wyrp-button" href="/account">Go to sign in</a></section>:<>
-   {error&&<p className="wyrp-alert" role="alert">{error}</p>}{notice&&<p className="wyrp-alert wyrp-alert--success" role="status">{notice}</p>}
-   <section className="profile-section"><h2>Profile information</h2><form onSubmit={saveProfile}>
-    <div className="wyrp-form-group"><label className="wyrp-label" htmlFor="display-name">Display name</label><input id="display-name" className="wyrp-input" required minLength={2} maxLength={60} value={displayName} onChange={e=>setDisplayName(e.target.value)}/></div>
-    <div className="wyrp-form-group"><strong>Email address</strong><p>{profile.email||'Not available'}</p><span className="wyrp-hint">Contact the community team if your account email needs changing.</span></div>
-    <div className="wyrp-form-group"><strong>Current rank</strong><p>{profile.ranks?.name??'Pending setup'}</p></div>
-    <button className="wyrp-button" disabled={busy||displayName.trim().length<2}>Save profile</button>
-   </form></section>
-   <section className="profile-section"><h2>Your data and privacy</h2><p>You can ask the community to provide a copy of personal information associated with your account, or request erasure. Submitting a request does not immediately delete your account or information. The team will review it and contact you if clarification is needed. Some information may need to be retained where there is a valid reason.</p>
-    <form onSubmit={submitRequest}>
-     <div className="wyrp-form-group"><label className="wyrp-label" htmlFor="request-type">Request type</label><select id="request-type" className="wyrp-select" value={requestType} onChange={e=>setRequestType(e.target.value as 'access'|'erasure')}><option value="access">Request a copy of my personal data</option><option value="erasure">Request erasure of my personal data</option></select></div>
-     <div className="wyrp-form-group"><label className="wyrp-label" htmlFor="request-details">Additional details (optional)</label><textarea id="request-details" className="wyrp-textarea" maxLength={2000} rows={4} value={details} onChange={e=>setDetails(e.target.value)} placeholder="Tell us anything that may help us process your request."/></div>
-     <button className="wyrp-button" disabled={busy}>{busy?'Submitting…':'Submit privacy request'}</button>
-    </form>
-   </section>
-   <section className="profile-section"><h2>Request history</h2>{requests.length?<div className="wyrp-table-wrap"><table className="wyrp-table"><thead><tr><th>Request</th><th>Submitted</th><th>Status</th></tr></thead><tbody>{requests.map(request=><tr key={request.id}><td>{request.request_type==='erasure'?'Personal data erasure':'Personal data access'}</td><td>{new Date(request.created_at).toLocaleString()}</td><td><span className="wyrp-status">{request.status}</span></td></tr>)}</tbody></table></div>:<p>You have not submitted any privacy requests.</p>}</section>
-  </>}
-  <p className="wyrp-hint">For urgent account-security concerns, contact the community team through an official channel.</p>
- </main><SiteFooter/><BackToTop/></div>
+  const [profile, setProfile] = useState<ProfileRecord | null>(null)
+  const [memberships, setMemberships] = useState<MembershipData | null>(null)
+  const [requests, setRequests] = useState<PrivacyRequest[]>([])
+  const [displayName, setDisplayName] = useState('')
+  const [requestType, setRequestType] = useState<'access' | 'erasure'>('access')
+  const [details, setDetails] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
+  const [showEmailPrompt, setShowEmailPrompt] = useState(false)
+  const [emailPassword, setEmailPassword] = useState('')
+  const [revealedEmail, setRevealedEmail] = useState('')
+  const [currentPassword, setCurrentPassword] = useState('')
+  const [newPassword, setNewPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
+
+  async function load() {
+    setLoading(true); setError('')
+    try {
+      const [member, history, memberData] = await Promise.all([getMyProfile(), getMyPrivacyRequests(), getMyProfileMemberships()])
+      if (!member) throw new Error('Please sign in to view your profile.')
+      setProfile(member as ProfileRecord)
+      setDisplayName(member.display_name ?? '')
+      setRequests(history)
+      setMemberships(memberData as MembershipData)
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not load your profile.')
+    } finally { setLoading(false) }
+  }
+  useEffect(() => { if (getSession()) void load(); else setLoading(false) }, [])
+
+  async function saveProfile(event: FormEvent) {
+    event.preventDefault(); setBusy(true); setError(''); setNotice('')
+    try { await updateMyDisplayName(displayName); await load(); setNotice('Your profile has been updated.') }
+    catch (e) { setError(e instanceof Error ? e.message : 'Could not update your profile.') }
+    finally { setBusy(false) }
+  }
+  async function revealEmail(event: FormEvent) {
+    event.preventDefault(); setBusy(true); setError('')
+    try {
+      const email = await confirmMyPassword(emailPassword)
+      setRevealedEmail(email); setShowEmailPrompt(false); setEmailPassword('')
+    } catch (e) { setError(e instanceof Error ? e.message : 'Password confirmation failed.') }
+    finally { setBusy(false) }
+  }
+  async function savePassword(event: FormEvent) {
+    event.preventDefault(); setBusy(true); setError(''); setNotice('')
+    if (newPassword !== confirmPassword) { setError('The new passwords do not match.'); setBusy(false); return }
+    if (newPassword.length < 8) { setError('Choose a password with at least 8 characters.'); setBusy(false); return }
+    try {
+      await changeMyPassword(currentPassword, newPassword)
+      setCurrentPassword(''); setNewPassword(''); setConfirmPassword('')
+      setNotice('Your password has been changed.')
+    } catch (e) { setError(e instanceof Error ? e.message : 'Could not change your password.') }
+    finally { setBusy(false) }
+  }
+  async function submitRequest(event: FormEvent) {
+    event.preventDefault(); setBusy(true); setError(''); setNotice('')
+    try {
+      await submitPrivacyRequest(requestType, details); setDetails('')
+      setNotice('Your request has been submitted. The community team will review it.')
+      setRequests(await getMyPrivacyRequests())
+    } catch (e) { setError(e instanceof Error ? e.message : 'Could not submit your request.') }
+    finally { setBusy(false) }
+  }
+
+  const userGroups = memberships?.userGroups.map(item => item.user_groups).filter(Boolean) ?? []
+  const trainingGroups = memberships?.trainingGroups.map(item => item.training_groups).filter(Boolean) ?? []
+  return <div className="wyrp-page page-enter"><main id="main-content" className="wyrp-main">
+    <nav className="wyrp-breadcrumb"><a href="/">Home</a> / <a href="/members">Member dashboard</a> / Profile</nav>
+    <p className="wyrp-caption">MEMBER SERVICES</p><h1>Your profile</h1>
+    <p className="wyrp-lead">A complete view of the information currently associated with your community account.</p>
+    {loading ? <p>Loading your profile…</p> : !profile ? <section className="wyrp-panel"><h2>Sign in required</h2><p>Sign in to access your profile and account information.</p><a className="wyrp-button" href="/account">Go to sign in</a></section> : <>
+      {error && <p className="wyrp-alert" role="alert">{error}</p>}
+      {notice && <p className="wyrp-alert wyrp-alert--success" role="status">{notice}</p>}
+      <section className="profile-section">
+        <h2>Personal information</h2>
+        <form onSubmit={saveProfile}>
+          <div className="wyrp-form-group"><label className="wyrp-label" htmlFor="display-name">Display name</label><input id="display-name" className="wyrp-input" required minLength={2} maxLength={60} value={displayName} onChange={e => setDisplayName(e.target.value)} /></div>
+          <Field label="First name" value={profile.first_name} />
+          <Field label="Last name" value={profile.last_name} />
+          <Field label="Member ID" value={profile.id} />
+          <Field label="Profile created" value={dateText(profile.created_at)} />
+          <Field label="Last online" value={dateText(profile.last_online)} />
+          <button className="wyrp-button" disabled={busy || displayName.trim().length < 2}>Save display name</button>
+        </form>
+      </section>
+      <section className="profile-section">
+        <h2>Account security</h2>
+        <div className="wyrp-form-group"><strong>Email address</strong><p>{revealedEmail ? revealedEmail : '••••••••••••••••'}</p>
+          {!revealedEmail && !showEmailPrompt && <button type="button" className="wyrp-button" onClick={() => setShowEmailPrompt(true)}>Reveal email</button>}
+          {showEmailPrompt && <form onSubmit={revealEmail}><label className="wyrp-label" htmlFor="email-confirm-password">Confirm your password to reveal your email</label><input id="email-confirm-password" className="wyrp-input" type="password" autoComplete="current-password" required value={emailPassword} onChange={e => setEmailPassword(e.target.value)} /><button className="wyrp-button" disabled={busy}>{busy ? 'Checking…' : 'Confirm and reveal'}</button> <button type="button" className="wyrp-button wyrp-button--secondary" onClick={() => { setShowEmailPrompt(false); setEmailPassword('') }}>Cancel</button></form>}
+        </div>
+        <p className="wyrp-hint">For security, your existing password cannot be viewed. Passwords are stored as one-way hashes, so nobody can reveal the original password.</p>
+        <h3>Change password</h3>
+        <form onSubmit={savePassword}>
+          <div className="wyrp-form-group"><label className="wyrp-label" htmlFor="current-password">Current password</label><input id="current-password" className="wyrp-input" type="password" autoComplete="current-password" required value={currentPassword} onChange={e => setCurrentPassword(e.target.value)} /></div>
+          <div className="wyrp-form-group"><label className="wyrp-label" htmlFor="new-password">New password</label><input id="new-password" className="wyrp-input" type="password" autoComplete="new-password" minLength={8} required value={newPassword} onChange={e => setNewPassword(e.target.value)} /></div>
+          <div className="wyrp-form-group"><label className="wyrp-label" htmlFor="confirm-password">Confirm new password</label><input id="confirm-password" className="wyrp-input" type="password" autoComplete="new-password" minLength={8} required value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} /></div>
+          <button className="wyrp-button" disabled={busy}>{busy ? 'Updating…' : 'Change password'}</button>
+        </form>
+      </section>
+      <section className="profile-section">
+        <h2>Community membership</h2>
+        <Field label="Rank" value={profile.ranks?.name ?? 'Pending setup'} />
+        <Field label="Rank description" value={profile.ranks?.description} />
+        <Field label="Service" value={profile.services?.name} />
+        <Field label="Service abbreviation" value={profile.services?.abbreviation} />
+        <Field label="Division" value={profile.divisions?.name} />
+        <Field label="Division abbreviation" value={profile.divisions?.abbreviation} />
+        <Field label="Roblox user ID" value={profile.roblox_id} />
+        <Field label="Discord user ID" value={profile.discord_id} />
+        <Field label="Civilian score" value={profile.civ_score} />
+        <h3>User groups</h3>{userGroups.length ? <ul>{userGroups.map(group => <li key={group!.id}>{group!.name} ({group!.abbreviation})</li>)}</ul> : <p>No user groups assigned.</p>}
+        <h3>Training groups</h3>{trainingGroups.length ? <ul>{trainingGroups.map(group => <li key={group!.id}>{group!.name} ({group!.abbreviation})</li>)}</ul> : <p>No training groups assigned.</p>}
+        <h3>Effective permissions</h3>{memberships?.permissions.length ? <ul>{memberships.permissions.map(permission => <li key={permission}>{permission}</li>)}</ul> : <p>No permissions currently assigned.</p>}
+      </section>
+      <section className="profile-section">
+        <h2>Recruitment applications</h2>
+        {memberships?.applications.length ? memberships.applications.map(application => <details key={application.id} className="profile-application"><summary>Application — {application.stage} · {dateText(application.created_at)}</summary>
+          <Field label="Application reference" value={application.id} /><Field label="Stage" value={application.stage} />
+          <Field label="Submitted" value={dateText(application.created_at)} /><Field label="Last updated" value={dateText(application.updated_at)} />
+          <Field label="Closed" value={dateText(application.closed_at)} /><Field label="Interview date" value={dateText(application.interview_at)} />
+          <Field label="Interview location" value={application.interview_location} /><Field label="Interview details" value={application.interview_details} />
+          <h3>Your submitted answers</h3><pre className="wyrp-code">{JSON.stringify(application.application_data ?? {}, null, 2)}</pre>
+        </details>) : <p>No recruitment applications found.</p>}
+      </section>
+      <section className="profile-section">
+        <h2>Your data and privacy</h2>
+        <p>You can ask the community to provide a copy of personal information associated with your account, or request erasure. Submitting a request does not immediately delete your account or information. The team will review it and contact you if clarification is needed. Some information may need to be retained where there is a valid reason.</p>
+        <form onSubmit={submitRequest}>
+          <div className="wyrp-form-group"><label className="wyrp-label" htmlFor="request-type">Request type</label><select id="request-type" className="wyrp-select" value={requestType} onChange={e => setRequestType(e.target.value as 'access' | 'erasure')}><option value="access">Request a copy of my personal data</option><option value="erasure">Request erasure of my personal data</option></select></div>
+          <div className="wyrp-form-group"><label className="wyrp-label" htmlFor="request-details">Additional details (optional)</label><textarea id="request-details" className="wyrp-textarea" maxLength={2000} rows={4} value={details} onChange={e => setDetails(e.target.value)} placeholder="Tell us anything that may help us process your request." /></div>
+          <button className="wyrp-button" disabled={busy}>{busy ? 'Submitting…' : 'Submit privacy request'}</button>
+        </form>
+      </section>
+      <section className="profile-section">
+        <h2>Privacy request history</h2>
+        {requests.length ? <div className="wyrp-table-wrap"><table className="wyrp-table"><thead><tr><th>Request</th><th>Submitted</th><th>Status</th></tr></thead><tbody>{requests.map(request => <tr key={request.id}><td>{request.request_type === 'erasure' ? 'Personal data erasure' : 'Personal data access'}</td><td>{dateText(request.created_at)}</td><td><span className="wyrp-status">{request.status}</span></td></tr>)}</tbody></table></div> : <p>You have not submitted any privacy requests.</p>}
+      </section>
+    </>}
+    <p className="wyrp-hint">Only information belonging to your own account is shown here. For urgent account-security concerns, contact the community team through an official channel.</p>
+  </main><SiteFooter /><BackToTop /></div>
 }
