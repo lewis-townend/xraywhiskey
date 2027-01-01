@@ -59,7 +59,7 @@ export function SiteHeader() {
   const canManageAccess = has('permission.edit', 'usergroup.manage')
   const showHrMenu = isHrArea && canSeeHr
   const showHornbillMenu = isHornbillArea && (canSeeHornbill || canManageAccess)
-  const links = nonMember ? [['Engageats','/engageats']] : [['News','/news'],['Discord','/discord'],['Community dashboard','/xw'],['Forms & Documents','/forms-documents'],['Engageats','/engageats']]
+  const links = nonMember ? [['Engageats','/engageats']] : [['News','/news'],['Discord','/discord'],['Community dashboard','/xw'],['Forms & Documents','/forms-documents'],['My submitted forms','/my-forms'],['Engageats','/engageats']]
   return <><header className="wyrp-header">
     <div className="wyrp-header__inner">
       <a className="wyrp-brand" href="/" aria-label="West Yorkshire Roleplay home"><img src={logo} alt=""/><span>WEST YORKSHIRE<small>ROLEPLAY</small></span></a>
