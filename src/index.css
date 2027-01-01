@@ -1570,16 +1570,29 @@ a:has(> svg) > svg {
 .wy-settings-heading p,.wy-settings-section p{margin:0;color:#8193a2;font-size:11px}
 .wy-settings-section{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:22px 0;border-bottom:1px solid #e5ebf0}
 .wy-settings-section h3{margin:0 0 5px;font-size:14px}
-.wy-wallpaper-options{display:flex;gap:9px}
-.wy-wallpaper-options button{display:flex;align-items:center;flex-direction:column;gap:7px;padding:7px;border:1px solid transparent;border-radius:7px;background:transparent;color:#526a7e;font-size:10px}
-.wy-wallpaper-options button.active{border-color:#9bbbd1;background:#edf5fa;color:#155d8b}
-.wy-wallpaper-options i{display:block;width:64px;height:42px;border:1px solid #ffffff80;border-radius:5px;box-shadow:0 2px 5px #1d35451c}
-.wallpaper-ocean{background:linear-gradient(135deg,#0b2341,#1680ad 60%,#74c1cf)}
-.wallpaper-midnight{background:linear-gradient(135deg,#090e20,#30305f 60%,#8264a8)}
-.wallpaper-forest{background:linear-gradient(135deg,#092d2b,#24745b 60%,#a2b88b)}
+.wy-theme-options,.wy-service-colour-options{display:flex;align-items:center;gap:9px}
+.wy-theme-options button,.wy-service-colour-options button{display:flex;align-items:center;flex-direction:column;gap:7px;min-width:58px;padding:8px;border:1px solid transparent;border-radius:7px;background:transparent;color:#526a7e;font-size:10px}
+.wy-theme-options button.active,.wy-service-colour-options button.active{border-color:#9bbbd1;background:#edf5fa;color:#155d8b}
+.theme-preview{display:block;width:66px;height:42px;border:1px solid #b9c6d0;border-radius:5px;box-shadow:0 2px 5px #1d35451c}
+.theme-preview-light{background:linear-gradient(135deg,#fff 0 60%,#e9eff4 60%)}
+.theme-preview-dark{background:linear-gradient(135deg,#17212d 0 60%,#303e4d 60%)}
+.service-colour-swatch{display:block;width:30px;height:30px;border:2px solid #ffffff;border-radius:50%;box-shadow:0 0 0 1px #9aa8b4,0 2px 5px #1d35451c}
+.colour-blue{background:#2479c5}.colour-green{background:#27865b}.colour-red{background:#c84c50}.colour-purple{background:#8054b8}.colour-grey{background:#78838e}
 .wy-settings-toggle{display:flex;align-items:center;gap:9px;color:#46627a;font-size:11px;cursor:pointer}
 .wy-settings-toggle input{width:17px;height:17px;accent-color:#176d9d}
 .wy-settings-footnote{margin-top:20px;color:#91a0ac;font-size:10px}
-.wy-desktop[data-wallpaper="midnight"] .wy-desktop-wallpaper{background:linear-gradient(135deg,#080e22,#25254d 58%,#624d82)}
-.wy-desktop[data-wallpaper="forest"] .wy-desktop-wallpaper{background:linear-gradient(135deg,#082b2a,#1b654e 58%,#72956f)}
-@media(max-width:560px){.wy-settings-section{align-items:flex-start;flex-direction:column}.wy-wallpaper-options{flex-wrap:wrap}}
+.wy-desktop .wy-desktop-wallpaper{background:linear-gradient(135deg,#092c50,#176c9d 58%,#63a9bd)}
+.wy-desktop[data-service-colour="green"] .wy-desktop-wallpaper{background:linear-gradient(135deg,#092e25,#176b4a 58%,#73aa82)}
+.wy-desktop[data-service-colour="red"] .wy-desktop-wallpaper{background:linear-gradient(135deg,#3b151d,#9b303e 58%,#d47a72)}
+.wy-desktop[data-service-colour="purple"] .wy-desktop-wallpaper{background:linear-gradient(135deg,#24153e,#65449b 58%,#a78acb)}
+.wy-desktop[data-service-colour="grey"] .wy-desktop-wallpaper{background:linear-gradient(135deg,#202a34,#596673 58%,#a6afb7)}
+.wy-desktop[data-theme="dark"]{color-scheme:dark}
+.wy-desktop[data-theme="dark"] .wy-app-window-content{background:#18222d;color:#e5edf4}
+.wy-desktop[data-theme="dark"] .wy-desktop-settings{background:#18222d;color:#e5edf4}
+.wy-desktop[data-theme="dark"] .wy-settings-heading{border-color:#354454}
+.wy-desktop[data-theme="dark"] .wy-settings-heading>span,.wy-desktop[data-theme="dark"] .wy-settings-heading p,.wy-desktop[data-theme="dark"] .wy-settings-section p,.wy-desktop[data-theme="dark"] .wy-settings-footnote{color:#a5b5c4}
+.wy-desktop[data-theme="dark"] .wy-settings-section{border-color:#354454}
+.wy-desktop[data-theme="dark"] .wy-settings-section h3{color:#edf3f8}
+.wy-desktop[data-theme="dark"] .wy-theme-options button,.wy-desktop[data-theme="dark"] .wy-service-colour-options button,.wy-desktop[data-theme="dark"] .wy-settings-toggle{color:#c4d2df}
+.wy-desktop[data-theme="dark"] .wy-theme-options button.active,.wy-desktop[data-theme="dark"] .wy-service-colour-options button.active{border-color:#587b99;background:#263c50;color:#d8efff}
+@media(max-width:560px){.wy-settings-section{align-items:flex-start;flex-direction:column}.wy-theme-options,.wy-service-colour-options{flex-wrap:wrap}}
