@@ -1,4 +1,4 @@
--- XW365 Mail: Outlook-inspired compact desktop client.
+-- XW365 Mail: branded, Outlook-style desktop mail client.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
@@ -89,8 +89,9 @@ make(win, "UISizeConstraint", { MinSize = Vector2.new(650,440), MaxSize = Vector
 
 -- Outlook blue application header.
 local top = make(win, "Frame", { Size = UDim2.new(1,0,0,42), BackgroundColor3 = C.blue, BorderSizePixel = 0 })
-label(top, "✉", UDim2.fromOffset(14,0), UDim2.fromOffset(28,42), 21, Color3.new(1,1,1), Enum.Font.GothamBold)
-label(top, "Outlook", UDim2.fromOffset(48,0), UDim2.fromOffset(100,42), 16, Color3.new(1,1,1), Enum.Font.GothamSemibold)
+label(top, "▦", UDim2.fromOffset(14,0), UDim2.fromOffset(28,42), 20, Color3.new(1,1,1), Enum.Font.GothamBold)
+label(top, "XW365", UDim2.fromOffset(48,0), UDim2.fromOffset(76,42), 16, Color3.new(1,1,1), Enum.Font.GothamBold)
+label(top, "MAIL", UDim2.fromOffset(111,1), UDim2.fromOffset(48,40), 9, Color3.fromRGB(220,237,255), Enum.Font.GothamBold)
 local search = make(top, "TextBox", {
 	Position = UDim2.new(.5,-145,.5,-14), Size = UDim2.fromOffset(290,28),
 	BackgroundColor3 = Color3.fromRGB(255,255,255), BackgroundTransparency = .08,
@@ -99,17 +100,20 @@ local search = make(top, "TextBox", {
 	ClearTextOnFocus = false,
 })
 round(search, 4)
+local profile = make(top, "Frame", { Position = UDim2.new(1,-116,.5,-15), Size = UDim2.fromOffset(30,30), BackgroundColor3 = Color3.fromRGB(225,238,250), BorderSizePixel = 0 })
+round(profile, 15)
+label(profile, string.upper(string.sub(player.DisplayName or player.Name,1,1)), UDim2.new(0,0,0,0), UDim2.new(1,0,1,0), 13, C.blueDark, Enum.Font.GothamBold, Enum.TextXAlignment.Center)
 local minimise = button(top, "—", UDim2.new(1,-76,.5,-14), UDim2.fromOffset(30,28), function() win.Visible = false end)
 local close = button(top, "×", UDim2.new(1,-40,.5,-14), UDim2.fromOffset(30,28), function() win.Visible = false end)
 
 -- Ribbon toolbar.
 local ribbon = make(win, "Frame", {
-	Position = UDim2.fromOffset(0,42), Size = UDim2.new(1,0,0,48),
+	Position = UDim2.fromOffset(0,42), Size = UDim2.new(1,0,0,76),
 	BackgroundColor3 = C.canvas, BorderSizePixel = 0,
 })
 line(ribbon, UDim2.new(0,0,1,-1), UDim2.new(1,0,0,1))
 local body = make(win, "Frame", {
-	Position = UDim2.fromOffset(0,90), Size = UDim2.new(1,0,1,-90),
+	Position = UDim2.fromOffset(0,118), Size = UDim2.new(1,0,1,-118),
 	BackgroundColor3 = C.canvas, BorderSizePixel = 0,
 })
 local nav = make(body, "Frame", {
@@ -127,7 +131,7 @@ local reading = make(body, "Frame", {
 })
 local folderTitle = label(nav, "FAVOURITES", UDim2.fromOffset(16,12), UDim2.new(1,-28,0,22), 10, C.muted, Enum.Font.GothamBold)
 local listTitle = label(listPane, "Inbox", UDim2.fromOffset(16,10), UDim2.new(1,-32,0,28), 19, C.ink, Enum.Font.GothamSemibold)
-local listSub = label(listPane, "Messages", UDim2.fromOffset(16,38), UDim2.new(1,-32,0,20), 11, C.muted)
+local listSub = label(listPane, "Your messages", UDim2.fromOffset(16,38), UDim2.new(1,-32,0,20), 11, C.muted)
 local rows = make(listPane, "ScrollingFrame", {
 	Position = UDim2.fromOffset(0,66), Size = UDim2.new(1,0,1,-66),
 	BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 4,
@@ -167,11 +171,15 @@ local newNav = button(nav, "＋   New mail", UDim2.fromOffset(8,126), UDim2.new(
 label(nav, "FOLDERS", UDim2.fromOffset(16,178), UDim2.new(1,-28,0,20), 10, C.muted, Enum.Font.GothamBold)
 navItem("Inbox",204,"inbox","▣")
 navItem("Sent Items",240,"sent","➤")
-label(nav, "WYRPC  •  XW365", UDim2.fromOffset(14,0), UDim2.new(1,-24,0,0), 1, C.muted)
+line(nav, UDim2.new(0,14,1,-42), UDim2.new(1,-28,0,1))
+label(nav, "WYRPC COMMUNITY", UDim2.fromOffset(14,0), UDim2.new(1,-24,1,-12), 9, C.muted, Enum.Font.GothamBold)
 
-local refreshButton = button(ribbon, "↻   Refresh", UDim2.fromOffset(12,8), UDim2.fromOffset(104,32), function() showFolder(currentFolder) end)
-local newButton = button(ribbon, "＋   New mail", UDim2.fromOffset(124,8), UDim2.fromOffset(112,32), function() compose() end, true)
-local ribbonHint = label(ribbon, "Mail", UDim2.new(1,-100,0,0), UDim2.fromOffset(80,48), 12, C.muted, Enum.Font.Gotham, Enum.TextXAlignment.Right)
+local homeTab = label(ribbon, "HOME", UDim2.fromOffset(16,0), UDim2.fromOffset(52,30), 10, C.blue, Enum.Font.GothamBold)
+local viewTab = label(ribbon, "VIEW", UDim2.fromOffset(78,0), UDim2.fromOffset(48,30), 10, C.muted, Enum.Font.GothamMedium)
+line(ribbon, UDim2.fromOffset(14,29), UDim2.fromOffset(42,2)).BackgroundColor3 = C.blue
+local refreshButton = button(ribbon, "↻   Refresh", UDim2.fromOffset(12,36), UDim2.fromOffset(104,32), function() showFolder(currentFolder) end)
+local newButton = button(ribbon, "＋   New mail", UDim2.fromOffset(124,36), UDim2.fromOffset(112,32), function() compose() end, true)
+local ribbonHint = label(ribbon, "XW365  /  Mail", UDim2.new(1,-150,0,28), UDim2.fromOffset(130,40), 11, C.muted, Enum.Font.Gotham, Enum.TextXAlignment.Right)
 
 local function filteredMessages()
 	local q = string.lower(search.Text)
