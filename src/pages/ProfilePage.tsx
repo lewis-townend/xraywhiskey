@@ -8,7 +8,7 @@ import type { PrivacyRequest, MemberProfile } from '../lib/supabase'
 import BackToTop from '../components/BackToTop'
 import { SiteFooter } from '../components/SiteChrome'
 
-type ProfileRecord = MemberProfile & Record<string, any>
+type ProfileRecord = Omit<MemberProfile, 'ranks'> & { [key: string]: any; ranks?: { name: string; sort_id: number; description?: string } | null }
 type MembershipData = {
   userGroups: Array<{ user_groups?: { id: string; name: string; abbreviation: string } | null }>
   trainingGroups: Array<{ training_groups?: { id: string; name: string; abbreviation: string } | null }>
