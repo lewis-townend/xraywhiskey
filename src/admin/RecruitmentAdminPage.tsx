@@ -14,6 +14,7 @@ import type {
 } from '../lib/supabase'
 
 const stageLabels: Record<RecruitmentStage, string> = {
+  draft: 'Draft',
   submitted: 'Submitted',
   cot_review: 'Chief Officer Team review',
   hr_review: 'HR review',
