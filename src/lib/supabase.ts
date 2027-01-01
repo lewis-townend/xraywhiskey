@@ -137,6 +137,7 @@ export async function getMyProfileMemberships() {
 export type CommunityRank = {
   id: string
   name: string
+  abbreviation: string
   sort_id: number
   description: string
   is_system: boolean
@@ -203,7 +204,7 @@ export async function getMyPermissions(): Promise<string[]> {
 }
 
 export async function listRanks(): Promise<CommunityRank[]> {
-  return restRequest('ranks?select=id,name,sort_id,description,is_system,discord_member_rank_id,discord_public_rank_id,roblox_permission_level&order=sort_id.asc,name.asc')
+  return restRequest('ranks?select=id,name,abbreviation,sort_id,description,is_system,discord_member_rank_id,discord_public_rank_id,roblox_permission_level&order=sort_id.asc,name.asc')
 }
 
 export async function listMembers(): Promise<CommunityMember[]> {
@@ -278,9 +279,9 @@ export async function updateMemberProfileHr(profile: EditableMemberProfile) {
   })
 }
 
-export async function saveRank(rank: { name: string; sort_id: number; description: string; discord_member_rank_id: string; discord_public_rank_id: string; roblox_permission_level: number }, id?: string) {
+export async function saveRank(rank: { name: string; abbreviation: string; sort_id: number; description: string; discord_member_rank_id: string; discord_public_rank_id: string; roblox_permission_level: number }, id?: string) {
   const path = id ? `ranks?id=eq.${id}` : 'ranks'
-  const payload = { name: rank.name.trim(), sort_id: rank.sort_id, description: rank.description.trim(), discord_member_rank_id: rank.discord_member_rank_id.trim(), discord_public_rank_id: rank.discord_public_rank_id.trim(), roblox_permission_level: rank.roblox_permission_level }
+  const payload = { name: rank.name.trim(), abbreviation: rank.abbreviation.trim(), sort_id: rank.sort_id, description: rank.description.trim(), discord_member_rank_id: rank.discord_member_rank_id.trim(), discord_public_rank_id: rank.discord_public_rank_id.trim(), roblox_permission_level: rank.roblox_permission_level }
   return restRequest(path, {
     method: id ? 'PATCH' : 'POST',
     headers: { Prefer: 'return=representation' },
