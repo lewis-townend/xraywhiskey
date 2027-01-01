@@ -1177,3 +1177,42 @@ a:has(> svg) > svg {
 .xw365-message-row.is-unread .xw365-message-preview { color:#40566d; }
 .xw365-unread-dot { top:17px; right:10px; width:8px; height:8px; box-shadow:0 0 0 2px #e6f2fc; }
 .xw365-unread-label { justify-self:start; padding:2px 6px; border-radius:3px; background:#e5f1fc; color:#075a9e; font-size:9px; font-weight:800; letter-spacing:.06em; }
+
+
+/* WYRPC Desktop — extensible Windows-inspired app workspace */
+.wy-desktop{position:relative;isolation:isolate;width:100%;height:calc(100vh - 0px);min-height:620px;overflow:hidden;background:#102b4b;color:#f8fafc;font-family:"Segoe UI",Inter,sans-serif}
+.wy-desktop-wallpaper{position:absolute;inset:0;z-index:-1;overflow:hidden;background:radial-gradient(ellipse at 74% 43%,#2675a4 0%,#164a75 28%,#102b4b 66%,#091a32 100%)}
+.wy-wallpaper-glow{position:absolute;width:70vw;height:70vw;right:-20vw;top:-35vw;border-radius:50%;background:radial-gradient(circle,#65c8e7aa 0%,#2778a555 38%,transparent 68%);filter:blur(14px)}
+.wy-wallpaper-ribbon{position:absolute;width:72vw;height:35vw;right:-12vw;top:20%;border:5vw solid #72c8e51c;border-left-color:#70c4e54a;border-bottom-color:#0b1f3c66;border-radius:48%;transform:rotate(-28deg);filter:blur(3px)}
+.wy-desktop-shortcuts{position:absolute;top:22px;left:18px;display:grid;gap:10px;width:92px}
+.wy-desktop-shortcut{display:grid;justify-items:center;gap:7px;min-height:88px;padding:9px 4px;border:1px solid transparent;border-radius:5px;background:transparent;color:#fff;font:12px "Segoe UI",sans-serif;text-align:center;text-shadow:0 1px 3px #000}
+.wy-desktop-shortcut:hover,.wy-desktop-shortcut.is-selected{border-color:#ffffff70;background:#ffffff20}
+.wy-desktop-shortcut:disabled{opacity:.55;cursor:default}
+.wy-shortcut-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:10px;background:linear-gradient(145deg,#f5fbff,#a9cce6);color:#174b77;box-shadow:0 3px 10px #0004}
+.wy-shortcut-icon svg{width:23px;height:23px}.wy-shortcut-mail{background:linear-gradient(145deg,#fff,#b6dfff);color:#0877bd}
+.wy-desktop-welcome{position:absolute;left:clamp(125px,18vw,290px);top:clamp(90px,24vh,210px);max-width:460px;text-shadow:0 2px 10px #061a33}
+.wy-desktop-welcome>span{font-size:11px;font-weight:800;letter-spacing:.18em;color:#a9d9f0}
+.wy-desktop-welcome h1{margin:12px 0;font-size:clamp(32px,4vw,52px);font-weight:600;letter-spacing:-.04em}
+.wy-desktop-welcome p{font-size:16px;color:#e2f1fa}
+.wy-desktop-welcome button{display:inline-flex;align-items:center;gap:9px;margin-top:12px;padding:11px 17px;border:1px solid #ffffff75;border-radius:6px;background:#ffffff20;color:#fff;font-size:14px;font-weight:600;backdrop-filter:blur(12px)}
+.wy-desktop-welcome button:hover{background:#ffffff35}
+.wy-taskbar{position:absolute;z-index:100;bottom:0;left:0;right:0;display:flex;align-items:center;justify-content:center;gap:8px;height:56px;padding:5px 14px;background:#e9f1f8eF;border-top:1px solid #ffffffa6;color:#193047;backdrop-filter:blur(24px)}
+.wy-taskbar button{display:grid;place-items:center;min-width:42px;height:42px;border:1px solid transparent;border-radius:6px;background:transparent;color:#1b344b}
+.wy-taskbar button:hover,.wy-taskbar button.is-active{background:#ffffffc9;border-color:#c4d5e4}
+.wy-windows-mark{display:grid;grid-template-columns:repeat(2,10px);gap:2px;transform:skewY(-5deg)}.wy-windows-mark i{width:10px;height:10px;background:#087ac0}
+.wy-taskbar-search{display:flex!important;grid-auto-flow:column;gap:9px;width:160px;padding:0 12px!important;background:#ffffffad!important;border-color:#d5e0e9!important;text-align:left}
+.wy-taskbar-apps{display:flex;gap:4px}.wy-taskbar-app svg{width:21px;height:21px}.wy-taskbar-app.is-running:after{content:"";position:absolute;bottom:4px;width:17px;height:3px;border-radius:4px;background:#087ac0}
+.wy-taskbar-tray{position:absolute;right:15px;display:flex;align-items:center;gap:13px}.wy-taskbar-tray>svg{width:17px;height:17px}.wy-taskbar-clock{display:grid;gap:1px;font-size:12px;text-align:right}.wy-taskbar-clock small{font-size:11px}
+.wy-start-menu{position:absolute;z-index:110;bottom:66px;left:50%;width:min(520px,calc(100% - 24px));padding:22px;border:1px solid #ffffffa6;border-radius:10px;background:#eaf2f9ed;color:#1b344b;box-shadow:0 18px 55px #0005;backdrop-filter:blur(28px);transform:translateX(-50%)}
+.wy-start-search{display:flex;align-items:center;gap:10px;height:40px;padding:0 13px;border:1px solid #c6d5e1;border-radius:5px;background:#fff;color:#647789;font-size:13px}
+.wy-start-heading{display:flex;justify-content:space-between;margin:24px 4px 12px;font-size:14px}.wy-start-heading span{font-size:12px;color:#47718f}
+.wy-start-pins{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.wy-start-pins button{display:grid;justify-items:center;gap:8px;padding:14px 4px;border:1px solid transparent;border-radius:6px;background:transparent;color:#1b344b;font-size:12px}.wy-start-pins button:hover{background:#ffffffc9;border-color:#d1e0ec}
+.wy-start-footer{display:flex;justify-content:space-between;align-items:center;margin:22px -22px -22px;padding:12px 22px;border-top:1px solid #cfdae3;background:#dce8f2;border-radius:0 0 10px 10px;font-size:13px;font-weight:600}
+.wy-app-window{position:absolute;z-index:30;inset:22px 26px 68px;display:flex;flex-direction:column;overflow:hidden;border:1px solid #ffffffa8;border-radius:9px;background:#f7f9fb;color:#152536;box-shadow:0 18px 60px #0007}
+.wy-app-window.is-maximized{inset:0 0 56px;border-radius:0}
+.wy-app-titlebar{display:flex;align-items:center;justify-content:space-between;flex:none;height:42px;padding-left:13px;background:#f5f8fb;border-bottom:1px solid #d6e0e8;color:#1b344b}
+.wy-app-title{display:flex;align-items:center;gap:9px;font-size:13px}.wy-app-title-icon{display:grid;place-items:center;color:#087ac0}
+.wy-window-controls{display:flex;height:100%}.wy-window-controls button{width:46px;border:0;background:transparent;color:#1b344b;font-size:17px}.wy-window-controls button:hover{background:#dce7f0}.wy-window-controls .wy-window-close:hover{background:#c42b36;color:#fff}
+.wy-app-window-content{min-height:0;flex:1;overflow:auto;background:#fff;color:#152536}.wy-app-window-content>.xw365-page{min-height:100%;height:100%;background:#f6f8fb}.wy-app-window-content .xw365-main{width:100%;max-width:none;height:100%;padding:0}.wy-app-window-content .xw365-app{min-height:100%;height:100%;border:0;border-radius:0;box-shadow:none}
+.wy-placeholder-app{display:grid;justify-items:center;align-content:center;min-height:100%;padding:50px;text-align:center;color:#27445e}.wy-placeholder-app>svg{color:#1682be}.wy-placeholder-app h2{margin:18px 0 8px;font-size:26px}.wy-placeholder-app p{margin:0}.wy-placeholder-app span{margin-top:20px;color:#71879a;font-size:13px}
+@media(max-width:640px){.wy-desktop{min-height:560px}.wy-desktop-welcome{left:120px;right:16px;top:150px}.wy-desktop-welcome h1{font-size:30px}.wy-taskbar{justify-content:flex-start;padding-left:10px}.wy-taskbar-search{width:42px!important;overflow:hidden;gap:20px}.wy-taskbar-search span{display:none}.wy-taskbar-tray{right:8px;gap:7px}.wy-taskbar-tray>svg{display:none}.wy-app-window{inset:0 0 56px;border-radius:0}.wy-desktop-shortcuts{top:12px;left:8px}.wy-app-window-content .xw365-workspace{min-height:0}.wy-app-window-content .xw365-sidebar{width:150px}}
