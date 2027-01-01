@@ -211,7 +211,7 @@ router.post('/mail/list', async (req, res) => {
     const profiles = profileIds.length
       ? await callSupabaseRest<SupabaseProfile[]>(`profiles?select=id,display_name,internal_email&id=in.(${profileIds.join(',')})`)
       : []
-    const names = new Map(profiles.map((profile) => [profile.id, profile.display_name || 'WYRPC Member']))
+    const names = new Map(profiles.map((profile): [string, string] => [profile.id, profile.display_name || 'WYRPC Member']))
     res.json({
       success: true,
       messages: visible.map((message) => ({
