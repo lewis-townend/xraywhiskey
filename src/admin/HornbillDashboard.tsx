@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
-import { ArrowUpRight, Building2, GraduationCap, Layers3, Plus, RefreshCw, ShieldCheck, Users } from 'lucide-react'
+import { ArrowUpRight, Building2, GraduationCap, Layers3, Plus, RefreshCw, ShieldCheck, Users, Award, Newspaper, UserCog } from 'lucide-react'
 import { createHornbillOrganisationRecord, getHornbillOverview, getMyPermissions, refreshAllXW365InternalEmails, updateHornbillServiceEmailEnding, getMyProfile, listPermissionCatalog, signOut, type HornbillCountItem, type HornbillOverview, type PermissionDefinition } from '../lib/supabase'
 
 type Tab = 'overview' | 'members' | 'services' | 'divisions' | 'user_groups' | 'training_groups'
@@ -119,25 +119,19 @@ export default function HornbillDashboard() {
       </div>
     </section>
 
-    <div className="sticky top-0 z-30 border-b border-slate-200 bg-white shadow-sm">
-      <nav aria-label="Hornbill workspace" className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4 lg:px-8">
-        {tabs.map(item => <button key={item.id} type="button" onClick={() => changeTab(item.id)} aria-current={tab === item.id ? 'page' : undefined} className={`min-h-14 shrink-0 border-b-4 px-4 text-sm font-bold transition ${tab === item.id ? 'border-sky-700 text-sky-800' : 'border-transparent text-slate-600 hover:border-slate-300 hover:text-slate-950'}`}>{item.label}</button>)}
-      </nav>
-    </div>
-
-    <div className="member-workspace__content mx-auto max-w-7xl space-y-6 px-5 py-8 lg:px-8">
+    <div className="member-workspace__content mx-auto max-w-7xl space-y-6 px-5 py-8 lg:px-8">{tab !== "overview" && <a href="/hornbill" className="inline-flex min-h-10 items-center border border-slate-300 bg-white px-4 text-sm font-bold">← Back to Hornbill information</a>}
       {error && <div role="alert" className="border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{error}</div>}
       {notice && <div role="status" className="border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{notice}</div>}
 
       {tab === 'services' && <div className="flex flex-wrap items-center justify-between gap-3 border border-sky-200 bg-sky-50 p-4"><div><strong className="block text-sm text-slate-900">Internal email administration</strong><span className="text-xs text-slate-600">Set each service email ending, or regenerate every profile address.</span></div><button type="button" disabled={busy} onClick={() => void refreshAllEmails()} className="min-h-10 bg-sky-800 px-4 text-sm font-bold text-white disabled:opacity-50">Refresh all internal emails</button></div>}
       {tab === 'overview' && overview && <>
-        <div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-bold tracking-widest text-sky-800">WORKSPACE OVERVIEW</p><h2 className="mt-1 text-2xl font-black">Welcome, {profile?.display_name ?? 'administrator'}</h2><p className="mt-1 text-sm text-slate-600">A live summary of the current member structure and organisation.</p></div><span className="text-xs font-semibold text-slate-500">{profile?.ranks?.name ?? 'Community account'}</span></div>
+        <div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-bold tracking-widest text-sky-800">WORKSPACE INFORMATION</p><h2 className="mt-1 text-2xl font-black">Welcome, {profile?.display_name ?? 'administrator'}</h2><p className="mt-1 text-sm text-slate-600">A live summary of the current member structure and organisation.</p></div><span className="text-xs font-semibold text-slate-500">{profile?.ranks?.name ?? 'Community account'}</span></div>
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {[{ label: 'Registered members', value: overview.member_count, icon: Users }, { label: 'Services', value: overview.services.length, icon: Building2 }, { label: 'Divisions', value: overview.divisions.length, icon: Layers3 }, { label: 'Groups', value: overview.user_groups.length + overview.training_groups.length, icon: GraduationCap }].map(card => <article key={card.label} className="border border-slate-200 bg-white p-5"><div className="flex items-center justify-between"><span className="text-sm font-semibold text-slate-500">{card.label}</span><card.icon size={20} className="text-sky-800"/></div><p className="mt-4 text-3xl font-black tabular-nums">{card.value}</p></article>)}
         </div>
         <div className="grid gap-5 lg:grid-cols-2"><Distribution title="Members by division" items={overview.divisions}/><Distribution title="Members by service" items={overview.services}/><Distribution title="Members by rank" items={overview.ranks}/><Distribution title="User-group membership" items={overview.user_groups}/></div>
         <div className="grid gap-4 md:grid-cols-3">
-          {[{label:'Manage services',tab:'services' as Tab,icon:Building2},{label:'Manage divisions',tab:'divisions' as Tab,icon:Layers3},{label:'Manage groups',tab:'user_groups' as Tab,icon:ShieldCheck}].map(item=><button key={item.tab} type="button" onClick={()=>changeTab(item.tab)} className="flex min-h-16 items-center justify-between border border-slate-200 bg-white p-4 text-left font-bold hover:border-sky-700 hover:bg-sky-50"><span className="flex items-center gap-3"><item.icon size={19} className="text-sky-800"/>{item.label}</span><ArrowUpRight size={17}/></button>)}
+          {[{label:'Manage ranks',href:'/hornbill/ranks',icon:Award},{label:'Manage members',href:'/hr/members',icon:UserCog},{label:'Manage permissions',href:'/hornbill/permissions',icon:ShieldCheck},{label:'Manage services',href:'/hornbill?tab=services',icon:Building2},{label:'Manage divisions',href:'/hornbill?tab=divisions',icon:Layers3},{label:'Manage groups',href:'/hornbill?tab=user_groups',icon:GraduationCap},{label:'Manage training groups',href:'/hornbill?tab=training_groups',icon:Users},{label:'Manage news',href:'/hornbill/news',icon:Newspaper}].map(item=><button key={item.tab} type="button" onClick={()=>changeTab(item.tab)} className="flex min-h-16 items-center justify-between border border-slate-200 bg-white p-4 text-left font-bold hover:border-sky-700 hover:bg-sky-50"><span className="flex items-center gap-3"><item.icon size={19} className="text-sky-800"/>{item.label}</span><ArrowUpRight size={17}/></button>)}
         </div>
       </>}
 
