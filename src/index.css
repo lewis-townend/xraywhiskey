@@ -1467,3 +1467,119 @@ a:has(> svg) > svg {
     border-radius:8px;
   }
 }
+
+/* Reliable scrolling inside desktop app windows. */
+.wy-desktop-host .wy-app-window{min-height:0;min-width:0}
+.wy-desktop-host .wy-app-window-content{
+  min-width:0;min-height:0;height:calc(100% - 42px);
+  overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;
+  scrollbar-gutter:stable;
+}
+.wy-desktop-host .wy-app-window-content>*{min-height:0}
+.wy-desktop-host .wy-app-window-content .wy-file-explorer,
+.wy-desktop-host .wy-app-window-content .wy-epnb{height:auto;min-height:100%;max-height:none}
+.wy-desktop-host .wy-app-window-content .wy-file-explorer .wy-fe-body,
+.wy-desktop-host .wy-app-window-content .wy-epnb .wy-epnb-layout{min-height:520px}
+.wy-desktop-host .wy-app-window-content .xw365-page,
+.wy-desktop-host .wy-app-window-content .xw365-main,
+.wy-desktop-host .wy-app-window-content .xw365-app{height:auto;min-height:100%}
+.wy-desktop-host .wy-app-window-content .member-workspace{height:auto;min-height:100%}
+
+/* ePNB refreshed notebook workspace */
+.wy-epnb{background:#edf2f6;color:#23384b}
+.wy-epnb-head{min-height:76px;padding:12px 24px;background:linear-gradient(110deg,#102c46,#1c4969)}
+.wy-epnb-brand>span{width:44px;height:44px;border-radius:12px;background:linear-gradient(145deg,#ffffff28,#ffffff0b);box-shadow:inset 0 1px #ffffff35}
+.wy-epnb-brand strong{font-size:22px;letter-spacing:-.03em}
+.wy-epnb-brand small{font-size:11px}
+.wy-epnb-head-actions{gap:18px}
+.wy-epnb-private{display:flex;align-items:center;gap:8px;color:#c2d5e4;font-size:9px;font-weight:800;letter-spacing:.13em}
+.wy-epnb-private-dot,.wy-epnb-save-dot{width:7px;height:7px;border-radius:50%;background:#62d6a2;box-shadow:0 0 0 3px #62d6a21c}
+.wy-epnb-head-actions button{padding:10px 14px;border:1px solid #ffffff3b;border-radius:7px;background:#ffffff17;font-size:12px}
+.wy-epnb-layout{grid-template-columns:286px minmax(0,1fr);min-height:0}
+.wy-epnb-sidebar{display:flex;flex-direction:column;padding:19px 15px 14px;background:#f8fafc}
+.wy-epnb-sidebar-top{display:flex;justify-content:space-between;align-items:center;margin:0 7px 15px;color:#8293a3;font-size:9px;font-weight:850;letter-spacing:.14em}
+.wy-epnb-sidebar-top strong{color:#31536e;font-size:14px;letter-spacing:0}
+.wy-epnb-sidebar-top small{color:#8495a4;font-size:10px;font-weight:500}
+.wy-epnb-search{min-height:38px;padding:9px 11px;border-color:#dce5ec;border-radius:7px;box-shadow:0 2px 5px #19334a08}
+.wy-epnb-filters{display:flex;flex-direction:column;gap:3px;margin-top:13px}
+.wy-epnb-filters>button{display:flex;align-items:center;gap:9px;min-height:34px;padding:7px 9px;border:0;border-radius:6px;background:transparent;color:#526a7e;font-size:11px;text-align:left}
+.wy-epnb-filters>button>span:last-child{margin-left:auto;color:#91a0ad;font-size:10px}
+.wy-epnb-filters>button:hover,.wy-epnb-filters>button.active{background:#e8f1f8;color:#145d91}
+.wy-epnb-section-label{margin:13px 9px 4px;color:#9aa8b4;font-size:9px;font-weight:850;letter-spacing:.13em}
+.wy-epnb-category-dot{width:7px;height:7px;border-radius:50%;background:#80a9c6}
+.wy-epnb-category-dot.cat-reminders{background:#d9a34d}.wy-epnb-category-dot.cat-meetings{background:#8b83cf}.wy-epnb-category-dot.cat-training{background:#4cae91}.wy-epnb-category-dot.cat-operations{background:#d47d70}.wy-epnb-category-dot.cat-personal{background:#bd86b3}
+.wy-epnb-list-heading{margin:18px 6px 7px;padding-top:13px;border-top:1px solid #e7edf2;font-size:9px}
+.wy-epnb-note-list{min-height:0;overflow:auto}
+.wy-epnb-note-link{margin:3px 0;padding:10px;border-radius:7px}
+.wy-epnb-note-link.active{border-color:#d4e4f0;background:#edf5fb;box-shadow:inset 3px 0 #2879ad}
+.wy-epnb-note-title{display:flex;align-items:center;gap:5px;color:#1f628e}
+.wy-epnb-note-link strong{font-size:11px}
+.wy-epnb-note-link small{font-size:9px}
+.wy-epnb-note-link p{font-size:10px}
+.wy-epnb-main{display:flex;flex-direction:column;min-width:0;padding:22px 26px;overflow:auto;background:linear-gradient(145deg,#f1f5f8,#eaf0f5)}
+.wy-epnb-mainbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 2px 15px}
+.wy-epnb-mainbar>div:first-child{display:flex;flex-direction:column;gap:3px}
+.wy-epnb-mainbar>div:first-child>span{color:#8295a5;font-size:9px;font-weight:850;letter-spacing:.14em}
+.wy-epnb-mainbar>div:first-child>strong{color:#254761;font-size:17px;letter-spacing:-.02em}
+.wy-epnb-main-actions{display:flex;align-items:center;gap:13px}
+.wy-epnb-main-actions>span{display:flex;align-items:center;gap:6px;color:#8293a2;font-size:10px}
+.wy-epnb-delete{display:flex;align-items:center;gap:5px;padding:7px 9px;border:1px solid #e5d8d8;border-radius:5px;background:#fff;color:#a34b52;font-size:10px}
+.wy-epnb-editor{flex:1;min-height:430px;margin:0;padding:24px 28px;border:1px solid #e0e7ed;border-radius:10px;background:#fff;box-shadow:0 8px 25px #18364d0b}
+.wy-epnb-editor-top{display:flex;align-items:center;gap:11px;padding-bottom:17px;border-bottom:1px solid #edf1f4}
+.wy-epnb-document-icon{display:grid;place-items:center;width:38px;height:38px;border-radius:9px;background:#eaf3fa;color:#397ca5}
+.wy-epnb-editor-top>div:nth-child(2){display:flex;flex-direction:column;gap:3px}
+.wy-epnb-editor-top>div:nth-child(2)>span{color:#6e879a;font-size:9px;font-weight:850;letter-spacing:.12em}
+.wy-epnb-editor-top>div:nth-child(2)>small{color:#9aa7b2;font-size:10px}
+.wy-epnb-pin{display:flex;align-items:center;gap:6px;margin-left:auto;padding:8px 10px;border:1px solid #dfe7ed;border-radius:6px;background:#fff;color:#60798d;font-size:10px}
+.wy-epnb-pin.is-pinned{border-color:#ead9a7;background:#fff9e9;color:#987022}
+.wy-epnb-title{margin:24px 0 14px;padding:9px 0;border:0;border-bottom:1px solid #e7edf2;color:#1d3e58;font-size:clamp(22px,2.4vw,30px);letter-spacing:-.04em}
+.wy-epnb-title::placeholder{color:#b5c0c9}
+.wy-epnb-meta{margin:8px 0 14px}
+.wy-epnb-meta label{color:#8496a5;font-size:9px;letter-spacing:.12em}
+.wy-epnb-meta select{padding:7px 10px;border-color:#dce5eb;border-radius:5px;color:#38566e;font-size:11px}
+.wy-epnb-meta>span{color:#a0adb8;font-size:10px}
+.wy-epnb-content{min-height:240px;padding:12px 0;resize:vertical;background:repeating-linear-gradient(to bottom,transparent 0,transparent 30px,#f0f3f6 31px);color:#354e62;font-size:13px;line-height:31px}
+.wy-epnb-content::placeholder{color:#aab7c1}
+.wy-epnb-savebar{margin-top:auto;padding-top:16px;border-top:1px solid #edf1f4}
+.wy-epnb-savebar>div{display:flex;align-items:center;gap:9px;color:#91a0ac;font-size:10px}
+.wy-epnb-savebar button{min-width:105px;padding:10px 16px;border-radius:6px;background:linear-gradient(180deg,#287eae,#17618f);box-shadow:0 2px 4px #15577c30}
+.wy-epnb-error,.wy-epnb-notice{padding:8px 10px;border-radius:5px;background:#fff4f3}
+.wy-epnb-notice{background:#eef8f2}
+@media(max-width:760px){
+ .wy-epnb-layout{grid-template-columns:220px minmax(0,1fr)}
+ .wy-epnb-main{padding:14px}
+ .wy-epnb-editor{padding:17px;min-height:390px}
+ .wy-epnb-private{display:none}
+}
+@media(max-width:520px){
+ .wy-epnb-layout{grid-template-columns:1fr;grid-template-rows:minmax(205px,38%) minmax(0,1fr)}
+ .wy-epnb-sidebar{min-height:0;overflow:auto}
+ .wy-epnb-note-list{max-height:140px}
+ .wy-epnb-main{min-height:0}
+ .wy-epnb-main-actions>span{display:none}
+ .wy-epnb-editor{min-height:360px}
+ .wy-epnb-head{padding:9px 12px}
+ .wy-epnb-head-actions button{padding:8px}
+}
+
+/* Desktop Settings app */
+.wy-desktop-settings{min-height:100%;padding:30px clamp(18px,4vw,48px);background:#f7f9fb;color:#203c54;font:13px "Segoe UI",Inter,sans-serif}
+.wy-settings-heading{padding-bottom:20px;border-bottom:1px solid #e0e7ed}
+.wy-settings-heading>span{color:#7e96a9;font-size:9px;font-weight:850;letter-spacing:.16em}
+.wy-settings-heading h2{margin:7px 0;font-size:26px;letter-spacing:-.04em}
+.wy-settings-heading p,.wy-settings-section p{margin:0;color:#8193a2;font-size:11px}
+.wy-settings-section{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:22px 0;border-bottom:1px solid #e5ebf0}
+.wy-settings-section h3{margin:0 0 5px;font-size:14px}
+.wy-wallpaper-options{display:flex;gap:9px}
+.wy-wallpaper-options button{display:flex;align-items:center;flex-direction:column;gap:7px;padding:7px;border:1px solid transparent;border-radius:7px;background:transparent;color:#526a7e;font-size:10px}
+.wy-wallpaper-options button.active{border-color:#9bbbd1;background:#edf5fa;color:#155d8b}
+.wy-wallpaper-options i{display:block;width:64px;height:42px;border:1px solid #ffffff80;border-radius:5px;box-shadow:0 2px 5px #1d35451c}
+.wallpaper-ocean{background:linear-gradient(135deg,#0b2341,#1680ad 60%,#74c1cf)}
+.wallpaper-midnight{background:linear-gradient(135deg,#090e20,#30305f 60%,#8264a8)}
+.wallpaper-forest{background:linear-gradient(135deg,#092d2b,#24745b 60%,#a2b88b)}
+.wy-settings-toggle{display:flex;align-items:center;gap:9px;color:#46627a;font-size:11px;cursor:pointer}
+.wy-settings-toggle input{width:17px;height:17px;accent-color:#176d9d}
+.wy-settings-footnote{margin-top:20px;color:#91a0ac;font-size:10px}
+.wy-desktop[data-wallpaper="midnight"] .wy-desktop-wallpaper{background:linear-gradient(135deg,#080e22,#25254d 58%,#624d82)}
+.wy-desktop[data-wallpaper="forest"] .wy-desktop-wallpaper{background:linear-gradient(135deg,#082b2a,#1b654e 58%,#72956f)}
+@media(max-width:560px){.wy-settings-section{align-items:flex-start;flex-direction:column}.wy-wallpaper-options{flex-wrap:wrap}}
