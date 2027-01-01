@@ -61,9 +61,22 @@ export default function RecruitmentAdminPage() {
   const assessmentQuestionCount = selectedAssessmentSections.reduce((count, section) => count + section.scenarios.length, 0)
   const assessmentAnsweredCount = selectedAssessmentAnswers ? Object.keys(selectedAssessmentAnswers).filter(key => Boolean(selectedAssessmentAnswers[key]?.trim())).length : 0
   const detailLabel = (key: string) => ({
-    service: 'Service', roblox_username: 'Roblox username', discord_username: 'Discord username',
-    relevant_experience: 'Relevant experience', why_join: 'Why they want to join', availability: 'Availability',
-  } as Record<string, string>)[key] ?? key.replace(/_/g, ' ').replace(/\\b\\w/g, letter => letter.toUpperCase())
+    service: 'Service', role: 'Role', service_id: 'Service reference', role_id: 'Role reference',
+    first_name: 'First name', last_name: 'Last name', country: 'Country',
+    roblox_id: 'Roblox username / ID', roblox_username: 'Roblox username',
+    discord_id: 'Discord username / ID', discord_username: 'Discord username',
+    relevant_experience: 'Relevant experience', why_join: 'Why they want to join',
+    availability: 'Availability', contribution: 'What you can contribute',
+    role_scenario: 'Role scenario response', paramedic_role: 'Paramedic role',
+    role_understanding: 'Understanding of the role', police_officer_role: 'Police officer role',
+    vetting_declaration: 'Vetting declaration', tos_agreement: 'Terms of Service accepted',
+    truth_declaration: 'Truth declaration',
+  } as Record<string, string>)[key] ?? key.replace(/_/g, ' ').replace(/\b\w/g, letter => letter.toUpperCase())
+  const selectedDetailEntries = selected ? [
+    ...Object.entries(selected.application_data ?? {}).filter(([key]) => !['answers', 'declarations', 'assessment_answers'].includes(key)),
+    ...Object.entries((selected.application_data?.answers as Record<string, unknown> | undefined) ?? {}),
+    ...Object.entries((selected.application_data?.declarations as Record<string, unknown> | undefined) ?? {}),
+  ] : []
   const canCot = permissions.includes('cot.reviewer') || permissions.includes('web.dev') || permissions.includes('super.admin')
   const canHr = permissions.includes('hr.reviewer') || permissions.includes('web.dev') || permissions.includes('super.admin')
   const canAccess = canCot || canHr
