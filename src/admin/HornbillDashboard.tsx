@@ -42,7 +42,7 @@ export default function HornbillDashboard() {
     { label: 'Manage news', description: 'Publish and maintain community news.', href: '/hornbill/news', icon: Newspaper },
   ]
   return <main className="wyrp-page page-enter member-workspace">
-    <section className="hornbill-masthead">
+    <header className="hornbill-masthead">
       <div className="hornbill-masthead__inner">
         <div><p className="hornbill-masthead__eyebrow">WEST YORKSHIRE ROLEPLAY · ADMINISTRATION</p><h1 className="mt-2 hornbill-masthead__title">Hornbill</h1><p className="mt-2 max-w-2xl hornbill-masthead__description">Community operations, people and organisation management in one workspace.</p></div>
         <div className="flex flex-wrap items-center gap-3"><button type="button" onClick={() => void refresh()} className="inline-flex min-h-11 items-center gap-2 border border-slate-600 px-4 text-sm font-bold hover:bg-slate-800"><RefreshCw size={16}/> Refresh</button><button type="button" onClick={() => void logout()} className="min-h-11 bg-white px-4 text-sm font-bold text-slate-950 hover:bg-slate-200">Sign out</button></div>
