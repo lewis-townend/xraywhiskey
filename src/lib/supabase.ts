@@ -492,7 +492,7 @@ export async function setSuperAdminAccount(profileId: string | null) {
 }
 
 
-export type RecruitmentStage = 'submitted' | 'cot_review' | 'hr_review' | 'interview' | 'accepted' | 'rejected'
+export type RecruitmentStage = 'submitted' | 'cot_review' | 'hr_review' | 'assessment' | 'interview' | 'accepted' | 'rejected'
 export type RecruitmentApplication = {
   id: string
   applicant_profile_id: string
@@ -526,6 +526,11 @@ export type RecruitmentApplicationHistoryEntry = {
 export async function submitRecruitmentApplication(applicationData: Record<string, unknown>): Promise<string> {
   return restRequest('rpc/submit_recruitment_application', {
     method: 'POST', body: JSON.stringify({ application_data: applicationData }),
+  })
+}
+export async function submitRecruitmentAssessment(id: string, answers: Record<string, string>): Promise<void> {
+  return restRequest('rpc/submit_recruitment_assessment', {
+    method: 'POST', body: JSON.stringify({ target_application_id: id, answers }),
   })
 }
 export async function listRecruitmentApplications(): Promise<RecruitmentApplication[]> {
