@@ -14,6 +14,7 @@ import MyApplicationsPage from './pages/MyApplicationsPage'
 import RecruitmentBuilderPage from './admin/RecruitmentBuilderPage'
 import NewsPage from './pages/NewsPage'
 import ProfilePage from './pages/ProfilePage'
+import FormsDocumentsPage from './pages/FormsDocumentsPage'
 import BackToTop from './components/BackToTop'
 import { SiteHeader } from './components/SiteChrome'
 import { getMyProfile, getSession } from './lib/supabase'
@@ -35,6 +36,7 @@ const pageNames: Record<string, string> = {
   '/news': 'News',
   '/engageats': 'Engageats',
   '/my-applications': 'My Applications',
+  '/forms-documents': 'Forms & Documents',
   '/hr/engageats': 'Engageats',
   '/hr/members': 'HR Members',
 }
@@ -68,7 +70,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <>
       <SiteHeader />
-      <RouteAccess route={route}>{route === '/account' ? <AccountPage /> : route === '/profile' ? <ProfilePage /> : route === '/hornbill/recruitment' ? <RecruitmentBuilderPage /> : route === '/my-applications' ? <MyApplicationsPage /> : route === '/hornbill/news' ? <NewsAdminPage /> : route === '/hornbill/permissions' ? <PermissionAdminPage /> : route === '/hr/engageats' ? <RecruitmentAdminPage /> : route === '/hr/members' ? <HrMembersPage /> : route === '/hornbill' ? <HornbillDashboard /> : route === '/discord' ? <DiscordPage /> : route === '/engageats' ? <StagedApplyPage /> : route === '/xw' ? <MemberDashboard /> : route === '/news' ? <NewsPage /> : <App />}</RouteAccess>
+      <RouteAccess route={route}>{route === '/account' ? <AccountPage /> : route === '/profile' ? <ProfilePage /> : route === '/hornbill/recruitment' ? <RecruitmentBuilderPage /> : route === '/my-applications' ? <MyApplicationsPage /> : route === '/forms-documents' ? <FormsDocumentsPage /> : route === '/hornbill/news' ? <NewsAdminPage /> : route === '/hornbill/permissions' ? <PermissionAdminPage /> : route === '/hr/engageats' ? <RecruitmentAdminPage /> : route === '/hr/members' ? <HrMembersPage /> : route === '/hornbill' ? <HornbillDashboard /> : route === '/discord' ? <DiscordPage /> : route === '/engageats' ? <StagedApplyPage /> : route === '/xw' ? <MemberDashboard /> : route === '/news' ? <NewsPage /> : <App />}</RouteAccess>
       <BackToTop />
     </>
   </React.StrictMode>,
