@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { ArrowUpRight, Building2, GraduationCap, Layers3, Plus, RefreshCw, ShieldCheck, Users } from 'lucide-react'
-import { createHornbillOrganisationRecord, getHornbillOverview, getMyPermissions, getMyProfile, signOut, type HornbillCountItem, type HornbillOverview } from '../lib/supabase'
+import { createHornbillOrganisationRecord, getHornbillOverview, getMyPermissions, getMyProfile, listPermissionCatalog, signOut, type HornbillCountItem, type HornbillOverview, type PermissionDefinition } from '../lib/supabase'
 
 type Tab = 'overview' | 'members' | 'services' | 'divisions' | 'user_groups' | 'training_groups'
 const tabs: Array<{ id: Tab; label: string }> = [
@@ -40,6 +40,8 @@ export default function HornbillDashboard() {
   const [name, setName] = useState('')
   const [abbreviation, setAbbreviation] = useState('')
   const [serviceId, setServiceId] = useState('')
+  const [permissionCatalog, setPermissionCatalog] = useState<PermissionDefinition[]>([])
+  const [selectedPermissionKeys, setSelectedPermissionKeys] = useState<string[]>([])
 
   const can = (key: string) => permissions.includes(key) || permissions.includes('web.dev') || permissions.includes('super.admin')
   const canCreate = tab === 'services' || tab === 'divisions'
@@ -52,14 +54,17 @@ export default function HornbillDashboard() {
     setLoading(true); setError('')
     try {
       const [myPermissions, myProfile, data] = await Promise.all([getMyPermissions(), getMyProfile(), getHornbillOverview()])
-      setPermissions(myPermissions); setProfile(myProfile); setOverview(data)
+      const catalog = myPermissions.includes('usergroup.manage') || myPermissions.includes('permission.edit')
+        ? await listPermissionCatalog()
+        : []
+      setPermissions(myPermissions); setProfile(myProfile); setOverview(data); setPermissionCatalog(catalog)
     } catch (e) { setError(e instanceof Error ? e.message : 'Could not load Hornbill.') }
     finally { setLoading(false) }
   }
   useEffect(() => { void refresh() }, [])
 
   function changeTab(next: Tab) {
-    setTab(next); setFormOpen(false); setError(''); setNotice('')
+    setTab(next); setFormOpen(false); setError(''); setNotice(''); setSelectedPermissionKeys([])
     const url = new URL(window.location.href)
     if (next === 'overview') url.searchParams.delete('tab')
     else url.searchParams.set('tab', next)
@@ -71,8 +76,8 @@ export default function HornbillDashboard() {
     if (!['services', 'divisions', 'user_groups', 'training_groups'].includes(tab) || !canCreate) return
     setBusy(true); setError(''); setNotice('')
     try {
-      await createHornbillOrganisationRecord(tab as 'services' | 'divisions' | 'user_groups' | 'training_groups', name, abbreviation, tab === 'divisions' ? serviceId : undefined)
-      setName(''); setAbbreviation(''); setServiceId(''); setFormOpen(false)
+      await createHornbillOrganisationRecord(tab as 'services' | 'divisions' | 'user_groups' | 'training_groups', name, abbreviation, tab === 'divisions' ? serviceId : undefined, tab === 'user_groups' ? selectedPermissionKeys : [])
+      setName(''); setAbbreviation(''); setServiceId(''); setSelectedPermissionKeys([]); setFormOpen(false)
       await refresh()
       setNotice(`${entityLabels[tab as keyof typeof entityLabels]} created successfully.`)
     } catch (e) { setError(e instanceof Error ? e.message : 'Could not create this record.') }
@@ -133,6 +138,17 @@ export default function HornbillDashboard() {
           <label className="text-sm font-bold">Name<input required maxLength={100} value={name} onChange={e => setName(e.target.value)} className="mt-2 block min-h-11 w-full border border-slate-400 px-3 font-normal" placeholder="Name"/></label>
           <label className="text-sm font-bold">Abbreviation<input required maxLength={16} value={abbreviation} onChange={e => setAbbreviation(e.target.value)} className="mt-2 block min-h-11 w-full border border-slate-400 px-3 font-normal" placeholder="ABC"/></label>
           {tab === 'divisions' && <label className="text-sm font-bold">Parent service<select required value={serviceId} onChange={e => setServiceId(e.target.value)} className="mt-2 block min-h-11 w-full border border-slate-400 bg-white px-3 font-normal"><option value="">Choose service</option>{overview?.services.map(service => <option key={service.id} value={service.id}>{service.name}</option>)}</select></label>}
+          {tab === 'user_groups' && <fieldset className="md:col-span-3">
+            <legend className="text-sm font-bold">Permissions for this user group</legend>
+            <p className="mt-1 text-xs text-slate-600">Choose the permissions every member assigned to this group should receive. These are added when the group is created.</p>
+            {permissionCatalog.length ? <div className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+              {permissionCatalog.map(permission => <label key={permission.id} className="flex items-start gap-2 border border-slate-200 p-3 text-sm">
+                <input type="checkbox" className="mt-0.5" checked={selectedPermissionKeys.includes(permission.permission_key)} onChange={e => setSelectedPermissionKeys(current => e.target.checked ? [...current, permission.permission_key] : current.filter(key => key !== permission.permission_key))}/>
+                <span><strong className="block font-mono text-xs">{permission.permission_key}</strong><span className="mt-1 block text-xs text-slate-600">{permission.description}</span></span>
+              </label>)}
+            </div> : <p className="mt-3 border border-slate-200 bg-slate-50 p-3 text-sm text-slate-600">Permission assignment requires the user-group management or permission-edit permission. You can still create an unassigned group.</p>}
+            <p className="mt-2 text-xs font-semibold text-slate-600">{selectedPermissionKeys.length} permissions selected</p>
+          </fieldset>}
           <div className="flex items-end gap-2 md:col-span-3"><button disabled={busy} className="min-h-11 bg-sky-800 px-5 text-sm font-bold text-white disabled:opacity-50">{busy ? 'Creating…' : 'Create record'}</button><button type="button" onClick={() => setFormOpen(false)} className="min-h-11 border border-slate-400 px-4 text-sm font-bold">Cancel</button></div>
         </form>}
         <section className="overflow-hidden border border-slate-200 bg-white">
