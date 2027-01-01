@@ -1,6 +1,6 @@
 import { useEffect,useState } from 'react'
 import { CalendarDays,ClipboardCheck,Newspaper,UserRound,Building2,ClipboardList,ShieldCheck,ArrowUpRight } from 'lucide-react'
-import { getMyProfile,getMyPermissions,getSession,listNewsArticles } from '../lib/supabase'
+import { getMyProfile,getMyPermissions,getSession,listNewsArticles,listMyOutstandingCommunityForms,claimCommunityLibraryForm } from '../lib/supabase'
 import type { MemberProfile,NewsArticle } from '../lib/supabase'
 import { SiteFooter } from '../components/SiteChrome'
 
@@ -11,13 +11,16 @@ export default function MemberDashboard() {
  const [profile,setProfile]=useState<MemberProfile|null>(null)
  const [news,setNews]=useState<NewsArticle[]>([])
  const [permissions,setPermissions]=useState<string[]>([])
+ const [outstandingForms,setOutstandingForms]=useState<OutstandingCommunityForm[]>([])
+ const [claimingForm,setClaimingForm]=useState<string|null>(null)
  const [loading,setLoading]=useState(true)
  const [error,setError]=useState('')
  useEffect(()=>{
   if(!getSession()){window.location.href='/account';return}
-  Promise.all([getMyProfile(),listNewsArticles('members'),getMyPermissions()]).then(([member,articles,keys])=>{setProfile(member);setNews(articles);setPermissions(keys)}).catch(e=>setError(e instanceof Error?e.message:'Dashboard could not be loaded.')).finally(()=>setLoading(false))
+  Promise.all([getMyProfile(),listNewsArticles('members'),getMyPermissions(),listMyOutstandingCommunityForms()]).then(([member,articles,keys,forms])=>{setProfile(member);setNews(articles);setPermissions(keys);setOutstandingForms(forms)}).catch(e=>setError(e instanceof Error?e.message:'Dashboard could not be loaded.')).finally(()=>setLoading(false))
  },[])
  const has=(...keys:string[])=>keys.some(key=>permissions.includes(key))||permissions.includes('web.dev')||permissions.includes('super.admin')
+ async function claimForm(id:string){setClaimingForm(id);setError('');try{await claimCommunityLibraryForm(id);setOutstandingForms(await listMyOutstandingCommunityForms())}catch(e){setError(e instanceof Error?e.message:'Could not assign this form.');setOutstandingForms(await listMyOutstandingCommunityForms())}finally{setClaimingForm(null)}}
  const canHr=has('hr.view','hr.reviewer','cot.reviewer','members.read','members.update')
  const canHornbill=has('hornbill.access','web.dev','super.admin','configuration.manage','usergroup.manage','permission.edit')
  const canPermissions=has('permission.edit','usergroup.manage')
@@ -31,7 +34,7 @@ export default function MemberDashboard() {
   <section className="wyrp-section"><h2>Your dashboard</h2><div className="wyrp-grid wyrp-grid--three">
    <EmptyPanel icon={CalendarDays} title="Upcoming patrol" description="Your next organised patrol and its key details will appear here."/>
    <EmptyPanel icon={Newspaper} title="Your events" description="Events relevant to you and your service will be listed here."/>
-   <EmptyPanel icon={ClipboardCheck} title="Outstanding actions" description="Actions assigned to you will appear here, with progress and completion tracking."/>
+   <section className="wyrp-panel"><ClipboardCheck size={25}/><h3>Outstanding actions</h3><p>Forms assigned to you or awaiting a member of your User Groups.</p>{outstandingForms.length?<div className="mt-3 space-y-3">{outstandingForms.map(form=><div key={form.item_id} className="border border-slate-200 p-3"><h4 className="font-bold">{form.title}</h4>{form.description&&<p className="mt-1 text-sm">{form.description}</p>}{form.is_assigned_to_me?<p className="mt-2 text-xs font-bold text-green-800">Assigned to you</p>:<><p className="mt-2 text-xs text-slate-600">Unassigned · available to your User Group</p><button type="button" disabled={claimingForm===form.item_id} onClick={()=>void claimForm(form.item_id)} className="mt-2 min-h-9 bg-sky-800 px-3 text-sm font-bold text-white">{claimingForm===form.item_id?"Assigning…":"Assign to me"}</button></>}<a href="/forms-documents" className="ml-3 text-sm font-bold text-sky-800 underline">Open Forms &amp; Documents</a></div>)}</div>:<span className="wyrp-status">No outstanding forms</span>}</section>
   </div></section>
   <section className="wyrp-section"><p className="wyrp-caption">FROM THE COMMUNITY</p><h2>Latest member news</h2>
    {news.length?<div className="wyrp-grid wyrp-grid--three">{news.slice(0,3).map(article=><article className="home-news-card" key={article.id}>{article.cover_image_url&&<img src={article.cover_image_url} alt=""/>}<h3>{article.title}</h3><p>{article.description}</p><a href={`/news?id=${article.id}`}>Read more</a></article>)}</div>:<p>There are no member news articles yet.</p>}
