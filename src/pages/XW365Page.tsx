@@ -60,7 +60,7 @@ export default function XW365Page() {
 
   return <div className="wyrp-page page-enter"><main id="main-content" className="wyrp-main">
     <nav className="wyrp-breadcrumb"><a href="/">Home</a> / <a href="/xw">My WYRP</a> / XW365</nav>
-    <header className="wyrp-hero"><p className="wyrp-caption">WEST YORKSHIRE ROLEPLAY · INTERNAL SERVICES</p><h1>XW365</h1><p className="wyrp-lead">Your private internal mailbox. Messages stay inside the WYRP website and can only be sent to registered XW365 addresses.</p></header>
+    <header className="profile-hero"><p className="wyrp-caption">WEST YORKSHIRE ROLEPLAY · INTERNAL SERVICES</p><h1>XW365</h1><p className="wyrp-lead">Your private internal mailbox. Messages stay inside the WYRP website and can only be sent to registered XW365 addresses.</p></header>
     {!getSession() ? <section className="wyrp-panel"><h2>Sign in required</h2><p>Sign in to your WYRP profile to access XW365.</p><a className="wyrp-button" href="/profile">Go to profile</a></section> : <>
       {error && <p className="wyrp-alert" role="alert">{error}</p>}
       {notice && <p className="wyrp-alert wyrp-alert--success" role="status">{notice}</p>}
