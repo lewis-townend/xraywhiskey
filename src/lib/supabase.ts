@@ -766,23 +766,59 @@ export async function listCommunityFormComments(id:string):Promise<CommunityForm
 export async function addCommunityFormComment(id:string,comment:string,visibility:'public'|'hr_private'='public'):Promise<void>{await restRequest('rpc/add_community_library_submission_comment',{method:'POST',body:JSON.stringify({target_submission_id:id,comment_text:comment,comment_visibility:visibility})})}
 
 
+export type XW365Attachment = { id: string; file_name: string; content_type: string; byte_size: number; storage_path: string }
 export type XW365Contact = { profile_id: string; display_name: string; internal_email: string }
 export type XW365Message = {
   id: string; sender_profile_id: string; recipient_profile_id: string; is_cc?: boolean;
   sender_name: string; sender_email: string; recipient_name: string; recipient_email: string;
-  subject: string; body: string; sent_at: string; read_at: string | null; mailbox: 'inbox' | 'sent'
+  subject: string; body: string; sent_at: string; read_at: string | null; mailbox: 'inbox' | 'sent' | 'archive' | 'spam' | 'trash' | 'starred'; is_starred?: boolean; attachments?: XW365Attachment[]
 }
 export async function searchXW365Directory(searchText = ''): Promise<XW365Contact[]> {
   return restRequest('rpc/xw365_directory', { method: 'POST', body: JSON.stringify({ search_text: searchText }) })
 }
-export async function listXW365Mailbox(mailbox: 'inbox' | 'sent'): Promise<XW365Message[]> {
+export async function listXW365Mailbox(mailbox: 'inbox' | 'sent' | 'archive' | 'spam' | 'trash' | 'starred'): Promise<XW365Message[]> {
   return restRequest('rpc/xw365_list_mailbox', { method: 'POST', body: JSON.stringify({ target_mailbox: mailbox }) })
 }
-export async function sendXW365Message(recipientProfileId: string, ccProfileIds: string[], subject: string, body: string): Promise<void> {
+export async function sendXW365Message(recipientProfileId: string, ccProfileIds: string[], subject: string, body: string, files: File[] = []): Promise<void> {
   const senderProfileId = getSession()?.user.id
   if (!senderProfileId) throw new Error('Please sign in to use XW365.')
-  await restRequest('xw365_messages', { method: 'POST', headers: { Prefer: 'return=minimal' },
+  const rows = await restRequest('xw365_messages', { method: 'POST', headers: { Prefer: 'return=representation' },
     body: JSON.stringify({ sender_profile_id: senderProfileId, recipient_profile_id: recipientProfileId, cc_profile_ids: ccProfileIds, subject: subject.trim(), body: body.trim() }) })
+  const messageId = rows?.[0]?.id
+  if (files.length && !messageId) throw new Error('Message sent, but its attachments could not be linked.')
+  for (const file of files) {
+    if (file.size > 10 * 1024 * 1024) throw new Error(file.name + ' exceeds the 10 MB attachment limit.')
+    const session = await getValidSession()
+    const path = senderProfileId + '/' + messageId + '/' + crypto.randomUUID() + '-' + file.name.replace(/[^a-zA-Z0-9._-]/g, '_')
+    const { url, key } = config()
+    const upload = await fetch(url + '/storage/v1/object/xw365-attachments/' + path.split('/').map(encodeURIComponent).join('/'), { method: 'POST', headers: { apikey: key, Authorization: 'Bearer ' + session.access_token, 'Content-Type': file.type || 'application/octet-stream', 'x-upsert': 'false' }, body: file })
+    if (!upload.ok) throw new Error('Could not upload ' + file.name + '.')
+    await restRequest('xw365_attachments', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ message_id: messageId, file_name: file.name, content_type: file.type || 'application/octet-stream', byte_size: file.size, storage_path: path }) })
+  }
+}
+export async function updateXW365MessageState(id: string, options: { folder?: 'inbox'|'archive'|'spam'|'trash'; starred?: boolean; read?: boolean }): Promise<void> {
+  await restRequest('rpc/xw365_update_message_state', { method: 'POST', body: JSON.stringify({ target_message_id:id, target_folder:options.folder ?? null, target_starred:options.starred ?? null, target_read:options.read ?? null }) })
+}
+export async function saveXW365Draft(id: string | null, recipientProfileId: string | null, ccProfileIds: string[], subject: string, body: string): Promise<string> {
+  const profileId = getSession()?.user.id
+  if (!profileId) throw new Error('Please sign in to use XW365.')
+  const payload = { profile_id:profileId, recipient_profile_id:recipientProfileId, cc_profile_ids:ccProfileIds, subject, body, updated_at:new Date().toISOString() }
+  if (id) { await restRequest('xw365_drafts?id=eq.'+id, { method:'PATCH', headers:{Prefer:'return=minimal'}, body:JSON.stringify(payload) }); return id }
+  const rows = await restRequest('xw365_drafts', { method:'POST', headers:{Prefer:'return=representation'}, body:JSON.stringify(payload) })
+  return rows[0].id
+}
+export async function listXW365Drafts(): Promise<Array<{id:string;recipient_profile_id:string|null;cc_profile_ids:string[];subject:string;body:string;updated_at:string}>> {
+  return restRequest('xw365_drafts?select=id,recipient_profile_id,cc_profile_ids,subject,body,updated_at&order=updated_at.desc')
+}
+export async function deleteXW365Draft(id:string): Promise<void> {
+  await restRequest('xw365_drafts?id=eq.'+id,{method:'DELETE',headers:{Prefer:'return=minimal'}})
+}
+export async function downloadXW365Attachment(file:XW365Attachment): Promise<void> {
+  const session=await getValidSession(), {url,key}=config()
+  const response=await fetch(url+'/storage/v1/object/authenticated/xw365-attachments/'+file.storage_path.split('/').map(encodeURIComponent).join('/'),{headers:{apikey:key,Authorization:'Bearer '+session.access_token}})
+  if(!response.ok) throw new Error('Could not download attachment.')
+  const blob=await response.blob(), link=document.createElement('a'), objectUrl=URL.createObjectURL(blob)
+  link.href=objectUrl; link.download=file.file_name; link.click(); URL.revokeObjectURL(objectUrl)
 }
 export async function markXW365MessageRead(id: string): Promise<void> {
   await restRequest('rpc/xw365_mark_message_read', { method: 'POST', body: JSON.stringify({ target_message_id: id }) })
