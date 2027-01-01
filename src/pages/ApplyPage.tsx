@@ -19,8 +19,8 @@ const stageLabels: Record<string, string> = {
   rejected: 'Not successful',
 }
 
-type AssessmentSection = { title: string; scenarios: [string, string] }
-const assessmentQuestions: Record<string, AssessmentSection[]> = {
+export type AssessmentSection = { title: string; scenarios: [string, string] }
+export const assessmentQuestions: Record<string, AssessmentSection[]> = {
   'West Yorkshire Police': [
     { title: 'We are emotionally aware', scenarios: ['You attend an incident involving a distressed civilian who refuses to communicate with officers. Your colleague becomes frustrated and starts raising their voice. How would you manage this situation?', 'Following a difficult incident, you notice that your colleague has become unusually quiet and withdrawn. How would you approach and support them?'] },
     { title: 'We take ownership', scenarios: ['During a patrol, you realise that you have made a mistake when dealing with a civilian. Nobody else has noticed your mistake. What would you do and why?', 'You are assigned to an incident, but you are unsure how to deal with it correctly. How would you take responsibility while ensuring the incident is handled appropriately?'] },
