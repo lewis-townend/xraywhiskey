@@ -54,7 +54,7 @@ export default function HornbillDashboard() {
     setLoading(true); setError('')
     try {
       const [myPermissions, myProfile, data] = await Promise.all([getMyPermissions(), getMyProfile(), getHornbillOverview()])
-      const catalog = myPermissions.includes('usergroup.manage') || myPermissions.includes('permission.edit')
+      const catalog = myPermissions.includes('usergroup.manage') || myPermissions.includes('permission.edit') || myPermissions.includes('web.dev') || myPermissions.includes('super.admin')
         ? await listPermissionCatalog()
         : []
       setPermissions(myPermissions); setProfile(myProfile); setOverview(data); setPermissionCatalog(catalog)
