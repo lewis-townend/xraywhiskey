@@ -59,8 +59,9 @@ export function SiteHeader() {
   const canManageAccess = has('permission.edit', 'usergroup.manage')
   const publicLinks = [['News','/news'],['Discord','/discord']]
   const personalLinks = nonMember
-    ? [['My applications','/my-applications']]
-    : [['Dashboard','/xw'],['My applications','/my-applications']]
+    ? []
+    : [['Dashboard','/xw']]
+  const engageatsLinks = [['Engageats','/engageats'], ...(signedIn ? [['My applications','/my-applications']] : [])]
   const myFormsLinks = nonMember
     ? [['My submitted forms','/my-forms']]
     : [['My submitted forms','/my-forms'],['Forms & Documents','/forms-documents']]
@@ -78,7 +79,7 @@ export function SiteHeader() {
       <a className="wyrp-brand" href="/" aria-label="West Yorkshire Roleplay home"><img src={logo} alt=""/><span>WEST YORKSHIRE<small>ROLEPLAY</small></span></a>
       <nav className="wyrp-nav" aria-label="Main navigation">
         <a href="/" aria-current={currentPath === '/' ? 'page' : undefined}>Home</a>
-        <a href="/engageats" aria-current={currentPath.startsWith('/engageats') ? 'page' : undefined}>Engageats</a>
+        {navDropdown('Engageats', engageatsLinks)}
         {navDropdown('Community', publicLinks)}
         {signedIn && myWyrpDropdown()}
         {staffLinks.length > 0 && navDropdown('Staff', staffLinks)}
@@ -89,7 +90,7 @@ export function SiteHeader() {
     </div>
     {open&&<nav id="wyrp-mobile-navigation" className="wyrp-mobile-nav" aria-label="Mobile navigation">
       <a href="/" onClick={closeMobile}>Home</a>
-      <a href="/engageats" onClick={closeMobile}>Engageats</a>
+      {navDropdown('Engageats',engageatsLinks,true)}
       {navDropdown('Community',publicLinks,true)}
       {signedIn && myWyrpDropdown(true)}
       {staffLinks.length > 0 && navDropdown('Staff',staffLinks,true)}
