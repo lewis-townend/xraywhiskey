@@ -47,7 +47,6 @@ export function SiteHeader() {
     setNotificationBusy(false)
   }
   const currentPath = window.location.pathname
-  const isHomePage = currentPath === '/'
   const isHrArea = currentPath.startsWith('/hr/')
   const isHornbillArea = currentPath.startsWith('/hornbill')
   const isAdminArea = currentPath.startsWith('/admin') || isHrArea || isHornbillArea
