@@ -76,7 +76,7 @@ function RouteAccess({ route, children }: { route: string; children: React.React
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <>
-      {route !== '/desktop' && route !== '/xw365' && <SiteHeader />}
+      <SiteHeader />
       <RouteAccess route={route}>{route === '/profile' ? <ProfilePage /> : route === '/hornbill/recruitment' ? <RecruitmentBuilderPage /> : route === '/my-applications' ? <MyApplicationsPage /> : route === '/forms-documents' ? <FormsDocumentsPage /> : route === '/my-forms' || route === '/form-responses' ? <CommunityFormSubmissionsPage /> : route === '/desktop' ? <DesktopPage /> : route === '/xw365' ? <DesktopPage initialApp="xw365" /> : route === '/hornbill/news' ? <NewsAdminPage /> : route === '/hornbill/ranks' ? <HornbillRanksPage /> : route === '/hornbill/permissions' ? <PermissionAdminPage /> : route === '/hr/engageats' ? <RecruitmentAdminPage /> : route === '/hr/members' ? <HrMembersPage /> : route === '/hornbill' ? <HornbillDashboard /> : route === '/discord' ? <DiscordPage /> : route === '/engageats' ? <StagedApplyPage /> : route === '/xw' ? <MemberDashboard /> : route === '/news' ? <NewsPage /> : <App />}</RouteAccess>
       <BackToTop />
     </>
