@@ -33,7 +33,7 @@ const pageNames: Record<string, string> = {
   '/account': 'Account',
   '/profile': 'Profile',
   '/discord': 'Discord',
-  '/xw': 'Community dashboard',
+  '/xw': 'Dashboard',
   '/news': 'News',
   '/engageats': 'Engageats',
   '/my-applications': 'My Applications',
