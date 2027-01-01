@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Bell, ExternalLink } from 'lucide-react'
+import { Bell } from 'lucide-react'
 import logo from '../assets/logo.png'
 import { getSession, getMyProfile, getMyPermissions, listMyRecruitmentNotifications, markRecruitmentNotificationRead, type RecruitmentNotification } from '../lib/supabase'
 
