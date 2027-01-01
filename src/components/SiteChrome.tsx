@@ -54,8 +54,8 @@ export function SiteHeader() {
   const isHornbillArea = currentPath.startsWith('/hornbill')
   const isAdminArea = currentPath.startsWith('/admin') || isHrArea || isHornbillArea
   const has = (...keys: string[]) => keys.some(key => permissions.includes(key))
-  const canSeeHr = has('hr.view', 'hr.reviewer', 'cot.reviewer', 'members.read', 'members.update')
-  const canSeeHornbill = has('hornbill.access', 'web.dev', 'super.admin')
+  const canSeeHr = !nonMember && has('hr.view', 'hr.reviewer', 'cot.reviewer', 'members.read', 'members.update')
+  const canSeeHornbill = !nonMember && has('hornbill.access', 'web.dev', 'super.admin')
   const canManageAccess = has('permission.edit', 'usergroup.manage')
   const showHrMenu = isHrArea && canSeeHr
   const showHornbillMenu = isHornbillArea && (canSeeHornbill || canManageAccess)
