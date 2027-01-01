@@ -104,7 +104,7 @@ export async function signOut() {
 export async function getMyProfile() {
   const session = getSession()
   if (!session?.access_token) return null
-  const rows = await restRequest('profiles?select=id,display_name,rank_id,created_at,first_name,last_name,roblox_id,discord_id,service_id,division_id,last_online,civ_score,ranks(name,sort_id,description),services(name,abbreviation),divisions(name,abbreviation)&id=eq.' + session.user.id)
+  const rows = await restRequest('profiles?select=id,display_name,internal_email,rank_id,created_at,first_name,last_name,roblox_id,discord_id,service_id,division_id,last_online,civ_score,ranks(name,sort_id,description),services(name,abbreviation),divisions(name,abbreviation)&id=eq.' + session.user.id)
   return rows[0] ?? null
 }
 
@@ -753,3 +753,26 @@ export async function listCommunityFormResponses():Promise<CommunityFormSubmissi
 export async function updateCommunityFormResponseStatus(id:string,status:CommunityFormSubmission['status']):Promise<void>{ await restRequest('rpc/update_community_library_submission_status',{method:'POST',body:JSON.stringify({target_submission_id:id,new_status:status})}) }
 export async function listCommunityFormComments(id:string):Promise<CommunityFormComment[]>{return restRequest('rpc/list_community_library_submission_comments',{method:'POST',body:JSON.stringify({target_submission_id:id})})}
 export async function addCommunityFormComment(id:string,comment:string,visibility:'public'|'hr_private'='public'):Promise<void>{await restRequest('rpc/add_community_library_submission_comment',{method:'POST',body:JSON.stringify({target_submission_id:id,comment_text:comment,comment_visibility:visibility})})}
+
+
+export type XW365Contact = { profile_id: string; display_name: string; internal_email: string }
+export type XW365Message = {
+  id: string; sender_profile_id: string; recipient_profile_id: string;
+  sender_name: string; sender_email: string; recipient_name: string; recipient_email: string;
+  subject: string; body: string; sent_at: string; read_at: string | null; mailbox: 'inbox' | 'sent'
+}
+export async function searchXW365Directory(searchText = ''): Promise<XW365Contact[]> {
+  return restRequest('rpc/xw365_directory', { method: 'POST', body: JSON.stringify({ search_text: searchText }) })
+}
+export async function listXW365Mailbox(mailbox: 'inbox' | 'sent'): Promise<XW365Message[]> {
+  return restRequest('rpc/xw365_list_mailbox', { method: 'POST', body: JSON.stringify({ target_mailbox: mailbox }) })
+}
+export async function sendXW365Message(recipientProfileId: string, subject: string, body: string): Promise<void> {
+  const senderProfileId = getSession()?.user.id
+  if (!senderProfileId) throw new Error('Please sign in to use XW365.')
+  await restRequest('xw365_messages', { method: 'POST', headers: { Prefer: 'return=minimal' },
+    body: JSON.stringify({ sender_profile_id: senderProfileId, recipient_profile_id: recipientProfileId, subject: subject.trim(), body: body.trim() }) })
+}
+export async function markXW365MessageRead(id: string): Promise<void> {
+  await restRequest('xw365_messages?id=eq.' + id, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ read_at: new Date().toISOString() }) })
+}
