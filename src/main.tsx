@@ -10,6 +10,9 @@ import HrMembersPage from './admin/HrMembersPage'
 import DiscordPage from './pages/DiscordPage'
 import MemberDashboard from './pages/MemberDashboard'
 import ApplyPage from './pages/ApplyPage'
+import StagedApplyPage from './pages/StagedApplyPage'
+import MyApplicationsPage from './pages/MyApplicationsPage'
+import RecruitmentBuilderPage from './admin/RecruitmentBuilderPage'
 import NewsPage from './pages/NewsPage'
 import ProfilePage from './pages/ProfilePage'
 import BackToTop from './components/BackToTop'
@@ -30,6 +33,7 @@ const pageNames: Record<string, string> = {
   '/members': 'Members',
   '/news': 'News',
   '/engageats': 'Engageats',
+  '/my-applications': 'My Applications',
   '/hr/engageats': 'Engageats',
   '/hr/members': 'HR Members',
 }
@@ -46,7 +50,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <>
       <SiteHeader />
-      {route === '/account' ? <AccountPage /> : route === '/profile' ? <ProfilePage /> : route === '/hornbill/news' ? <NewsAdminPage /> : route === '/hornbill/permissions' ? <PermissionAdminPage /> : route === '/hr/engageats' ? <RecruitmentAdminPage /> : route === '/hr/members' ? <HrMembersPage /> : route === '/hornbill' ? <HornbillDashboard /> : route === '/discord' ? <DiscordPage /> : route === '/engageats' ? <ApplyPage /> : route === '/members' ? <MemberDashboard /> : route === '/news' ? <NewsPage /> : <App />}
+      {route === '/account' ? <AccountPage /> : route === '/profile' ? <ProfilePage /> : route === '/hornbill/recruitment' ? <RecruitmentBuilderPage /> : route === '/my-applications' ? <MyApplicationsPage /> : route === '/hornbill/news' ? <NewsAdminPage /> : route === '/hornbill/permissions' ? <PermissionAdminPage /> : route === '/hr/engageats' ? <RecruitmentAdminPage /> : route === '/hr/members' ? <HrMembersPage /> : route === '/hornbill' ? <HornbillDashboard /> : route === '/discord' ? <DiscordPage /> : route === '/engageats' ? <StagedApplyPage /> : route === '/members' ? <MemberDashboard /> : route === '/news' ? <NewsPage /> : <App />}
       <BackToTop />
     </>
   </React.StrictMode>,
