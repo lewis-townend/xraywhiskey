@@ -1,5 +1,5 @@
 import { useEffect,useState } from 'react'
-import { CalendarDays,ClipboardCheck,Newspaper,UserRound,Building2,ClipboardList,ShieldCheck,ArrowUpRight } from 'lucide-react'
+import { ClipboardCheck,Newspaper,UserRound,Building2,ClipboardList,ShieldCheck,ArrowUpRight } from 'lucide-react'
 import { getMyProfile,getMyPermissions,getSession,listNewsArticles,listMyOutstandingCommunityForms,claimCommunityLibraryForm } from '../lib/supabase'
 import type { MemberProfile,NewsArticle,OutstandingCommunityForm } from '../lib/supabase'
 import { SiteFooter } from '../components/SiteChrome'
