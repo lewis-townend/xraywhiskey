@@ -1626,3 +1626,25 @@ a:has(> svg) > svg {
 
 .member-workspace > .member-workspace__content a{text-decoration:none!important}
 .member-workspace > .member-workspace__content a:hover{text-decoration:none!important}
+
+
+/* Hornbill user-group permission editor */
+.hornbill-group-permissions{display:flex;flex-direction:column;gap:18px;margin-top:4px;padding:20px;border:1px solid #d7e1e9;background:#f7fafc}
+.hornbill-group-permissions h3{margin:0;color:#173c56;font-size:20px;font-weight:850;letter-spacing:-.02em}
+.hornbill-group-permissions p{margin:5px 0 0;color:#61778a;font-size:13px;line-height:1.55}
+.hornbill-group-permissions__grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.hornbill-group-permissions__option{display:flex!important;flex-direction:row!important;align-items:flex-start;gap:11px;min-width:0!important;margin:0;padding:13px;border:1px solid #dce5ec;background:#fff;color:#29465b!important;font-size:13px!important;font-weight:500!important;cursor:pointer;transition:border-color .15s,background .15s}
+.hornbill-group-permissions__option:has(input:checked){border-color:#4b88aa;background:#edf5fa}
+.hornbill-group-permissions__option input{flex:0 0 auto;width:17px;height:17px;min-height:17px;margin:2px 0 0;accent-color:#174e72}
+.hornbill-group-permissions__copy{display:flex;min-width:0;flex-direction:column;gap:4px}
+.hornbill-group-permissions__copy strong{overflow-wrap:anywhere;color:#173f5a;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;font-weight:800}
+.hornbill-group-permissions__copy span{color:#657b8d;font-size:12px;line-height:1.45}
+.hornbill-group-permissions__actions{display:flex;flex-wrap:wrap;gap:9px}
+.hornbill-group-permissions__actions button{min-height:41px;padding:0 16px;border:1px solid #174e72;background:#174e72;color:#fff;font-size:12px;font-weight:800}
+.hornbill-group-permissions__actions button[type=button]{border-color:#c6d2dc;background:#fff;color:#34536a}
+.hornbill-group-permissions__actions button:disabled{opacity:.55;cursor:not-allowed}
+.hornbill-division-list article{align-items:center;flex-wrap:wrap}
+.hornbill-division-list article>div{display:flex;min-width:0;flex:1;flex-direction:column;gap:4px}
+.hornbill-division-list article>div strong{color:#1c3d55;font-size:14px;font-weight:800}
+.hornbill-division-list article>button{flex:0 0 auto}
+@media(max-width:640px){.hornbill-group-permissions{padding:14px}.hornbill-group-permissions__grid{grid-template-columns:1fr}.hornbill-division-list article{align-items:stretch}.hornbill-division-list article>button{align-self:flex-start}}
