@@ -1157,3 +1157,5 @@ a:has(> svg) > svg {
 .xw365-attachments button{max-width:100%;overflow-wrap:anywhere}
 .xw365-compose-field>input[type=file]{max-width:100%;font-size:12px}
 @media(max-width:760px){.xw365-toolbar>input{width:100%;max-width:none}.xw365-message-actions{padding:9px}.xw365-message-row-wrap{gap:3px;padding:0 3px}}
+
+.xw365-attachment-item{display:flex;flex-wrap:wrap;align-items:center;gap:8px;max-width:100%;padding:8px 0;border-bottom:1px solid #edf0f4;color:#475569;font-size:13px}.xw365-attachment-item>span{overflow-wrap:anywhere}.xw365-attachment-item button{margin-left:4px}
