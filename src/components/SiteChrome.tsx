@@ -59,8 +59,8 @@ export function SiteHeader() {
   const canManageAccess = has('permission.edit', 'usergroup.manage')
   const publicLinks = [['News','/news'],['Discord','/discord']]
   const personalLinks = nonMember
-    ? [['XW365 Mail','/xw365']]
-    : [['Dashboard','/xw'],['XW365 Mail','/xw365']]
+    ? [['WYRPC Desktop','/desktop']]
+    : [['Dashboard','/xw'],['WYRPC Desktop','/desktop']]
   const canSeeEngageatsHr = signedIn && has('hr.reviewer','cot.reviewer')
   const canSeeHrMembers = signedIn && has('hr.view','members.read','members.update','web.dev','super.admin')
   const engageatsLinks = [['Engageats','/engageats'], ...(signedIn ? [['My applications','/my-applications']] : []), ...(canSeeEngageatsHr ? [['EngageATS HR','/hr/engageats']] : []), ...(canSeeHrMembers ? [['HR Members','/hr/members']] : [])]
