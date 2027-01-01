@@ -1,6 +1,6 @@
 alter table public.community_library_folders add column if not exists allowed_service_ids text[] not null default '{}';
 alter table public.community_library_items add column if not exists allowed_service_ids text[] not null default '{}';
-create or replace function private.can_access_library_audience(p_visibility text,p_rank_ids uuid[],p_user_group_ids text[],p_training_group_ids text[],p_service_ids text[] default '{}'::text[])
+create or replace function private.can_access_library_audience(p_visibility text,p_rank_ids uuid[],p_user_group_ids text[],p_training_group_ids text[],p_service_ids text[])
 returns boolean language sql stable security definer set search_path=''
 as $function$
  select (select auth.uid()) is not null
