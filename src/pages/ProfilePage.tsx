@@ -18,6 +18,22 @@ type MembershipData = {
 }
 const shown = (value: unknown) => value === null || value === undefined || value === '' ? 'Not provided' : String(value)
 const dateText = (value: unknown) => value ? new Date(String(value)).toLocaleString() : 'Not recorded'
+const lastOnlineText = (value: unknown) => {
+  if (!value) return 'Not recorded'
+  const timestamp = new Date(String(value)).getTime()
+  if (!Number.isFinite(timestamp)) return 'Not recorded'
+  const elapsedMinutes = Math.max(0, Math.floor((Date.now() - timestamp) / 60000))
+  if (elapsedMinutes < 1) return 'Just now'
+  if (elapsedMinutes < 60) return `${elapsedMinutes}min Ago`
+  const hours = Math.floor(elapsedMinutes / 60)
+  if (hours < 24) return `${hours}hr Ago`
+  const days = Math.floor(hours / 24)
+  if (days < 30) return `${days}d Ago`
+  const months = Math.floor(days / 30)
+  if (months < 12) return `${months}m Ago`
+  const years = Math.floor(months / 12)
+  return `${years}yr Ago`
+}
 const Field = ({ label, value }: { label: string; value: unknown }) => <div className="profile-field"><span className="profile-field__label">{label}</span><span className="profile-field__value">{shown(value)}</span></div>
 
 export default function ProfilePage() {
@@ -133,7 +149,7 @@ export default function ProfilePage() {
           <Field label="Last name" value={profile.last_name} />
           <Field label="Member ID" value={profile.id} />
           <Field label="Profile created" value={dateText(profile.created_at)} />
-          <Field label="Last online" value={dateText(profile.last_online)} />
+          <Field label="Last online" value={lastOnlineText(profile.last_online)} />
           <button className="wyrp-button" disabled={busy || displayName.trim().length < 2}>Save display name</button>
         </form>
       </section>
