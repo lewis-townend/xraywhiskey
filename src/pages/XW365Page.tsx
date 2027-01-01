@@ -1,5 +1,5 @@
 import { FormEvent, useEffect, useMemo, useState } from 'react'
-import { getSession, getMyProfile, signIn, signOut, listXW365Mailbox, markXW365MessageRead, searchXW365Directory, sendXW365Message, updateXW365MessageState, saveXW365Draft, listXW365Drafts, deleteXW365Draft, downloadXW365Attachment, previewXW365Attachment, type XW365Contact, type XW365Message, type XW365Attachment } from '../lib/supabase'
+import { getSession, getMyProfile, signIn, signOut, listXW365Mailbox, markXW365MessageRead, searchXW365Directory, sendXW365Message, updateXW365MessageState, permanentlyDeleteXW365Message, saveXW365Draft, listXW365Drafts, deleteXW365Draft, downloadXW365Attachment, previewXW365Attachment, type XW365Contact, type XW365Message, type XW365Attachment } from '../lib/supabase'
 import { SiteFooter } from '../components/SiteChrome'
 
 type Folder = 'inbox'|'sent'|'drafts'|'archive'|'spam'|'trash'|'starred'
