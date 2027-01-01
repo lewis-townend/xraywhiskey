@@ -766,7 +766,7 @@ export async function listCommunityFormComments(id:string):Promise<CommunityForm
 export async function addCommunityFormComment(id:string,comment:string,visibility:'public'|'hr_private'='public'):Promise<void>{await restRequest('rpc/add_community_library_submission_comment',{method:'POST',body:JSON.stringify({target_submission_id:id,comment_text:comment,comment_visibility:visibility})})}
 
 
-export type XW365Attachment = { id: string; file_name: string; content_type: string; byte_size: number; storage_path: string }
+export type XW365Attachment = { id: string; file_name: string; content_type: string; byte_size: number; storage_path: string; created_at: string }
 export type XW365Contact = { profile_id: string; display_name: string; internal_email: string }
 export type XW365Message = {
   id: string; sender_profile_id: string; recipient_profile_id: string; is_cc?: boolean;
