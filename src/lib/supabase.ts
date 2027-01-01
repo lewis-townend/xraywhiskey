@@ -801,6 +801,9 @@ export async function sendXW365Message(recipientProfileId: string, ccProfileIds:
     await restRequest('xw365_attachments', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ message_id: messageId, file_name: file.name, content_type: file.type || 'application/octet-stream', byte_size: file.size, storage_path: path }) })
   }
 }
+export async function permanentlyDeleteXW365Message(id: string): Promise<void> {
+  await restRequest('rpc/xw365_permanently_delete_message', { method: 'POST', body: JSON.stringify({ target_message_id: id }) })
+}
 export async function updateXW365MessageState(id: string, options: { folder?: 'inbox'|'archive'|'spam'|'trash'; starred?: boolean; read?: boolean }): Promise<void> {
   await restRequest('rpc/xw365_update_message_state', { method: 'POST', body: JSON.stringify({ target_message_id:id, target_folder:options.folder ?? null, target_starred:options.starred ?? null, target_read:options.read ?? null }) })
 }
