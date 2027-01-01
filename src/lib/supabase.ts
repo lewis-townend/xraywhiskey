@@ -774,5 +774,5 @@ export async function sendXW365Message(recipientProfileId: string, subject: stri
     body: JSON.stringify({ sender_profile_id: senderProfileId, recipient_profile_id: recipientProfileId, subject: subject.trim(), body: body.trim() }) })
 }
 export async function markXW365MessageRead(id: string): Promise<void> {
-  await restRequest('xw365_messages?id=eq.' + id, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ read_at: new Date().toISOString() }) })
+  await restRequest('rpc/xw365_mark_message_read', { method: 'POST', body: JSON.stringify({ target_message_id: id }) })
 }
