@@ -649,7 +649,7 @@ export async function markRecruitmentNotificationRead(id: string): Promise<boole
 }
 
 
-export type HornbillCountItem = {
+export async function updateHornbillServiceEmailEnding(serviceId: string, emailEnding: string): Promise<{ updated_profiles: number }> {\n  return restRequest('rpc/hornbill_update_service_email_ending', { method: 'POST', body: JSON.stringify({ p_service_id: serviceId, p_email_ending: emailEnding }) })\n}\nexport async function refreshAllXW365InternalEmails(): Promise<{ updated_profiles: number }> {\n  return restRequest('rpc/hornbill_refresh_all_internal_emails', { method: 'POST', body: '{}' })\n}\n\nexport type HornbillCountItem = {
   id: string
   name: string
   abbreviation?: string
