@@ -32,7 +32,7 @@ Deno.serve(async (req: Request) => {
     const profile = matches[0];
     const action = String(input.action || "");
     if (action === "directory") {
-      const q = String(input.query || "").trim().slice(0, 80);
+      const q = String(input.query || "").replace(/[^a-zA-Z0-9 .@_-]/g, "").trim().slice(0, 80);
       const filter = q ? `&or=(display_name.ilike.*${encodeURIComponent(q)}*,internal_email.ilike.*${encodeURIComponent(q)}*)` : "";
       const people = await db(`profiles?select=id,display_name,internal_email&order=display_name.asc&limit=30${filter}`);
       return response({ contacts: people.map((p:any) => ({ id:p.id, name:p.display_name || "WYRPC Member", email:p.internal_email || "" })) });
