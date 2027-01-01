@@ -13,7 +13,6 @@ const stageLabels: Record<string,string> = {
   draft:'Draft', submitted:'Submitted', cot_review:'Chief Officer Team review', hr_review:'HR review',
   assessment:'Assessment', interview:'Interview', accepted:'Accepted', rejected:'Not successful',
 }
-const assessmentStage = 'assessment'
 const getVisibleQuestions = (questions: RecruitmentQuestion[], serviceId: string, roleId: string) =>
   questions.filter(q => (!q.service_ids?.length || q.service_ids.includes(serviceId)) && (!q.role_ids?.length || q.role_ids.includes(roleId)))
 
@@ -160,7 +159,6 @@ export default function StagedApplyPage() {
 
   const stepTitle = pageIndex < pages.length ? currentPage?.title : pageIndex===declarationIndex ? 'Declarations' : 'Review and submit'
   const stepDescription = pageIndex < pages.length ? currentPage?.description : pageIndex===declarationIndex ? 'Please read and accept both declarations before submitting.' : 'Check your answers before sending your application.'
-  const canContinue = pageIndex < pages.length
   return <div className="wyrp-page page-enter"><main className="wyrp-main">
     <nav className="wyrp-breadcrumb"><a href="/">Home</a> / Engageats / <a href="/my-applications">My Applications</a></nav>
     <p className="wyrp-caption">JOIN WEST YORKSHIRE ROLEPLAY</p><h1>Engageats application</h1>
