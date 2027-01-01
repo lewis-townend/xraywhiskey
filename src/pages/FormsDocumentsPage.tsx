@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { ArrowLeft, BookOpen, FileText, Folder, FolderPlus, LockKeyhole, Plus, Save, Trash2, X } from 'lucide-react'
 import {
-  deleteCommunityLibraryFolder, deleteCommunityLibraryItem, getMemberProfileOptions, getMyPermissions, listCommunityLibraryFolders,
+  deleteCommunityLibraryFolder, deleteCommunityLibraryItem, getMemberProfileOptions, getMyPermissions, getSession, listCommunityLibraryFolders,
   listCommunityLibraryItems, listCommunityLibrarySubmissions, listRanks, saveCommunityLibraryFolder, saveCommunityLibraryItem, submitCommunityLibraryForm,
-  type CommunityLibraryField, type CommunityLibraryFolder, type CommunityLibraryItem, type CommunityLibrarySubmission, type CommunityRank, type MemberProfileOptions,
+  type CommunityLibraryField, type CommunityLibraryFolder, type CommunityLibraryItem, type CommunityLibrarySubmission, type CommunityLibraryFolder, type CommunityRank, type MemberProfileOptions,
 } from '../lib/supabase'
 
 type Audience = { visibility: 'community' | 'restricted'; allowed_rank_ids: string[]; allowed_user_group_ids: string[]; allowed_training_group_ids: string[] }
@@ -68,7 +68,7 @@ export default function FormsDocumentsPage() {
     setCanManage(permissionRows.includes('forms_documents.manage') || permissionRows.includes('web.dev') || permissionRows.includes('super.admin'))
     setFolders(folderRows); setItems(itemRows); setRanks(rankRows); setGroups(options)
   }
-  useEffect(() => { load().catch(e => setError(e instanceof Error ? e.message : 'Could not load the library.')).finally(() => setLoading(false)) }, [])
+  useEffect(() => { if (!getSession()) { window.location.replace('/account'); return } load().catch(e => setError(e instanceof Error ? e.message : 'Could not load the library.')).finally(() => setLoading(false)) }, [])
 
   const currentItems = useMemo(() => items.filter(item => item.folder_id === folderId && (!search.trim() || (item.title + ' ' + item.description).toLowerCase().includes(search.toLowerCase()))), [items, folderId, search])
   const currentFolder = folders.find(folder => folder.id === folderId) ?? null
