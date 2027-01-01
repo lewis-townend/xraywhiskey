@@ -104,7 +104,7 @@ export async function signOut() {
 export async function getMyProfile() {
   const session = getSession()
   if (!session?.access_token) return null
-  const rows = await restRequest('profiles?select=id,display_name,internal_email,force_number,warrant_number,rank_id,created_at,first_name,last_name,roblox_id,discord_id,service_id,division_id,last_online,civ_score,ranks(name,abbreviation,sort_id,description),services(name,abbreviation),divisions(name,abbreviation)&id=eq.' + session.user.id)
+  const rows = await restRequest('profiles?select=id,display_name,internal_email,force_number,warrant_number,rank_id,created_at,first_name,last_name,roblox_id,discord_id,service_id,division_id,last_online,civ_score,ranks(name,abbreviation,sort_id,description),services(name,abbreviation,desktop_colour),divisions(name,abbreviation)&id=eq.' + session.user.id)
   return rows[0] ?? null
 }
 
@@ -670,6 +670,7 @@ export type HornbillCountItem = {
   service_id?: string | null
   service_name?: string | null
   email_ending?: string | null
+  desktop_colour?: 'blue' | 'green' | 'red' | 'purple' | 'grey'
   member_count: number
 }
 export type HornbillOverview = {
@@ -689,8 +690,8 @@ export async function createHornbillOrganisationRecord(entity: 'services' | 'div
     body: JSON.stringify({ p_entity: entity, p_name: name, p_abbreviation: abbreviation, p_service_id: serviceId ?? null }),
   })
 }
-export async function updateHornbillOrganisationRecord(entity: 'services' | 'divisions', id: string, name: string, abbreviation: string, serviceId?: string): Promise<void> {
-  await restRequest('rpc/update_hornbill_organisation_record', { method: 'POST', body: JSON.stringify({ p_entity: entity, p_id: id, p_name: name, p_abbreviation: abbreviation, p_service_id: serviceId ?? null }) })
+export async function updateHornbillOrganisationRecord(entity: 'services' | 'divisions', id: string, name: string, abbreviation: string, serviceId?: string, desktopColour: 'blue' | 'green' | 'red' | 'purple' | 'grey' = 'grey'): Promise<void> {
+  await restRequest('rpc/update_hornbill_organisation_record', { method: 'POST', body: JSON.stringify({ p_entity: entity, p_id: id, p_name: name, p_abbreviation: abbreviation, p_service_id: serviceId ?? null, p_desktop_colour: desktopColour }) })
 }
 
 export async function listHrMembers(): Promise<CommunityMember[]> {
