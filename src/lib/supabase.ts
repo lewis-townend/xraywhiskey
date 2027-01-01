@@ -699,7 +699,7 @@ export async function saveCommunityLibraryFolder(folder: Partial<CommunityLibrar
 export async function saveCommunityLibraryItem(item: Partial<CommunityLibraryItem> & { item_type: 'form' | 'document'; title: string }): Promise<void> {
   const payload = { folder_id: item.folder_id ?? null, item_type: item.item_type, title: item.title.trim(), description: item.description?.trim() ?? '',
     visibility: item.visibility ?? 'community', allowed_rank_ids: item.allowed_rank_ids ?? [],
-    allowed_user_group_ids: item.allowed_user_group_ids ?? [], allowed_training_group_ids: item.allowed_training_group_ids ?? [],
+    allowed_user_group_ids: item.allowed_user_group_ids ?? [], allowed_training_group_ids: item.allowed_training_group_ids ?? [], response_viewer_user_group_ids: item.response_viewer_user_group_ids ?? [],
     form_fields: item.item_type === 'form' ? item.form_fields ?? [] : [], published_url: item.item_type === 'document' ? item.published_url : null,
     is_published: item.is_published ?? true, created_by: getSession()?.user.id }
   await restRequest(item.id ? 'community_library_items?id=eq.' + item.id : 'community_library_items', {
