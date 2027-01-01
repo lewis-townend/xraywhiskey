@@ -3,6 +3,7 @@ import type { FormEvent } from 'react'
 import {
   changeMyPassword, confirmMyPassword, getMyProfile, getMyProfileMemberships,
   getMyPrivacyRequests, getSession, listMyRecruitmentNotifications, submitPrivacyRequest, updateMyDisplayName,
+  signIn, signOut, signUp,
 } from '../lib/supabase'
 import type { PrivacyRequest, MemberProfile, RecruitmentNotification } from '../lib/supabase'
 import BackToTop from '../components/BackToTop'
@@ -20,6 +21,10 @@ const dateText = (value: unknown) => value ? new Date(String(value)).toLocaleStr
 const Field = ({ label, value }: { label: string; value: unknown }) => <div className="profile-field"><span className="profile-field__label">{label}</span><span className="profile-field__value">{shown(value)}</span></div>
 
 export default function ProfilePage() {
+  const [authMode, setAuthMode] = useState<'login' | 'signup'>('login')
+  const [authEmail, setAuthEmail] = useState('')
+  const [authPassword, setAuthPassword] = useState('')
+  const [authDisplayName, setAuthDisplayName] = useState('')
   const [profile, setProfile] = useState<ProfileRecord | null>(null)
   const [memberships, setMemberships] = useState<MembershipData | null>(null)
   const [requests, setRequests] = useState<PrivacyRequest[]>([])
@@ -53,6 +58,28 @@ export default function ProfilePage() {
     } finally { setLoading(false) }
   }
   useEffect(() => { if (getSession()) void load(); else setLoading(false) }, [])
+
+  async function submitAuth(event: FormEvent) {
+    event.preventDefault(); setBusy(true); setError(''); setNotice('')
+    try {
+      if (authMode === 'signup') {
+        const result = await signUp(authEmail.trim(), authPassword, authDisplayName)
+        if (result.access_token) { await load(); setNotice('Your account has been created.') }
+        else { setNotice('Account created. Check your inbox for the email verification link, then return here to sign in.'); setAuthMode('login') }
+      } else {
+        await signIn(authEmail.trim(), authPassword)
+        await load()
+        setNotice('You are now signed in.')
+      }
+    } catch (e) { setError(e instanceof Error ? e.message : 'Could not authenticate.') }
+    finally { setBusy(false) }
+  }
+  async function logout() {
+    setBusy(true)
+    try { await signOut(); setProfile(null); setMemberships(null); setRequests([]); setNotifications([]); setNotice('You have been signed out.') }
+    catch (e) { setError(e instanceof Error ? e.message : 'Could not sign out.') }
+    finally { setBusy(false) }
+  }
 
   async function saveProfile(event: FormEvent) {
     event.preventDefault(); setBusy(true); setError(''); setNotice('')
@@ -94,9 +121,10 @@ export default function ProfilePage() {
   return <div className="wyrp-page page-enter profile-page"><main id="main-content" className="wyrp-main profile-main">
     <nav className="wyrp-breadcrumb"><a href="/">Home</a> / <a href="/xw">Community dashboard</a> / Profile</nav>
     <header className="profile-hero"><div><p className="wyrp-caption">COMMUNITY ACCOUNT</p><h1>Your profile</h1><p className="wyrp-lead">Your personal details, community membership and account settings — all in one place.</p></div>{profile && <div className="profile-identity"><span className="profile-identity__eyebrow">COMMUNITY ACCOUNT</span><strong>{profile.display_name || [profile.first_name, profile.last_name].filter(Boolean).join(' ') || 'Member account'}</strong><span>{profile.ranks?.name || 'Non Member'}</span></div>}</header>
-    {loading ? <p>Loading your profile…</p> : !profile ? <section className="wyrp-panel"><h2>Sign in required</h2><p>Sign in to access your profile and account information.</p><a className="wyrp-button" href="/account">Go to sign in</a></section> : <>
+    {loading ? <p>Loading your profile…</p> : !profile ? <section className="wyrp-panel"><h2>{authMode === 'login' ? 'Sign in' : 'Create your account'}</h2><p>{authMode === 'login' ? 'Sign in to access your profile and community services.' : 'Create your West Yorkshire Roleplay account.'}</p><div className="wyrp-button-row"><button type="button" className={authMode === 'login' ? 'wyrp-button' : 'wyrp-button wyrp-button--secondary'} onClick={() => { setAuthMode('login'); setError(''); setNotice('') }}>Sign in</button><button type="button" className={authMode === 'signup' ? 'wyrp-button' : 'wyrp-button wyrp-button--secondary'} onClick={() => { setAuthMode('signup'); setError(''); setNotice('') }}>Sign up</button></div><form onSubmit={submitAuth}>{authMode === 'signup' && <div className="wyrp-form-group"><label className="wyrp-label" htmlFor="auth-display-name">Display name</label><input id="auth-display-name" className="wyrp-input" required minLength={2} maxLength={60} autoComplete="name" value={authDisplayName} onChange={e => setAuthDisplayName(e.target.value)} /></div>}<div className="wyrp-form-group"><label className="wyrp-label" htmlFor="auth-email">Email address</label><input id="auth-email" className="wyrp-input" type="email" required autoComplete="email" value={authEmail} onChange={e => setAuthEmail(e.target.value)} /></div><div className="wyrp-form-group"><label className="wyrp-label" htmlFor="auth-password">Password</label><span className="wyrp-hint">Use at least 8 characters.</span><input id="auth-password" className="wyrp-input" type="password" required minLength={8} autoComplete={authMode === 'login' ? 'current-password' : 'new-password'} value={authPassword} onChange={e => setAuthPassword(e.target.value)} /></div>{error && <p className="wyrp-alert" role="alert">{error}</p>}{notice && <p className="wyrp-alert wyrp-alert--success" role="status">{notice}</p>}<button className="wyrp-button" disabled={busy}>{busy ? 'Please wait…' : authMode === 'login' ? 'Sign in' : 'Create account'}</button></form></section> : <>
       {error && <p className="wyrp-alert" role="alert">{error}</p>}
       {notice && <p className="wyrp-alert wyrp-alert--success" role="status">{notice}</p>}
+      <div className="wyrp-button-row"><button type="button" className="wyrp-button wyrp-button--secondary" disabled={busy} onClick={() => void logout()}>Sign out</button></div>
       <section className="profile-section">
         <div className="profile-section__heading"><span className="profile-section__number">01</span><div><h2>Personal information</h2><p>How your identity appears across the community.</p></div></div>
         <form onSubmit={saveProfile}>
