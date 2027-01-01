@@ -1,4 +1,4 @@
-/* WYRP service interface — rebuilt from a clean slate using GOV.UK layout and component patterns. */
+/* WYRPC service interface — rebuilt from a clean slate using GOV.UK layout and component patterns. */
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
 @import "tailwindcss";
 
@@ -489,7 +489,7 @@ a:has(> svg) > svg {
   padding-top:5px;
 }
 
-/* Homepage news cards: complete, readable cards matching the WYRP blue-top panel style. */
+/* Homepage news cards: complete, readable cards matching the WYRPC blue-top panel style. */
 .home-news-card {
   display:flex;
   flex-direction:column;
@@ -636,7 +636,7 @@ a:has(> svg) > svg {
 .wyrp-mobile-nav details summary { cursor:pointer; padding:8px 0; font-weight:800; }
 .wyrp-mobile-nav details a { display:block; padding:9px 12px; }
 
-/* Shared WYRP styling across public, member and staff workspaces. */
+/* Shared WYRPC styling across public, member and staff workspaces. */
 :where(.wyrp-page,.admin-page) { --wyrp-blue:#1d70b8; --wyrp-blue-dark:#003078; --wyrp-green:#00703c; --wyrp-green-dark:#005a30; --wyrp-ink:#0b0c0c; --wyrp-muted:#505a5f; --wyrp-border:#b1b4b6; }
 :where(.wyrp-page,.admin-page) :is(input:not([type=checkbox]):not([type=radio]),select,textarea) { font-family:"Inter",sans-serif; }
 :where(.wyrp-page,.admin-page) :is(input:not([type=checkbox]):not([type=radio]),select,textarea):focus-visible { outline:3px solid var(--focus)!important; outline-offset:1px!important; }
