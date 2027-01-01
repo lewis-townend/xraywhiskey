@@ -1596,3 +1596,30 @@ a:has(> svg) > svg {
 .wy-desktop[data-theme="dark"] .wy-theme-options button,.wy-desktop[data-theme="dark"] .wy-service-colour-options button,.wy-desktop[data-theme="dark"] .wy-settings-toggle{color:#c4d2df}
 .wy-desktop[data-theme="dark"] .wy-theme-options button.active,.wy-desktop[data-theme="dark"] .wy-service-colour-options button.active{border-color:#587b99;background:#263c50;color:#d8efff}
 @media(max-width:560px){.wy-settings-section{align-items:flex-start;flex-direction:column}.wy-theme-options,.wy-service-colour-options{flex-wrap:wrap}}
+
+/* Hornbill service navigation and management */
+.hornbill-tabs{display:flex;flex-wrap:wrap;gap:7px;padding:12px;border:1px solid #dce4eb;background:#fff}
+.hornbill-tabs button,.hornbill-manage-button{min-height:39px;padding:9px 15px;border:1px solid #d4dde6;background:#fff;color:#29445a;font-size:12px;font-weight:750;text-decoration:none!important}
+.hornbill-tabs button.active{border-color:#174e72;background:#174e72;color:#fff}
+.hornbill-management-panel{display:flex;flex-direction:column;gap:18px;padding:22px;border:1px solid #dce4eb;background:#fff}
+.hornbill-panel-heading{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.hornbill-service-picker{display:flex;flex-direction:column;gap:7px;max-width:520px;color:#38536a;font-size:12px;font-weight:750}
+.hornbill-service-picker select{min-height:44px;width:100%;border:1px solid #cbd6df;background:#fff;padding:0 12px;color:#203c54;font:inherit;font-weight:500}
+.hornbill-selected-service{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,1fr);gap:20px;padding:20px;border:1px solid #dce5ec;background:#f7fafc}
+.hornbill-selected-service h3{margin:8px 0 4px;color:#193b55;font-size:21px;font-weight:850}
+.hornbill-selected-service p,.hornbill-service-divisions{color:#62788a;font-size:12px}
+.hornbill-service-abbr{display:inline-block;padding:5px 9px;border-radius:4px;background:#e4eff7;color:#175b86;font-size:10px;font-weight:850;letter-spacing:.08em}
+.hornbill-service-divisions{padding-left:18px;border-left:1px solid #d9e3eb}
+.hornbill-service-divisions strong{color:#29475e}
+.hornbill-service-divisions ul{margin:8px 0;padding-left:18px;list-style:disc}
+.hornbill-service-divisions li{margin:5px 0}
+.hornbill-empty{padding:20px;background:#f7fafc;color:#657b8e;font-size:13px}
+.hornbill-create-form{display:flex;flex-wrap:wrap;align-items:end;gap:12px;padding:16px;background:#f4f8fb}
+.hornbill-create-form label{display:flex;flex:1;min-width:180px;flex-direction:column;gap:5px;color:#38536a;font-size:11px;font-weight:750}
+.hornbill-create-form input{min-height:40px;border:1px solid #cbd6df;padding:0 10px;font-weight:400}
+.hornbill-create-form button{min-height:40px;padding:0 15px;background:#174e72;color:#fff;font-size:12px;font-weight:750}
+.hornbill-division-list{display:grid;gap:8px}
+.hornbill-division-list article{display:flex;justify-content:space-between;gap:12px;padding:13px;border:1px solid #e0e7ed}
+.hornbill-division-list span{color:#718395;font-size:11px}
+.hornbill-management-panel a,.hornbill-management-panel button,.hornbill-masthead a{text-decoration:none!important}
+@media(max-width:640px){.hornbill-selected-service{grid-template-columns:1fr}.hornbill-service-divisions{padding:14px 0 0;border-left:0;border-top:1px solid #d9e3eb}.hornbill-panel-heading{align-items:flex-start;flex-direction:column}.hornbill-division-list article{flex-direction:column}}
