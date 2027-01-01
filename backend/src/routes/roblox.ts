@@ -236,6 +236,7 @@ router.post('/mail/send', async (req, res) => {
   const recipientId = String(req.body?.recipientId ?? '')
   const subject = String(req.body?.subject ?? '').trim().slice(0, 180)
   const body = String(req.body?.body ?? '').trim().slice(0, 20000)
+  const ccRecipientIds = Array.isArray(req.body?.ccRecipientIds) ? [...new Set(req.body.ccRecipientIds.map((id: unknown) => String(id)).filter((id: string) => /^[0-9a-f-]{36}$/i.test(id)))].slice(0, 30) : []
   if (!/^[0-9]{1,20}$/.test(userId) || !recipientId || !body) {
     res.status(400).json({ success: false, message: 'Choose a recipient and enter a message.' })
     return
@@ -249,8 +250,13 @@ router.post('/mail/send', async (req, res) => {
     const recipients = await callSupabaseRest<Array<{ id: string }>>(
       `profiles?select=id&id=eq.${encodeURIComponent(recipientId)}&limit=1`,
     )
-    if (!recipients.length || recipients[0].id === member.id) {
-      res.status(404).json({ success: false, message: 'Choose a valid recipient.' })
+    if (!recipients.length || recipients[0].id === member.id || ccRecipientIds.includes(recipientId) || ccRecipientIds.includes(member.id)) {
+      res.status(404).json({ success: false, message: 'Choose a valid To recipient and distinct Cc recipients.' })
+      return
+    }
+    const ccProfiles = ccRecipientIds.length ? await callSupabaseRest<Array<{ id: string }>>(`profiles?select=id&id=in.(${ccRecipientIds.join(',')})`) : []
+    if (ccProfiles.length !== ccRecipientIds.length) {
+      res.status(400).json({ success: false, message: 'One or more Cc recipients could not be found.' })
       return
     }
     const inserted = await callSupabaseRest<Array<{ id: string }>>('xw365_messages', {
@@ -259,7 +265,7 @@ router.post('/mail/send', async (req, res) => {
       body: JSON.stringify({
         sender_profile_id: member.id,
         recipient_profile_id: recipientId,
-        cc_profile_ids: [],
+        cc_profile_ids: ccRecipientIds,
         subject,
         body,
       }),
