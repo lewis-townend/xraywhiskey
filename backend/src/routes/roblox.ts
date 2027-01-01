@@ -207,7 +207,7 @@ router.post('/mail/list', async (req, res) => {
     const visible = rows.filter((message) => folder === 'sent'
       ? message.sender_profile_id === member.id && !message.sender_deleted_at
       : (message.recipient_profile_id === member.id || (message.cc_profile_ids ?? []).includes(member.id)) && !message.recipient_deleted_at)
-    const profileIds = [...new Set(visible.flatMap((message) => [message.sender_profile_id, message.recipient_profile_id]))]
+    const profileIds = [...new Set(visible.flatMap((message) => [message.sender_profile_id, message.recipient_profile_id, ...(message.cc_profile_ids ?? [])]))]
     const profiles = profileIds.length
       ? await callSupabaseRest<SupabaseProfile[]>(`profiles?select=id,display_name,internal_email&id=in.(${profileIds.join(',')})`)
       : []
@@ -218,6 +218,10 @@ router.post('/mail/list', async (req, res) => {
         id: message.id,
         sender: names.get(message.sender_profile_id) ?? 'WYRPC Member',
         recipient: names.get(message.recipient_profile_id) ?? 'WYRPC Member',
+        senderId: message.sender_profile_id,
+        recipientId: message.recipient_profile_id,
+        ccRecipients: (message.cc_profile_ids ?? []).map((id) => ({ id, name: names.get(id) ?? 'WYRPC Member' })),
+        cc: (message.cc_profile_ids ?? []).map((id) => names.get(id) ?? 'WYRPC Member').join(', '),
         subject: message.subject || '(no subject)',
         body: message.body || '',
         sentAt: message.sent_at,
