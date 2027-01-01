@@ -1,8 +1,9 @@
 /* WYRP service interface — rebuilt from a clean slate using GOV.UK layout and component patterns. */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
 @import "tailwindcss";
 
 :root {
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: "Inter", sans-serif;
   color: #0b0c0c;
   background: #fff;
   font-synthesis: none;
@@ -637,7 +638,7 @@ a:has(> svg) > svg {
 
 /* Shared WYRP styling across public, member and staff workspaces. */
 :where(.wyrp-page,.admin-page) { --wyrp-blue:#1d70b8; --wyrp-blue-dark:#003078; --wyrp-green:#00703c; --wyrp-green-dark:#005a30; --wyrp-ink:#0b0c0c; --wyrp-muted:#505a5f; --wyrp-border:#b1b4b6; }
-:where(.wyrp-page,.admin-page) :is(input:not([type=checkbox]):not([type=radio]),select,textarea) { font-family:Arial,Helvetica,sans-serif; }
+:where(.wyrp-page,.admin-page) :is(input:not([type=checkbox]):not([type=radio]),select,textarea) { font-family:"Inter",sans-serif; }
 :where(.wyrp-page,.admin-page) :is(input:not([type=checkbox]):not([type=radio]),select,textarea):focus-visible { outline:3px solid var(--focus)!important; outline-offset:1px!important; }
 :where(.admin-page) :is(h1,h2,h3) { color:var(--ink); letter-spacing:-.015em; }
 :where(.admin-page) .admin-content :is(section,article,form) { border-color:var(--border); }
@@ -739,7 +740,7 @@ a:has(> svg) > svg {
 }
 .member-workspace :is(h1,h2,h3,h4) {
   color:var(--ink);
-  font-family:Arial,Helvetica,sans-serif;
+  font-family:"Inter",sans-serif;
   letter-spacing:-.015em;
 }
 .member-workspace h2 { font-size:30px; line-height:1.15; font-weight:700; }
