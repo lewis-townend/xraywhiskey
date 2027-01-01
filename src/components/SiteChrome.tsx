@@ -59,8 +59,11 @@ export function SiteHeader() {
   const canManageAccess = has('permission.edit', 'usergroup.manage')
   const publicLinks = [['News','/news'],['Discord','/discord']]
   const personalLinks = nonMember
-    ? [['My applications','/my-applications'],['My submitted forms','/my-forms']]
-    : [['Dashboard','/xw'],['My applications','/my-applications'],['My submitted forms','/my-forms'],['Forms & Documents','/forms-documents']]
+    ? [['My applications','/my-applications']]
+    : [['Dashboard','/xw'],['My applications','/my-applications']]
+  const myFormsLinks = nonMember
+    ? [['My submitted forms','/my-forms']]
+    : [['My submitted forms','/my-forms'],['Forms & Documents','/forms-documents']]
   const staffLinks = [
     ...(has('hr.reviewer','cot.reviewer') ? [['Engageats HR','/hr/engageats']] : []),
     ...(has('hr.view','members.read','members.update') ? [['Members','/hr/members']] : []),
@@ -69,7 +72,7 @@ export function SiteHeader() {
     ...(has('forms_documents.manage') ? [['Manage forms & documents','/forms-documents']] : []),
   ]
   const closeMobile = () => setOpen(false)
-  const navDropdown = (label: string, items: string[][], mobile = false) => <details className={mobile ? undefined : 'wyrp-nav-dropdown'}><summary>{label}</summary>{!mobile && <div className="wyrp-nav-dropdown__menu">{items.map(([name,url]) => <a key={url} href={url}>{name}</a>)}</div>}{mobile && items.map(([name,url]) => <a key={url} href={url} onClick={closeMobile}>{name}</a>)}</details>
+  const myWyrpDropdown = (mobile = false) => <details className={mobile ? undefined : 'wyrp-nav-dropdown'}><summary>My WYRP</summary>{mobile ? <><div className="wyrp-mobile-nav__submenu">{personalLinks.map(([name,url]) => <a key={url} href={url} onClick={closeMobile}>{name}</a>)}</div><details className="wyrp-mobile-nav__nested"><summary>Forms</summary>{myFormsLinks.map(([name,url]) => <a key={url} href={url} onClick={closeMobile}>{name}</a>)}</details></> : <div className="wyrp-nav-dropdown__menu">{personalLinks.map(([name,url]) => <a key={url} href={url}>{name}</a>)}<details className="wyrp-nav-dropdown__nested"><summary>Forms</summary><div className="wyrp-nav-dropdown__submenu">{myFormsLinks.map(([name,url]) => <a key={url} href={url}>{name}</a>)}</div></details></div>}</details>\n  const navDropdown = (label: string, items: string[][], mobile = false) => <details className={mobile ? undefined : 'wyrp-nav-dropdown'}><summary>{label}</summary>{!mobile && <div className="wyrp-nav-dropdown__menu">{items.map(([name,url]) => <a key={url} href={url}>{name}</a>)}</div>}{mobile && items.map(([name,url]) => <a key={url} href={url} onClick={closeMobile}>{name}</a>)}</details>
   return <><header className="wyrp-header">
     <div className="wyrp-header__inner">
       <a className="wyrp-brand" href="/" aria-label="West Yorkshire Roleplay home"><img src={logo} alt=""/><span>WEST YORKSHIRE<small>ROLEPLAY</small></span></a>
@@ -77,7 +80,7 @@ export function SiteHeader() {
         <a href="/" aria-current={currentPath === '/' ? 'page' : undefined}>Home</a>
         <a href="/engageats" aria-current={currentPath.startsWith('/engageats') ? 'page' : undefined}>Engageats</a>
         {navDropdown('Community', publicLinks)}
-        {signedIn && navDropdown('My WYRP', personalLinks)}
+        {signedIn && myWyrpDropdown()}
         {staffLinks.length > 0 && navDropdown('Staff', staffLinks)}
         <a className="wyrp-nav__join" href="/account">{signedIn ? 'Account' : 'Sign in'}</a>
         <div className="relative wyrp-nav__alerts"><button type="button" onClick={() => setNotificationsOpen(value => !value)} aria-expanded={notificationsOpen} aria-label={unreadCount ? `Notifications, ${unreadCount} unread` : 'Notifications'} title={unreadCount ? `Notifications (${unreadCount} unread)` : 'Notifications'} className="relative inline-flex min-h-10 min-w-10 items-center justify-center border border-current p-2"><Bell size={19} aria-hidden="true"/>{unreadCount > 0 && <span aria-hidden="true" className="absolute right-1 top-1 h-2.5 w-2.5 rounded-full bg-red-600 ring-2 ring-white"/>}</button>{notificationsOpen && <section className="absolute right-0 top-full z-50 mt-2 w-[min(90vw,24rem)] border border-slate-300 bg-white p-3 text-slate-900 shadow-xl" aria-label="Notifications"><div className="flex items-center justify-between gap-2"><strong>Notifications</strong><div className="flex items-center gap-3"><button type="button" disabled={notificationBusy || unreadCount === 0} className="text-xs font-bold underline disabled:opacity-40" onClick={() => void markAllNotificationsRead()}>Mark all read</button><button type="button" className="text-xs font-bold underline" onClick={() => setNotificationsOpen(false)}>Close</button></div></div>{notifications.length ? <ul className="mt-2 max-h-80 divide-y divide-slate-200 overflow-y-auto">{notifications.slice(0, 12).map(item => <li key={item.id}><button type="button" disabled={notificationBusy} onClick={() => void openNotification(item)} className={`w-full p-3 text-left hover:bg-slate-50 ${item.read_at ? '' : 'bg-blue-50'}`}><span className="block text-sm font-bold">{item.title}</span><span className="mt-1 block text-xs">{item.message}</span><span className="mt-1 block text-[11px] text-slate-500">{new Date(item.created_at).toLocaleString()}</span></button></li>)}</ul> : <p className="py-4 text-sm text-slate-600">No notifications yet.</p>}<p className="mt-2 text-xs text-slate-500">Select an alert to open the relevant Engageats page.</p></section>}</div>
@@ -88,7 +91,7 @@ export function SiteHeader() {
       <a href="/" onClick={closeMobile}>Home</a>
       <a href="/engageats" onClick={closeMobile}>Engageats</a>
       {navDropdown('Community',publicLinks,true)}
-      {signedIn && navDropdown('My WYRP',personalLinks,true)}
+      {signedIn && myWyrpDropdown(true)}
       {staffLinks.length > 0 && navDropdown('Staff',staffLinks,true)}
       <a href="/account" onClick={closeMobile}>{signedIn ? 'Account' : 'Sign in'}</a>
       <button type="button" onClick={() => setNotificationsOpen(value => !value)} aria-expanded={notificationsOpen} aria-label={unreadCount ? `Notifications, ${unreadCount} unread` : 'Notifications'} className="relative inline-flex min-h-10 items-center gap-2 border border-current p-2"><Bell size={18} aria-hidden="true"/>Notifications{unreadCount > 0 && <span className="font-bold">({unreadCount} unread)</span>}</button>
