@@ -64,14 +64,13 @@ async function callSupabaseRest<T>(resource: string, init: RequestInit = {}): Pr
   if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
     throw new Error('Roblox API is not configured on the backend.')
   }
+  const headers = new Headers(init.headers)
+  headers.set('apikey', env.SUPABASE_SERVICE_ROLE_KEY)
+  headers.set('Authorization', `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`)
+  headers.set('Content-Type', 'application/json')
   const response = await fetch(`${env.SUPABASE_URL.replace(/\/$/, '')}/rest/v1/${resource}`, {
     ...init,
-    headers: {
-      apikey: env.SUPABASE_SERVICE_ROLE_KEY,
-      Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
-      'Content-Type': 'application/json',
-      ...(init.headers ?? {}),
-    },
+    headers,
   })
   const text = await response.text()
   if (!response.ok) {
