@@ -104,7 +104,7 @@ export async function signOut() {
 export async function getMyProfile() {
   const session = getSession()
   if (!session?.access_token) return null
-  const rows = await restRequest('profiles?select=*,ranks(name,sort_id,description),services(name,abbreviation),divisions(name,abbreviation)&id=eq.' + session.user.id)
+  const rows = await restRequest('profiles?select=id,display_name,rank_id,created_at,first_name,last_name,roblox_id,discord_id,service_id,division_id,last_online,civ_score,ranks(name,sort_id,description),services(name,abbreviation),divisions(name,abbreviation)&id=eq.' + session.user.id)
   return rows[0] ?? null
 }
 
@@ -118,7 +118,7 @@ export async function getMyAccountEmail(): Promise<string> {
 }
 
 export async function confirmMyPassword(password: string): Promise<string> {
-  const email = await getMyAccountEmail()
+  const email = getSession()?.user.email
   if (!email) throw new Error('Your account email is unavailable. Please sign in again.')
   await signIn(email, password)
   return email
