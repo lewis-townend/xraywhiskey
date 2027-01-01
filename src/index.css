@@ -1443,3 +1443,27 @@ a:has(> svg) > svg {
 .wy-app-window-content .member-workspace__hero{margin-bottom:12px}
 @media(max-width:760px){.wy-fe-body{grid-template-columns:145px minmax(0,1fr)}.wy-fe-content{padding:18px 12px}.wy-fe-toolbar{flex-wrap:wrap}.wy-fe-search{width:100%}.wy-epnb-layout{grid-template-columns:180px minmax(0,1fr)}.wy-epnb-editor{margin:10px;padding:15px}.wy-epnb-head-actions>span{display:none}}
 @media(max-width:520px){.wy-fe-body{grid-template-columns:1fr}.wy-fe-nav{display:flex;gap:4px;overflow:auto;border-right:0;border-bottom:1px solid #e0e6ec}.wy-fe-nav-label{display:none}.wy-fe-nav button{width:auto;flex:none}.wy-fe-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.wy-epnb-layout{grid-template-columns:1fr;grid-template-rows:170px minmax(0,1fr)}.wy-epnb-sidebar{border-right:0;border-bottom:1px solid #dbe2e8}.wy-epnb-head{padding:9px 12px}.wy-epnb-head-actions>span{display:none}.wy-epnb-editor{min-height:300px}}
+
+/* Desktop applications always stay in resizable-looking, windowed desktop frames. */
+.wy-desktop-host .wy-app-window,
+.wy-desktop-host .wy-app-window.is-maximized{
+  inset:50% auto auto 50%;
+  width:min(1120px,calc(100% - 72px));
+  height:min(760px,calc(100% - 112px));
+  max-width:calc(100% - 40px);
+  max-height:calc(100% - 88px);
+  transform:translate(-50%,-50%);
+  border:1px solid rgba(255,255,255,.72);
+  border-radius:10px;
+}
+.wy-desktop-host .wy-app-titlebar{cursor:default}
+@media(max-width:760px){
+  .wy-desktop-host .wy-app-window,
+  .wy-desktop-host .wy-app-window.is-maximized{
+    width:calc(100% - 20px);
+    height:calc(100% - 76px);
+    max-width:none;
+    max-height:none;
+    border-radius:8px;
+  }
+}
