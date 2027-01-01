@@ -19,6 +19,7 @@ local function invokeWebsite(player, action, payload)
 		request.recipientId = tostring(payload.recipientId or "")
 		request.subject = tostring(payload.subject or "")
 		request.body = tostring(payload.body or "")
+		request.ccRecipientIds = typeof(payload.ccRecipientIds) == "table" and payload.ccRecipientIds or {}
 	elseif action == "read" then
 		request.messageId = tostring(payload.messageId or "")
 	else
