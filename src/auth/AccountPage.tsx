@@ -22,10 +22,10 @@ export default function AccountPage() {
     const result=await signUp(email.trim(),password,displayName)
     if(result.access_token){setProfile(await getMyProfile());setMessage('Your account has been created.')}
     else{setMessage('Account created. Check your inbox for the email verification link, then return here to sign in.');setMode('login')}
-   }else{await signIn(email.trim(),password);setProfile(await getMyProfile())}
+   }else{await signIn(email.trim(),password);setProfile(await getMyProfile());window.location.href='/xw'}
   }catch(e){setError(e instanceof Error?e.message:'Something went wrong.')}finally{setBusy(false)}
  }
- async function logout(){await signOut();setProfile(null);setMessage('You have been signed out.')}
+ async function logout(){await signOut();window.location.href='/'}
  return <div className="wyrp-page page-enter"><main id="main-content" className="wyrp-main">
   <nav className="wyrp-breadcrumb"><a href="/">Home</a> / Community account</nav>
   <p className="wyrp-caption">WEST YORKSHIRE ROLEPLAY</p><h1>Community account</h1>
