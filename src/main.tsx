@@ -17,6 +17,7 @@ import ProfilePage from './pages/ProfilePage'
 import FormsDocumentsPage from './pages/FormsDocumentsPage'
 import CommunityFormSubmissionsPage from './pages/CommunityFormSubmissionsPage'
 import XW365Page from './pages/XW365Page'
+import DesktopPage from './pages/DesktopPage'
 import BackToTop from './components/BackToTop'
 import { SiteHeader } from './components/SiteChrome'
 import { getMyProfile, getSession } from './lib/supabase'
@@ -41,7 +42,8 @@ const pageNames: Record<string, string> = {
   '/forms-documents': 'Forms & Documents',
   '/my-forms': 'My Submitted Forms',
   '/form-responses': 'Form Responses',
-  '/xw365': 'XW365',
+  '/xw365': 'Desktop',
+  '/desktop': 'Desktop',
   '/hr/engageats': 'Engageats',
   '/hr/members': 'HR Members',
 }
@@ -74,8 +76,8 @@ function RouteAccess({ route, children }: { route: string; children: React.React
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <>
-      <SiteHeader />
-      <RouteAccess route={route}>{route === '/profile' ? <ProfilePage /> : route === '/hornbill/recruitment' ? <RecruitmentBuilderPage /> : route === '/my-applications' ? <MyApplicationsPage /> : route === '/forms-documents' ? <FormsDocumentsPage /> : route === '/my-forms' || route === '/form-responses' ? <CommunityFormSubmissionsPage /> : route === '/xw365' ? <XW365Page /> : route === '/hornbill/news' ? <NewsAdminPage /> : route === '/hornbill/ranks' ? <HornbillRanksPage /> : route === '/hornbill/permissions' ? <PermissionAdminPage /> : route === '/hr/engageats' ? <RecruitmentAdminPage /> : route === '/hr/members' ? <HrMembersPage /> : route === '/hornbill' ? <HornbillDashboard /> : route === '/discord' ? <DiscordPage /> : route === '/engageats' ? <StagedApplyPage /> : route === '/xw' ? <MemberDashboard /> : route === '/news' ? <NewsPage /> : <App />}</RouteAccess>
+      {route !== '/desktop' && route !== '/xw365' && <SiteHeader />}
+      <RouteAccess route={route}>{route === '/profile' ? <ProfilePage /> : route === '/hornbill/recruitment' ? <RecruitmentBuilderPage /> : route === '/my-applications' ? <MyApplicationsPage /> : route === '/forms-documents' ? <FormsDocumentsPage /> : route === '/my-forms' || route === '/form-responses' ? <CommunityFormSubmissionsPage /> : route === '/desktop' ? <DesktopPage /> : route === '/xw365' ? <DesktopPage initialApp="xw365" /> : route === '/hornbill/news' ? <NewsAdminPage /> : route === '/hornbill/ranks' ? <HornbillRanksPage /> : route === '/hornbill/permissions' ? <PermissionAdminPage /> : route === '/hr/engageats' ? <RecruitmentAdminPage /> : route === '/hr/members' ? <HrMembersPage /> : route === '/hornbill' ? <HornbillDashboard /> : route === '/discord' ? <DiscordPage /> : route === '/engageats' ? <StagedApplyPage /> : route === '/xw' ? <MemberDashboard /> : route === '/news' ? <NewsPage /> : <App />}</RouteAccess>
       <BackToTop />
     </>
   </React.StrictMode>,
