@@ -44,7 +44,7 @@ export default function MyApplicationsPage(){
    <div className="mt-6 space-y-4">{rows.map(app=>{
     const draft=app.stage==='draft'
     const data=app.application_data??{}
-    const stageLabel=labels[app.stage]??(app.stage==='accepted'?'Accepted':app.stage==='rejected'?'Not successful':app.stage)
+    const stageLabel=draft?'Draft':labels[app.stage]??(app.stage==='accepted'?'Accepted':app.stage==='rejected'?'Not successful':app.stage)
     return <article key={app.id} className="wyrp-panel">
      <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="wyrp-caption">{draft?'SAVED DRAFT':'APPLICATION'}</p><h2 className="text-xl">{String(data.role??'Application')}</h2><p className="mt-1 text-sm text-slate-600">{String(data.service??'Service not selected')} · {draft?'Last saved':'Started'} {new Date(app.updated_at).toLocaleDateString()}</p></div><span className="border border-slate-400 px-3 py-1 text-sm font-bold">{stageLabel}</span></div>
      {app.stage!=='rejected'&&<div className="mt-5"><div className="flex justify-between text-xs font-bold"><span>{draft?'Draft completion':'Application progress'}</span><span>{progress(app)}%</span></div><div className="mt-2 h-3 bg-slate-200"><div className="h-full bg-sky-800" style={{width:progress(app)+'%'}}/></div></div>}
