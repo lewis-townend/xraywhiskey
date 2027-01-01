@@ -5,7 +5,7 @@ import { SiteFooter } from '../components/SiteChrome'
 import {
   addRecruitmentApplicationComment, getSession, listRecruitmentApplications,
   listRecruitmentApplicationComments, listRecruitmentApplicationHistory, listMyRecruitmentNotifications,
-  markRecruitmentNotificationRead, submitRecruitmentApplication,
+  markRecruitmentNotificationRead, submitRecruitmentApplication, submitRecruitmentAssessment,
 } from '../lib/supabase'
 import type { RecruitmentApplication, RecruitmentApplicationComment, RecruitmentApplicationHistoryEntry, RecruitmentNotification } from '../lib/supabase'
 
@@ -13,9 +13,44 @@ const stageLabels: Record<string, string> = {
   submitted: 'Submitted',
   cot_review: 'Chief Officer Team review',
   hr_review: 'HR review',
+  assessment: 'Assessment',
   interview: 'Interview',
   accepted: 'Accepted',
   rejected: 'Not successful',
+}
+
+type AssessmentSection = { title: string; scenarios: [string, string] }
+const assessmentQuestions: Record<string, AssessmentSection[]> = {
+  'West Yorkshire Police': [
+    { title: 'We are emotionally aware', scenarios: ['You attend an incident involving a distressed civilian who refuses to communicate with officers. Your colleague becomes frustrated and starts raising their voice. How would you manage this situation?', 'Following a difficult incident, you notice that your colleague has become unusually quiet and withdrawn. How would you approach and support them?'] },
+    { title: 'We take ownership', scenarios: ['During a patrol, you realise that you have made a mistake when dealing with a civilian. Nobody else has noticed your mistake. What would you do and why?', 'You are assigned to an incident, but you are unsure how to deal with it correctly. How would you take responsibility while ensuring the incident is handled appropriately?'] },
+    { title: 'We collaborate', scenarios: ['You attend a serious road traffic collision requiring assistance from the ambulance and fire services. How would you work alongside the other emergency services to ensure the incident is managed effectively?', 'You and another officer disagree about how an incident should be handled. How would you resolve this disagreement while maintaining professionalism?'] },
+    { title: 'We support and inspire', scenarios: ['A newly trained officer is struggling with their confidence and making minor mistakes during patrol. How would you support their development?', 'You notice that several officers are becoming disengaged during a roleplay session, resulting in a decline in roleplay standards. What would you do to improve the situation?'] },
+    { title: 'We analyse critically', scenarios: ['You attend an incident where two civilians provide completely different accounts of what happened. How would you establish the facts and reach a fair decision?', 'A civilian reports suspicious behaviour, but there is limited information or evidence available. What factors would you consider before deciding how to proceed?'] },
+    { title: 'We are innovative and open-minded', scenarios: ['You notice that an existing policing procedure regularly causes confusion among officers. How would you identify improvements and raise your suggestions?', 'A senior officer provides constructive feedback about your performance, but you disagree with some of their comments. How would you respond?'] },
+  ],
+  'West Yorkshire Fire Service': [
+    { title: 'Teamwork and collaboration', scenarios: ['You attend a large building fire where multiple fire crews, police officers and ambulance personnel are present. How would you ensure effective teamwork and communication between the emergency services?', 'You and another firefighter disagree about how a task should be completed. How would you resolve the disagreement?'] },
+    { title: 'Personal accountability', scenarios: ['During an incident, you realise that you have made a mistake that could potentially affect the safety of your colleagues. What would you do and why?', 'Your Watch Manager assigns you a task that you are unfamiliar with. How would you approach the situation?'] },
+    { title: 'Safety and risk awareness', scenarios: ['You arrive at a building fire, and a member of the public informs you that someone may still be inside. Your Incident Commander has instructed you to remain outside. How would you respond?', 'During an equipment inspection, you discover that a piece of essential firefighting equipment is damaged. Your colleague suggests using it anyway. What would you do?'] },
+    { title: 'Communication', scenarios: ['You attend a road traffic collision where a trapped civilian is extremely distressed. How would you communicate with them while carrying out your duties?', 'You receive an instruction over the radio but do not fully understand what has been requested. How would you respond?'] },
+    { title: 'Problem-solving and decision-making', scenarios: ['Your crew attends an incident where the information provided by the control room is different from what you discover upon arrival. How would you respond?', 'You are attending an incident when conditions unexpectedly deteriorate. What factors would you consider, and how would you communicate your concerns?'] },
+    { title: 'Supporting and developing others', scenarios: ['A newly qualified firefighter is struggling to understand departmental procedures and lacks confidence during incidents. How would you support them?', 'During a training exercise, you notice that a colleague repeatedly makes the same mistake. How would you provide constructive feedback?'] },
+    { title: 'Courage and integrity', scenarios: ['You witness a senior-ranking firefighter deliberately ignoring safety procedures. How would you address the situation?', 'A close friend within the Fire & Rescue Service breaches departmental regulations and asks you not to report them. What would you do?'] },
+    { title: 'Respect and empathy', scenarios: ['Following a house fire, a civilian becomes extremely upset after losing their belongings. How would you support them while maintaining your professional responsibilities?', 'A member of the public becomes verbally aggressive towards your crew because they believe you took too long to arrive. How would you manage the situation?'] },
+    { title: 'Commitment to public service', scenarios: ['You are approaching the end of your shift when your appliance is mobilised to another incident. How would you respond?', 'You notice that members of your crew are not maintaining the expected standards of professionalism and roleplay. How would you address this to protect the reputation of the Fire & Rescue Service?'] },
+  ],
+  'Yorkshire Ambulance Service': [
+    { title: 'Teamwork and collaboration', scenarios: ['You attend a serious road traffic collision where police officers and fire crews are already present. How would you work alongside the other emergency services to ensure effective patient care?', 'You and your crewmate disagree about how a patient should be managed. How would you resolve the disagreement while maintaining professional standards?'] },
+    { title: 'Personal accountability', scenarios: ['During an incident, you realise that you have made a mistake that could potentially affect a patient’s wellbeing. Nobody else has noticed. What would you do and why?', 'You are asked to carry out a procedure that you have not been trained to perform. How would you respond?'] },
+    { title: 'Safety and risk awareness', scenarios: ['You arrive at an incident involving an injured patient, but the surrounding area is unsafe due to an aggressive member of the public. How would you manage the situation?', 'During your vehicle and equipment checks, you discover that an essential piece of medical equipment is not functioning correctly. Your crewmate suggests continuing with the shift. What would you do?'] },
+    { title: 'Communication', scenarios: ['You attend a patient who is extremely distressed and refuses to communicate with you. How would you adapt your communication to gain their trust?', 'You are preparing to hand over a patient to hospital staff following a serious incident. How would you ensure that all relevant information is communicated accurately?'] },
+    { title: 'Problem-solving and decision-making', scenarios: ['You arrive at an incident involving multiple injured patients, but you are the only ambulance crew currently on scene. How would you assess the situation and prioritise your responsibilities?', 'While treating a patient, their condition unexpectedly deteriorates. How would you respond while ensuring that you remain within your level of training?'] },
+    { title: 'Supporting and developing others', scenarios: ['A newly qualified member of ambulance staff is struggling with their confidence when communicating with patients. How would you support their development?', 'During a training exercise, you notice that a colleague repeatedly makes the same mistake. How would you provide constructive feedback without damaging their confidence?'] },
+    { title: 'Courage and integrity', scenarios: ['You witness a senior member of ambulance staff deliberately ignoring patient care procedures. How would you address the situation, considering their seniority?', 'A close friend within the Ambulance Service shares confidential patient information with someone who is not authorised to receive it. They ask you not to report them. What would you do?'] },
+    { title: 'Respect and empathy', scenarios: ['You attend an elderly patient who is frightened and confused about being taken to hospital. How would you reassure them while respecting their dignity and wishes?', 'You attend a patient experiencing a mental health crisis who refuses your assistance. How would you approach the patient while demonstrating empathy and professionalism?'] },
+    { title: 'Commitment to public service', scenarios: ['You are approaching the end of your shift when your ambulance is mobilised to an emergency incident. How would you respond?', 'You notice that members of your crew are displaying unprofessional behaviour towards patients and failing to maintain roleplay standards. How would you address this to protect the reputation of the Ambulance Service?'] },
+  ],
 }
 
 export default function ApplyPage() {
