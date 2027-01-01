@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import {
   changeMyPassword, confirmMyPassword, getMyProfile, getMyProfileMemberships,
-  getMyPrivacyRequests, getSession, listMyRecruitmentNotifications, submitPrivacyRequest, updateMyDisplayName,
+  getMyPrivacyRequests, getSession, listMyRecruitmentNotifications, submitPrivacyRequest,
   signIn, signOut, signUp,
 } from '../lib/supabase'
 import type { PrivacyRequest, MemberProfile, RecruitmentNotification } from '../lib/supabase'
@@ -45,7 +45,6 @@ export default function ProfilePage() {
   const [memberships, setMemberships] = useState<MembershipData | null>(null)
   const [requests, setRequests] = useState<PrivacyRequest[]>([])
   const [notifications, setNotifications] = useState<RecruitmentNotification[]>([])
-  const [displayName, setDisplayName] = useState('')
   const [requestType, setRequestType] = useState<'access' | 'erasure'>('access')
   const [details, setDetails] = useState('')
   const [busy, setBusy] = useState(false)
@@ -65,7 +64,6 @@ export default function ProfilePage() {
       const [member, history, memberData, alerts] = await Promise.all([getMyProfile(), getMyPrivacyRequests(), getMyProfileMemberships(), listMyRecruitmentNotifications()])
       if (!member) throw new Error('Please sign in to view your profile.')
       setProfile(member as ProfileRecord)
-      setDisplayName(member.display_name ?? '')
       setRequests(history)
       setMemberships(memberData as MembershipData)
       setNotifications(alerts)
@@ -97,12 +95,6 @@ export default function ProfilePage() {
     finally { setBusy(false) }
   }
 
-  async function saveProfile(event: FormEvent) {
-    event.preventDefault(); setBusy(true); setError(''); setNotice('')
-    try { await updateMyDisplayName(displayName); await load(); setNotice('Your profile has been updated.') }
-    catch (e) { setError(e instanceof Error ? e.message : 'Could not update your profile.') }
-    finally { setBusy(false) }
-  }
   async function revealEmail(event: FormEvent) {
     event.preventDefault(); setBusy(true); setError('')
     try {
@@ -143,15 +135,12 @@ export default function ProfilePage() {
       <div className="wyrp-button-row"><button type="button" className="wyrp-button wyrp-button--secondary" disabled={busy} onClick={() => void logout()}>Sign out</button></div>
       <section className="profile-section">
         <div className="profile-section__heading"><span className="profile-section__number">01</span><div><h2>Personal information</h2><p>How your identity appears across the community.</p></div></div>
-        <form onSubmit={saveProfile}>
-          <div className="wyrp-form-group"><label className="wyrp-label" htmlFor="display-name">Display name</label><input id="display-name" className="wyrp-input" required minLength={2} maxLength={60} value={displayName} onChange={e => setDisplayName(e.target.value)} /></div>
-          <Field label="First name" value={profile.first_name} />
-          <Field label="Last name" value={profile.last_name} />
-          <Field label="Member ID" value={profile.id} />
-          <Field label="Profile created" value={dateText(profile.created_at)} />
-          <Field label="Last online" value={lastOnlineText(profile.last_online)} />
-          <button className="wyrp-button" disabled={busy || displayName.trim().length < 2}>Save display name</button>
-        </form>
+        <Field label="Display name" value={profile.display_name} />
+        <Field label="First name" value={profile.first_name} />
+        <Field label="Last name" value={profile.last_name} />
+        <Field label="Member ID" value={profile.id} />
+        <Field label="Profile created" value={dateText(profile.created_at)} />
+        <Field label="Last online" value={lastOnlineText(profile.last_online)} />
       </section>
       <section className="profile-section">
         <div className="profile-section__heading"><span className="profile-section__number">02</span><div><h2>Account security</h2><p>Manage the credentials used to access your account.</p></div></div>
