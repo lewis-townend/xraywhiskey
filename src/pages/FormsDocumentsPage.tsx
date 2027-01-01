@@ -2,8 +2,8 @@ import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { ArrowLeft, BookOpen, FileText, Folder, FolderPlus, LockKeyhole, Plus, Save, Trash2, X } from 'lucide-react'
 import {
   deleteCommunityLibraryFolder, deleteCommunityLibraryItem, getMemberProfileOptions, getMyPermissions, listCommunityLibraryFolders,
-  listCommunityLibraryItems, listRanks, saveCommunityLibraryFolder, saveCommunityLibraryItem, submitCommunityLibraryForm,
-  type CommunityLibraryField, type CommunityLibraryFolder, type CommunityLibraryItem, type CommunityRank, type MemberProfileOptions,
+  listCommunityLibraryItems, listCommunityLibrarySubmissions, listRanks, saveCommunityLibraryFolder, saveCommunityLibraryItem, submitCommunityLibraryForm,
+  type CommunityLibraryField, type CommunityLibraryFolder, type CommunityLibraryItem, type CommunityLibrarySubmission, type CommunityRank, type MemberProfileOptions,
 } from '../lib/supabase'
 
 type Audience = { visibility: 'community' | 'restricted'; allowed_rank_ids: string[]; allowed_user_group_ids: string[]; allowed_training_group_ids: string[] }
@@ -46,6 +46,7 @@ export default function FormsDocumentsPage() {
   const [notice, setNotice] = useState('')
   const [folderId, setFolderId] = useState<string | null>(null)
   const [selected, setSelected] = useState<CommunityLibraryItem | null>(null)
+  const [responses, setResponses] = useState<CommunityLibrarySubmission[]>([])
   const [folderName, setFolderName] = useState('')
   const [folderAudience, setFolderAudience] = useState<Audience>(emptyAudience)
   const [folderEditor, setFolderEditor] = useState(false)
@@ -109,6 +110,7 @@ export default function FormsDocumentsPage() {
     try { await deleteCommunityLibraryFolder(folder.id); if (folderId === folder.id) setFolderId(null); await load(); setNotice('Folder deleted.') }
     catch (e) { setError(e instanceof Error ? e.message : 'Could not delete this folder.') } finally { setBusy(false) }
   }
+  async function openItem(item: CommunityLibraryItem) { setSelected(item); setAnswers({}); setError(''); setNotice(''); setResponses([]); if (canManage && item.item_type === 'form') { try { setResponses(await listCommunityLibrarySubmissions(item.id)) } catch (e) { setError(e instanceof Error ? e.message : 'Could not load form responses.') } } }
   async function submitForm(event: FormEvent) {
     event.preventDefault(); if (!selected) return
     setBusy(true); setError(''); setNotice('')
@@ -160,7 +162,7 @@ export default function FormsDocumentsPage() {
           </form>}
           {selected && <article className="space-y-4 border border-slate-300 bg-white p-5">
             <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-widest text-sky-800">{selected.item_type === 'form' ? 'Community form' : 'Published document'}</p><h3 className="mt-1 text-2xl font-bold">{selected.title}</h3><p className="mt-2 text-slate-600">{selected.description}</p></div><div className="flex gap-2">{canManage && <><button type="button" onClick={() => openEditItem(selected)} className="min-h-9 border border-slate-400 px-3 text-sm font-bold">Edit</button><button type="button" onClick={() => void removeItem(selected)} className="min-h-9 border border-red-300 px-3 text-sm font-bold text-red-700">Delete</button></>}<button type="button" onClick={() => setSelected(null)} className="min-h-9 border border-slate-400 px-3 text-sm font-bold">Close</button></div></div>
-            {selected.item_type === 'document' && selected.published_url ? <div className="overflow-hidden border border-slate-300"><iframe title={selected.title} src={selected.published_url + (selected.published_url.includes('?') ? '&' : '?') + 'embedded=true'} className="h-[75vh] min-h-[520px] w-full" loading="lazy" referrerPolicy="strict-origin-when-cross-origin"/><p className="border-t border-slate-200 p-3 text-sm"><a href={selected.published_url} target="_blank" rel="noreferrer" className="font-bold text-sky-800 underline">Open published document in a new tab</a></p></div> : selected.item_type === 'form' && <form onSubmit={submitForm} className="space-y-4">
+            {canManage && selected.item_type === 'form' && <section className="border-t border-slate-200 pt-4"><h4 className="font-bold">Responses ({responses.length})</h4>{responses.length ? <div className="mt-3 space-y-3">{responses.map(response => <details key={response.id} className="border border-slate-200 p-3"><summary className="cursor-pointer text-sm font-bold">Submitted {new Date(response.submitted_at).toLocaleString()} · {response.applicant_profile_id}</summary><dl className="mt-3 space-y-2">{selected.form_fields.map(field => <div key={field.id}><dt className="text-xs font-bold text-slate-600">{field.label}</dt><dd className="whitespace-pre-wrap text-sm">{response.answers[field.id] || '—'}</dd></div>)}</dl></details>)}</div> : <p className="mt-2 text-sm text-slate-500">No responses have been submitted yet.</p>}</section>}{selected.item_type === 'document' && selected.published_url ? <div className="overflow-hidden border border-slate-300"><iframe title={selected.title} src={selected.published_url + (selected.published_url.includes('?') ? '&' : '?') + 'embedded=true'} className="h-[75vh] min-h-[520px] w-full" loading="lazy" referrerPolicy="strict-origin-when-cross-origin"/><p className="border-t border-slate-200 p-3 text-sm"><a href={selected.published_url} target="_blank" rel="noreferrer" className="font-bold text-sky-800 underline">Open published document in a new tab</a></p></div> : selected.item_type === 'form' && <form onSubmit={submitForm} className="space-y-4">
               {selected.form_fields.map(field => <label key={field.id} className="block text-sm font-bold">{field.label}{field.required && <span className="text-red-700"> *</span>}{field.type === 'textarea' ? <textarea required={field.required} value={answers[field.id] ?? ''} onChange={e => setAnswers(current => ({...current,[field.id]:e.target.value}))} rows={4} className="mt-1 block w-full border border-slate-400 p-3 font-normal"/> : field.type === 'select' ? <select required={field.required} value={answers[field.id] ?? ''} onChange={e => setAnswers(current => ({...current,[field.id]:e.target.value}))} className="mt-1 block min-h-11 w-full border border-slate-400 bg-white px-3 font-normal"><option value="">Choose an answer</option>{(field.options ?? []).map(option => <option key={option} value={option}>{option}</option>)}</select> : <input required={field.required} value={answers[field.id] ?? ''} onChange={e => setAnswers(current => ({...current,[field.id]:e.target.value}))} className="mt-1 block min-h-11 w-full border border-slate-400 px-3 font-normal"/>}</label>)}
               <button disabled={busy} className="min-h-11 bg-sky-800 px-5 font-bold text-white">{busy ? 'Submitting…' : 'Submit form'}</button>
             </form>}
@@ -168,7 +170,7 @@ export default function FormsDocumentsPage() {
           {!itemEditor && !selected && <div className="grid gap-3 sm:grid-cols-2">{currentItems.map(item => <article key={item.id} className="flex min-h-40 flex-col border border-slate-200 bg-white p-4">
             <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-800">{item.item_type === 'form' ? <FileText size={16}/> : <BookOpen size={16}/>} {item.item_type}{item.visibility === 'restricted' && <LockKeyhole size={13}/>}</div>
             <h3 className="mt-3 text-lg font-bold">{item.title}</h3><p className="mt-1 line-clamp-3 flex-1 text-sm text-slate-600">{item.description || (item.item_type === 'form' ? 'Open this form to provide your response.' : 'Open the published document viewer.')}</p>
-            <button type="button" onClick={() => { setSelected(item); setAnswers({}); setError(''); setNotice('') }} className="mt-4 min-h-10 self-start border border-sky-800 px-3 text-sm font-bold text-sky-900 hover:bg-sky-50">{item.item_type === 'form' ? 'Open form' : 'Read document'} →</button>
+            <button type="button" onClick={() => void openItem(item)} className="mt-4 min-h-10 self-start border border-sky-800 px-3 text-sm font-bold text-sky-900 hover:bg-sky-50">{item.item_type === 'form' ? 'Open form' : 'Read document'} →</button>
           </article>)}</div>}
           {!currentItems.length && !itemEditor && !selected && <div className="border border-dashed border-slate-300 bg-white p-8 text-center"><Folder size={28} className="mx-auto text-slate-400"/><h3 className="mt-3 font-bold">Nothing here yet</h3><p className="mt-1 text-sm text-slate-600">There are no resources in this folder that your account can access.</p></div>}
         </section>
