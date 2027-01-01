@@ -68,7 +68,7 @@ export function SiteHeader() {
     : [['My submitted forms','/my-forms'],['Forms & Documents','/forms-documents']]
   const staffLinks = [
     ...(has('hr.view','members.read','members.update') ? [['Members','/hr/members']] : []),
-    ...(canSeeHornbill ? [['Hornbill overview','/hornbill'],['Services','/hornbill?tab=services'],['Divisions','/hornbill?tab=divisions'],['User groups','/hornbill?tab=user_groups'],['Training groups','/hornbill?tab=training_groups']] : []),
+    ...(canSeeHornbill ? [['Hornbill dashboard','/hornbill']] : []),
     ...(canManageAccess ? [['Permissions','/hornbill/permissions']] : []),
     ...(has('forms_documents.manage') ? [['Manage forms & documents','/forms-documents']] : []),
   ]
