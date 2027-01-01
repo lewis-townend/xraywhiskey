@@ -40,8 +40,18 @@ export default function HrMembersPage() {
 
   const visible = useMemo(() => {
     const term = query.trim().toLocaleLowerCase()
-    if (!term) return members
-    return members.filter(member => [member.first_name, member.last_name, member.display_name, member.ranks?.name, member.services?.name, member.divisions?.name].some(value => value?.toLocaleLowerCase().includes(term)))
+    const filtered = term
+      ? members.filter(member => [member.first_name, member.last_name, member.display_name, member.ranks?.name, member.services?.name, member.divisions?.name].some(value => value?.toLocaleLowerCase().includes(term)))
+      : members
+    // Rank sort_id is ordered from the most senior rank (lowest value) down.
+    return [...filtered].sort((a, b) => {
+      const rankA = a.ranks?.sort_id ?? Number.POSITIVE_INFINITY
+      const rankB = b.ranks?.sort_id ?? Number.POSITIVE_INFINITY
+      if (rankA !== rankB) return rankA - rankB
+      const nameA = [a.first_name, a.last_name].filter(Boolean).join(' ') || a.display_name || ''
+      const nameB = [b.first_name, b.last_name].filter(Boolean).join(' ') || b.display_name || ''
+      return nameA.localeCompare(nameB)
+    })
   }, [members, query])
 
   async function openEditor(memberId: string) {
