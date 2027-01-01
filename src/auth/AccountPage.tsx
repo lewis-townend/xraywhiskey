@@ -27,11 +27,11 @@ export default function AccountPage() {
  }
  async function logout(){await signOut();setProfile(null);setMessage('You have been signed out.')}
  return <div className="wyrp-page page-enter"><main id="main-content" className="wyrp-main">
-  <nav className="wyrp-breadcrumb"><a href="/">Home</a> / Member account</nav>
-  <p className="wyrp-caption">WEST YORKSHIRE ROLEPLAY</p><h1>Member account</h1>
+  <nav className="wyrp-breadcrumb"><a href="/">Home</a> / Community account</nav>
+  <p className="wyrp-caption">WEST YORKSHIRE ROLEPLAY</p><h1>Community account</h1>
   <div className="account-box">
-   {profile?<><h2>Welcome, {profile.display_name}.</h2><p>You are signed in. Your community access will appear here as ranks and permissions are enabled.</p><div className="wyrp-section"><p><strong>Current rank</strong><br/>{profile.ranks?.name??'Pending setup'}</p></div><div className="wyrp-button-row"><a className="wyrp-button" href="/members">Member dashboard</a><a className="wyrp-button wyrp-button--secondary" href="/profile">View your profile</a></div><button className="wyrp-button wyrp-button--secondary" onClick={logout}>Sign out</button></>
-   :<><h2>{mode==='login'?'Sign in':'Create your account'}</h2><p>{mode==='login'?'Sign in to access your community account.':'Register for your West Yorkshire Roleplay account.'}</p>
+   {profile?<><h2>Welcome, {profile.display_name}.</h2><p>You are signed in. Your account starts as a Non Member. You become a community member only after your application is accepted and membership is assigned.</p><div className="wyrp-section"><p><strong>Current rank</strong><br/>{profile.ranks?.name??'Pending setup'}</p></div><div className="wyrp-button-row"><a className="wyrp-button" href="/members">Member dashboard</a><a className="wyrp-button wyrp-button--secondary" href="/profile">View your profile</a></div><button className="wyrp-button wyrp-button--secondary" onClick={logout}>Sign out</button></>
+   :<><h2>{mode==='login'?'Sign in':'Create your account'}</h2><p>{mode==='login'?'Sign in to access your community account.':'Create your West Yorkshire Roleplay community account.'}</p>
     <div className="wyrp-button-row"><button type="button" className={mode==='login'?'wyrp-button':'wyrp-button wyrp-button--secondary'} onClick={()=>{setMode('login');setError('');setMessage('')}}>Sign in</button><button type="button" className={mode==='signup'?'wyrp-button':'wyrp-button wyrp-button--secondary'} onClick={()=>{setMode('signup');setError('');setMessage('')}}>Sign up</button></div>
     <form onSubmit={submit}>
      {mode==='signup'&&<div className="wyrp-form-group"><label className="wyrp-label" htmlFor="display-name">Display name</label><input className="wyrp-input" id="display-name" required minLength={2} maxLength={60} value={displayName} onChange={e=>setDisplayName(e.target.value)} autoComplete="name"/></div>}
