@@ -21,7 +21,7 @@ export default function DesktopPage({ initialApp }: { initialApp?: AppId }) {
   function minimize(id:AppId){setWindows(current=>current.map(w=>w.id===id?{...w,minimized:true}:w))}
   function toggleMax(id:AppId){setWindows(current=>current.map(w=>w.id===id?{...w,maximized:!w.maximized}:w))}
   const active=windows.filter(w=>!w.minimized)[windows.filter(w=>!w.minimized).length-1]
-  return <div className="wy-desktop" onClick={()=>{if(startOpen)setStartOpen(false)}}>
+  return <div className="wy-laptop-stage"><div className="wy-laptop"><div className="wy-laptop-screen"><div className="wy-desktop" onClick={()=>{if(startOpen)setStartOpen(false)}}>
     <div className="wy-desktop-wallpaper" aria-hidden="true"><div className="wy-wallpaper-glow"/><div className="wy-wallpaper-ribbon"/></div>
     <div className="wy-desktop-shortcuts" aria-label="Desktop apps">
       <button className={selected==='xw365'?'wy-desktop-shortcut is-selected':'wy-desktop-shortcut'} onClick={e=>{e.stopPropagation();setSelected('xw365')}} onDoubleClick={e=>{e.stopPropagation();launch('xw365')}}><span className="wy-shortcut-icon wy-shortcut-mail"><Mail/></span><span>XW365 Mail</span></button>
