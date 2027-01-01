@@ -104,7 +104,7 @@ export async function signOut() {
 export async function getMyProfile() {
   const session = getSession()
   if (!session?.access_token) return null
-  const rows = await restRequest('profiles?select=id,display_name,internal_email,force_number,warrant_number,rank_id,created_at,first_name,last_name,roblox_id,discord_id,service_id,division_id,last_online,civ_score,ranks(name,sort_id,description),services(name,abbreviation),divisions(name,abbreviation)&id=eq.' + session.user.id)
+  const rows = await restRequest('profiles?select=id,display_name,internal_email,force_number,warrant_number,rank_id,created_at,first_name,last_name,roblox_id,discord_id,service_id,division_id,last_online,civ_score,ranks(name,abbreviation,sort_id,description),services(name,abbreviation),divisions(name,abbreviation)&id=eq.' + session.user.id)
   return rows[0] ?? null
 }
 
@@ -208,7 +208,7 @@ export async function listRanks(): Promise<CommunityRank[]> {
 }
 
 export async function listMembers(): Promise<CommunityMember[]> {
-  return restRequest('profiles?select=id,display_name,rank_id,roblox_id,created_at,ranks(name,sort_id),services(name),divisions(name)&order=display_name.asc')
+  return restRequest('profiles?select=id,display_name,rank_id,roblox_id,created_at,ranks(name,abbreviation,sort_id),services(name),divisions(name)&order=display_name.asc')
 }
 
 
