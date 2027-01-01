@@ -2,9 +2,9 @@ import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import {
   changeMyPassword, confirmMyPassword, getMyProfile, getMyProfileMemberships,
-  getMyPrivacyRequests, getSession, submitPrivacyRequest, updateMyDisplayName,
+  getMyPrivacyRequests, getSession, listMyRecruitmentNotifications, submitPrivacyRequest, updateMyDisplayName,
 } from '../lib/supabase'
-import type { PrivacyRequest, MemberProfile } from '../lib/supabase'
+import type { PrivacyRequest, MemberProfile, RecruitmentNotification } from '../lib/supabase'
 import BackToTop from '../components/BackToTop'
 import { SiteFooter } from '../components/SiteChrome'
 
@@ -23,6 +23,7 @@ export default function ProfilePage() {
   const [profile, setProfile] = useState<ProfileRecord | null>(null)
   const [memberships, setMemberships] = useState<MembershipData | null>(null)
   const [requests, setRequests] = useState<PrivacyRequest[]>([])
+  const [notifications, setNotifications] = useState<RecruitmentNotification[]>([])
   const [displayName, setDisplayName] = useState('')
   const [requestType, setRequestType] = useState<'access' | 'erasure'>('access')
   const [details, setDetails] = useState('')
@@ -40,12 +41,13 @@ export default function ProfilePage() {
   async function load() {
     setLoading(true); setError('')
     try {
-      const [member, history, memberData] = await Promise.all([getMyProfile(), getMyPrivacyRequests(), getMyProfileMemberships()])
+      const [member, history, memberData, alerts] = await Promise.all([getMyProfile(), getMyPrivacyRequests(), getMyProfileMemberships(), listMyRecruitmentNotifications()])
       if (!member) throw new Error('Please sign in to view your profile.')
       setProfile(member as ProfileRecord)
       setDisplayName(member.display_name ?? '')
       setRequests(history)
       setMemberships(memberData as MembershipData)
+      setNotifications(alerts)
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not load your profile.')
     } finally { setLoading(false) }
@@ -147,6 +149,10 @@ export default function ProfilePage() {
           <Field label="Interview location" value={application.interview_location} /><Field label="Interview details" value={application.interview_details} />
           <h3>Your submitted answers</h3><pre className="wyrp-code">{JSON.stringify(application.application_data ?? {}, null, 2)}</pre>
         </details>) : <p>No recruitment applications found.</p>}
+      </section>
+      <section className="profile-section">
+        <h2>Account notifications</h2>
+        {notifications.length ? <div className="wyrp-table-wrap"><table className="wyrp-table"><thead><tr><th>Notification</th><th>Received</th><th>Read</th></tr></thead><tbody>{notifications.map(item => <tr key={item.id}><td><strong>{item.title}</strong><p>{item.message}</p></td><td>{dateText(item.created_at)}</td><td>{item.read_at ? 'Read' : 'Unread'}</td></tr>)}</tbody></table></div> : <p>No recruitment notifications have been recorded.</p>}
       </section>
       <section className="profile-section">
         <h2>Your data and privacy</h2>
