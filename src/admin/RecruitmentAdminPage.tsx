@@ -69,7 +69,7 @@ export default function RecruitmentAdminPage() {
     if (item.stage === 'hr_review' && canHr) return 2
     if (item.stage === 'assessment' && canHr) return 3
     if (item.stage === 'interview' && canHr) return 4
-    if (item.stage === 'submitted' || item.stage === 'cot_review' || item.stage === 'hr_review' || item.stage === 'interview') return 4
+    if (item.stage === 'submitted' || item.stage === 'cot_review' || item.stage === 'hr_review' || item.stage === 'assessment' || item.stage === 'interview') return 4
     return 5
   }
   const filteredApplications = applications.filter(item => {
@@ -268,7 +268,7 @@ export default function RecruitmentAdminPage() {
                 <section className="border border-slate-300 bg-white p-5">
                   <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-xs font-bold text-slate-600">APPLICATION</p><h3>{selected.applicant_name}</h3><p className="text-sm text-slate-600">Submitted {dateLabel(selected.created_at)}</p></div><span className="border border-slate-400 px-3 py-1 text-sm font-bold">{stageLabels[selected.stage]}</span></div>
                   <h4 className="mt-5 font-bold">Application details</h4>
-                  <dl className="mt-2 grid gap-3 sm:grid-cols-2">{Object.entries(selected.application_data ?? {}).map(([key,value]) => <div key={key} className="border-b border-slate-200 pb-2"><dt className="text-xs font-bold uppercase tracking-wide text-slate-500">{key.replace(/_/g,' ')}</dt><dd className="mt-1 whitespace-pre-wrap text-sm">{typeof value === 'string' ? value : JSON.stringify(value)}</dd></div>)}</dl>
+                  <dl className="mt-2 grid gap-3 sm:grid-cols-2">{Object.entries(selected.application_data ?? {}).map(([key,value]) => <div key={key} className="border-b border-slate-200 pb-2"><dt className="text-xs font-bold uppercase tracking-wide text-slate-500">{key.replace(/_/g,' ')}</dt><dd className="mt-1 whitespace-pre-wrap text-sm">{key === 'assessment_answers' && value && typeof value === 'object' ? <div className="space-y-3">{Object.entries(value as Record<string, unknown>).map(([question, answer]) => <div key={question}><p className="text-xs font-bold uppercase tracking-wide text-slate-500">{question.replace(/_/g, ' ')}</p><p className="mt-1 whitespace-pre-wrap text-sm">{String(answer)}</p></div>)}</div> : typeof value === 'string' ? value : JSON.stringify(value)}</dd></div>)}</dl>
                   {(selected.stage === 'submitted' || selected.stage === 'cot_review' || selected.stage === 'hr_review' || selected.stage === 'interview') && <div className="mt-6 border-t border-slate-200 pt-4">
                     <label className="block text-sm font-bold">Update for the applicant (optional)<textarea rows={2} maxLength={1000} value={transitionNote} onChange={e => setTransitionNote(e.target.value)} className="mt-2 w-full border border-slate-300 p-3 text-sm" disabled={busy}/></label>
                     {selected.stage === 'interview' && canHr && <label className="mt-3 block text-sm font-bold">Private reviewer note (HR/COT only, optional)<textarea rows={3} maxLength={5000} value={reviewerDecisionNote} onChange={e => setReviewerDecisionNote(e.target.value)} className="mt-2 w-full border border-slate-300 p-3 text-sm" disabled={busy}/></label>}
@@ -281,7 +281,7 @@ export default function RecruitmentAdminPage() {
                     </div>
                   </div>}
                 </section>
-                {(selected.stage === 'hr_review' || selected.stage === 'interview') && canHr && <section className="border border-slate-300 bg-white p-5">
+                {selected.stage === 'interview' && canHr && <section className="border border-slate-300 bg-white p-5">
                   <h3>Interview scheduling</h3>
                   <p className="mt-1 text-sm text-slate-600">Set or update the interview details. The applicant can see these details on their application page.</p>
                   <div className="mt-4 grid gap-4 sm:grid-cols-2">
