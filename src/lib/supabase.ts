@@ -687,14 +687,14 @@ export type CommunityLibraryField = { id: string; label: string; type: 'text' | 
 export type CommunityLibraryItem = {
   id: string; folder_id: string | null; item_type: 'form' | 'document'; title: string; description: string;
   visibility: 'community' | 'restricted'; allowed_rank_ids: string[]; allowed_user_group_ids: string[];
-  allowed_training_group_ids: string[]; response_viewer_user_group_ids: string[]; form_fields: CommunityLibraryField[]; published_url: string | null;
+  allowed_training_group_ids: string[]; response_viewer_user_group_ids: string[]; responsible_user_group_ids: string[]; form_fields: CommunityLibraryField[]; published_url: string | null;
   is_published: boolean; created_at: string; updated_at: string;
 }
 export async function listCommunityLibraryFolders(): Promise<CommunityLibraryFolder[]> {
   return restRequest('community_library_folders?select=id,name,parent_id,visibility,allowed_rank_ids,allowed_user_group_ids,allowed_training_group_ids&order=name.asc')
 }
 export async function listCommunityLibraryItems(): Promise<CommunityLibraryItem[]> {
-  return restRequest('community_library_items?select=id,folder_id,item_type,title,description,visibility,allowed_rank_ids,allowed_user_group_ids,allowed_training_group_ids,response_viewer_user_group_ids,form_fields,published_url,is_published,created_at,updated_at&is_published=eq.true&order=created_at.desc')
+  return restRequest('community_library_items?select=id,folder_id,item_type,title,description,visibility,allowed_rank_ids,allowed_user_group_ids,allowed_training_group_ids,response_viewer_user_group_ids,responsible_user_group_ids,form_fields,published_url,is_published,created_at,updated_at&is_published=eq.true&order=created_at.desc')
 }
 export async function saveCommunityLibraryFolder(folder: Partial<CommunityLibraryFolder> & { name: string }): Promise<void> {
   const payload = { name: folder.name.trim(), parent_id: folder.parent_id ?? null, visibility: folder.visibility ?? 'community',
@@ -707,7 +707,7 @@ export async function saveCommunityLibraryFolder(folder: Partial<CommunityLibrar
 export async function saveCommunityLibraryItem(item: Partial<CommunityLibraryItem> & { item_type: 'form' | 'document'; title: string }): Promise<void> {
   const payload = { folder_id: item.folder_id ?? null, item_type: item.item_type, title: item.title.trim(), description: item.description?.trim() ?? '',
     visibility: item.visibility ?? 'community', allowed_rank_ids: item.allowed_rank_ids ?? [],
-    allowed_user_group_ids: item.allowed_user_group_ids ?? [], allowed_training_group_ids: item.allowed_training_group_ids ?? [], response_viewer_user_group_ids: item.response_viewer_user_group_ids ?? [],
+    allowed_user_group_ids: item.allowed_user_group_ids ?? [], allowed_training_group_ids: item.allowed_training_group_ids ?? [], response_viewer_user_group_ids: item.response_viewer_user_group_ids ?? [], responsible_user_group_ids: item.responsible_user_group_ids ?? [],
     form_fields: item.item_type === 'form' ? item.form_fields ?? [] : [], published_url: item.item_type === 'document' ? item.published_url : null,
     is_published: item.is_published ?? true, created_by: getSession()?.user.id }
   await restRequest(item.id ? 'community_library_items?id=eq.' + item.id : 'community_library_items', {
@@ -739,3 +739,7 @@ export async function listMyCommunityUserGroupIds(): Promise<string[]> {
   const rows = await restRequest<Array<{ user_group_id: string }>>('profile_user_groups?select=user_group_id&profile_id=eq.' + userId)
   return rows.map(row => row.user_group_id)
 }
+
+export type OutstandingCommunityForm = { item_id: string; title: string; description: string; assigned_profile_id: string | null; assigned_name: string | null; is_assigned_to_me: boolean }
+export async function listMyOutstandingCommunityForms(): Promise<OutstandingCommunityForm[]> { return restRequest('rpc/list_my_outstanding_forms', { method: 'POST', body: '{}' }) }
+export async function claimCommunityLibraryForm(itemId: string): Promise<void> { await restRequest('rpc/claim_community_library_form', { method: 'POST', body: JSON.stringify({ target_item_id: itemId }) }) }
