@@ -14,6 +14,9 @@ export default function XW365Page() {
   const [contacts, setContacts] = useState<XW365Contact[]>([])
   const [recipientQuery, setRecipientQuery] = useState('')
   const [recipient, setRecipient] = useState<XW365Contact | null>(null)
+  const [ccQuery, setCcQuery] = useState('')
+  const [ccContacts, setCcContacts] = useState<XW365Contact[]>([])
+  const [ccRecipients, setCcRecipients] = useState<XW365Contact[]>([])
   const [subject, setSubject] = useState('')
   const [body, setBody] = useState('')
   const [composing, setComposing] = useState(false)
@@ -79,14 +82,21 @@ export default function XW365Page() {
     catch (e) { setError(e instanceof Error ? e.message : 'Could not search the XW365 directory.') }
     finally { setBusy(false) }
   }
+  async function searchCcRecipients() {
+    setBusy(true); setError('')
+    try { setCcContacts(await searchXW365Directory(ccQuery.trim())) }
+    catch (e) { setError(e instanceof Error ? e.message : 'Could not search the XW365 directory.') }
+    finally { setBusy(false) }
+  }
   async function submitMessage(event: FormEvent) {
     event.preventDefault()
     if (!recipient) { setError('Choose a recipient from the XW365 directory.'); return }
+    if (ccRecipients.some(contact => contact.profile_id === recipient.profile_id)) { setError('The To recipient cannot also be copied.'); return }
     setBusy(true); setError(''); setNotice('')
     try {
-      await sendXW365Message(recipient.profile_id, subject, body)
+      await sendXW365Message(recipient.profile_id, ccRecipients.map(contact => contact.profile_id), subject, body)
       setNotice('Your message has been sent within XW365.')
-      setRecipient(null); setRecipientQuery(''); setContacts([]); setSubject(''); setBody(''); setComposing(false)
+      setRecipient(null); setRecipientQuery(''); setContacts([]); setCcQuery(''); setCcContacts([]); setCcRecipients([]); setSubject(''); setBody(''); setComposing(false)
       await changeMailbox('sent')
     } catch (e) { setError(e instanceof Error ? e.message : 'Could not send your message.') }
     finally { setBusy(false) }
@@ -116,7 +126,7 @@ export default function XW365Page() {
         </div>
       </header>
       <div className="xw365-toolbar">
-        <button type="button" className="xw365-compose-button" onClick={() => { setComposing(true); setSelected(null); setError(''); setNotice(''); setRecipient(null); setContacts([]) }}><span aria-hidden="true">✎</span> New message</button>
+        <button type="button" className="xw365-compose-button" onClick={() => { setComposing(true); setSelected(null); setError(''); setNotice(''); setRecipient(null); setContacts([]); setCcQuery(''); setCcContacts([]); setCcRecipients([]) }}><span aria-hidden="true">✎</span> New message</button>
         <div className="xw365-toolbar-address"><span>Signed in as</span><strong>{myAddress || 'Loading address…'}</strong></div>
       </div>
       {error && <p className="wyrp-alert" role="alert">{error}</p>}{notice && <p className="wyrp-alert wyrp-alert--success" role="status">{notice}</p>}
@@ -138,6 +148,10 @@ export default function XW365Page() {
               <div className="xw365-compose-field"><label htmlFor="xw365-recipient">To</label><div className="xw365-recipient-search"><input id="xw365-recipient" value={recipientQuery} onChange={e => setRecipientQuery(e.target.value)} placeholder="Search name or internal email"/><button type="button" disabled={busy} onClick={() => void searchRecipients()}>Find</button></div>
                 {recipient && <div className="xw365-recipient-chip"><span>{recipient.display_name} · {recipient.internal_email}</span><button type="button" onClick={() => setRecipient(null)}>Change</button></div>}
                 {contacts.length > 0 && !recipient && <ul className="xw365-contact-results">{contacts.map(contact => <li key={contact.profile_id}><button type="button" onClick={() => { setRecipient(contact); setContacts([]) }}><strong>{contact.display_name}</strong><span>{contact.internal_email}</span></button></li>)}</ul>}
+              </div>
+              <div className="xw365-compose-field"><label htmlFor="xw365-cc">Cc</label><div className="xw365-recipient-search"><input id="xw365-cc" value={ccQuery} onChange={e => setCcQuery(e.target.value)} placeholder="Search people to copy"/><button type="button" disabled={busy} onClick={() => void searchCcRecipients()}>Add</button></div>
+                {ccRecipients.length > 0 && <div className="xw365-recipient-chip xw365-cc-chips">{ccRecipients.map(contact => <span key={contact.profile_id}>{contact.display_name} · {contact.internal_email} <button type="button" aria-label={'Remove '+contact.display_name+' from Cc'} onClick={() => setCcRecipients(current => current.filter(item => item.profile_id !== contact.profile_id))}>×</button></span>)}</div>}
+                {ccContacts.length > 0 && <ul className="xw365-contact-results">{ccContacts.filter(contact => contact.profile_id !== recipient?.profile_id && !ccRecipients.some(item => item.profile_id === contact.profile_id)).map(contact => <li key={contact.profile_id}><button type="button" onClick={() => { setCcRecipients(current => [...current, contact]); setCcContacts([]); setCcQuery('') }}><strong>{contact.display_name}</strong><span>{contact.internal_email}</span></button></li>)}</ul>}
               </div>
               <div className="xw365-compose-field"><label htmlFor="xw365-subject">Subject</label><input id="xw365-subject" required maxLength={180} value={subject} onChange={e => setSubject(e.target.value)} placeholder="Add a subject"/></div>
               <div className="xw365-compose-field xw365-compose-body"><label htmlFor="xw365-body">Message</label><textarea id="xw365-body" required maxLength={20000} rows={12} value={body} onChange={e => setBody(e.target.value)} placeholder="Write your message…"/></div>
