@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { ArrowLeft, ClipboardList, History, LogOut, MessageSquare, RefreshCw, Search, Send, Shield } from 'lucide-react'
 import {
-  addRecruitmentApplicationComment, decideRecruitmentApplication, getMyPermissions, getSession, listRecruitmentApplications,
+  addRecruitmentApplicationComment, decideRecruitmentApplication, deleteRecruitmentApplication, getMyPermissions, getSession, listRecruitmentApplications,
   listRecruitmentApplicationComments, listRecruitmentApplicationHistory, listMyRecruitmentNotifications,
   markRecruitmentNotificationRead, moveRecruitmentApplication,
   scheduleRecruitmentInterview,
@@ -80,6 +80,7 @@ export default function RecruitmentAdminPage() {
   const canCot = permissions.includes('cot.reviewer') || permissions.includes('web.dev') || permissions.includes('super.admin')
   const canHr = permissions.includes('hr.reviewer') || permissions.includes('web.dev') || permissions.includes('super.admin')
   const canAccess = canCot || canHr
+  const canDelete = canAccess
   const queueLabel = (item: RecruitmentApplication) => {
     if (item.stage === 'submitted') return canCot ? 'Action needed · COT' : 'Awaiting COT review'
     if (item.stage === 'cot_review') return canCot ? 'In COT review' : 'Awaiting COT review'
@@ -226,6 +227,21 @@ export default function RecruitmentAdminPage() {
     finally { setBusy(false) }
   }
 
+  async function removeSelectedApplication() {
+    if (!selected || !canDelete || busy) return
+    const applicant = selected.applicant_name || 'this applicant'
+    if (!window.confirm('Permanently delete the application from ' + applicant + '? This also removes its comments, history and notifications. This cannot be undone.')) return
+    setBusy(true); setError(''); setNotice('')
+    try {
+      await deleteRecruitmentApplication(selected.id)
+      setApplications(current => current.filter(item => item.id !== selected.id))
+      setSelectedId('')
+      setComments([]); setHistory([])
+      setNotice('Application permanently deleted.')
+    } catch (e) { setError(e instanceof Error ? e.message : 'Could not delete application.') }
+    finally { setBusy(false) }
+  }
+
   async function sendComment(event: FormEvent) {
     event.preventDefault()
     if (!selected || !comment.trim()) return
@@ -300,7 +316,7 @@ export default function RecruitmentAdminPage() {
             <div className="min-w-0 space-y-6">
               {selected ? <>
                 <section className="border border-slate-300 bg-white p-5">
-                  <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-xs font-bold text-slate-600">APPLICATION</p><h3>{selected.applicant_name}</h3><p className="text-sm text-slate-600">Submitted {dateLabel(selected.created_at)}</p></div><span className="border border-slate-400 px-3 py-1 text-sm font-bold">{stageLabels[selected.stage]}</span></div>
+                  <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-xs font-bold text-slate-600">APPLICATION</p><h3>{selected.applicant_name}</h3><p className="text-sm text-slate-600">Submitted {dateLabel(selected.created_at)}</p></div><div className="flex flex-wrap items-center gap-2"><span className="border border-slate-400 px-3 py-1 text-sm font-bold">{stageLabels[selected.stage]}</span>{canDelete && <button type="button" disabled={busy} onClick={() => void removeSelectedApplication()} className="wyrp-button wyrp-button--secondary border-red-300 text-red-800 hover:bg-red-50">Delete application</button>}</div></div>
                   <h4 className="mt-5 font-bold">Application details</h4>
                   <dl className="mt-2 grid gap-3 sm:grid-cols-2">{selectedDetailEntries.map(([key,value]) => <div key={key} className="min-w-0 border-b border-slate-200 pb-3"><dt className="text-xs font-bold uppercase tracking-wide text-slate-500">{detailLabel(key)}</dt><dd className="mt-1 whitespace-pre-wrap break-words text-sm leading-6">{typeof value === 'boolean' ? (value ? 'Yes' : 'No') : typeof value === 'string' ? value : value == null ? 'Not provided' : JSON.stringify(value)}</dd></div>)}</dl>
                   {(selected.stage === 'assessment' || Boolean(selectedAssessmentAnswers)) && <section className="mt-6 border border-slate-300 bg-slate-50 p-4 sm:p-5" aria-labelledby="assessment-review-heading">
