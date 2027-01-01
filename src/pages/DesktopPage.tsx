@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { AppWindow, ChevronUp, Folder, Mail, Monitor, Power, Search, Settings, Wifi, Volume2 } from 'lucide-react'
+import { AppWindow, Folder, Mail, Power, Search, Settings, Wifi, Volume2 } from 'lucide-react'
 import XW365Page from './XW365Page'
 
 type AppId = 'xw365' | 'files' | 'settings'
@@ -20,7 +20,7 @@ export default function DesktopPage({ initialApp }: { initialApp?: AppId }) {
   function close(id:AppId){setWindows(current=>current.filter(w=>w.id!==id))}
   function minimize(id:AppId){setWindows(current=>current.map(w=>w.id===id?{...w,minimized:true}:w))}
   function toggleMax(id:AppId){setWindows(current=>current.map(w=>w.id===id?{...w,maximized:!w.maximized}:w))}
-  const active=windows.filter(w=>!w.minimized).at(-1)
+  const active=windows.filter(w=>!w.minimized)[windows.filter(w=>!w.minimized).length-1]
   return <div className="wy-desktop" onClick={()=>{if(startOpen)setStartOpen(false)}}>
     <div className="wy-desktop-wallpaper" aria-hidden="true"><div className="wy-wallpaper-glow"/><div className="wy-wallpaper-ribbon"/></div>
     <div className="wy-desktop-shortcuts" aria-label="Desktop apps">
