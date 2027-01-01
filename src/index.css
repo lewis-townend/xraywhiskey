@@ -993,3 +993,14 @@ a:has(> svg) > svg {
 .xw365-account-menu p span{font-size:13px;color:#64748b}
 .xw365-account-menu button,.xw365-account-menu a{display:flex;align-items:center;gap:8px;text-align:left;font-size:14px;font-weight:600;color:#1d4ed8}
 @media(max-width:640px){.xw365-login-card{margin:24px 0;padding:24px}}
+
+/* XW365 uses a clean productivity-mail visual language. */
+.xw365-page .profile-hero{margin-bottom:20px;padding:24px 28px;background:#f3f6fb;border:1px solid #e0e6ef;border-left:5px solid #1763b5}
+.xw365-page .profile-hero h1{font-size:clamp(32px,3vw,42px);color:#172b4d}
+.xw365-page .wyrp-panel{border:1px solid #d8dee8;border-top:3px solid #1763b5;box-shadow:0 2px 8px rgba(20,40,70,.04)}
+.xw365-page .wyrp-button{background:#1763b5;border-color:#1763b5}
+.xw365-page .wyrp-button:hover{background:#104b8b}
+.xw365-page .wyrp-button--secondary{background:#fff;color:#174b82;border-color:#c8d3e1}
+.xw365-page .wyrp-button--secondary:hover{background:#edf4fc}
+.xw365-page .xw365-account-menu{border-radius:4px}
+.xw365-page .xw365-login-card{border-top:4px solid #1763b5}
