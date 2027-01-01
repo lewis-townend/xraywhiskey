@@ -56,10 +56,10 @@ async function getValidSession(): Promise<AuthSession> {
   return session
 }
 
-async function authRequest(path: string, body?: unknown, token?: string) {
+async function authRequest(path: string, body?: unknown, token?: string, method = 'POST') {
   const { url, key } = config()
   const response = await fetch(`${url}/auth/v1/${path}`, {
-    method: 'POST',
+    method,
     headers: {
       'Content-Type': 'application/json',
       apikey: key,
@@ -104,8 +104,42 @@ export async function signOut() {
 export async function getMyProfile() {
   const session = getSession()
   if (!session?.access_token) return null
-  const rows = await restRequest(`profiles?select=id,display_name,email,rank_id,ranks(name,sort_id)&id=eq.${session.user.id}`)
+  const rows = await restRequest('profiles?select=*,ranks(name,sort_id,description),services(name,abbreviation),divisions(name,abbreviation)&id=eq.' + session.user.id)
   return rows[0] ?? null
+}
+
+export async function getMyAccountEmail(): Promise<string> {
+  const session = await getValidSession()
+  const { url, key } = config()
+  const response = await fetch(url + '/auth/v1/user', { headers: { apikey: key, Authorization: 'Bearer ' + session.access_token } })
+  const data = await response.json().catch(() => ({}))
+  if (!response.ok) throw new Error('Account details could not be verified. Please sign in again.')
+  return String(data.email ?? session.user.email ?? '')
+}
+
+export async function confirmMyPassword(password: string): Promise<string> {
+  const email = await getMyAccountEmail()
+  if (!email) throw new Error('Your account email is unavailable. Please sign in again.')
+  await signIn(email, password)
+  return email
+}
+
+export async function changeMyPassword(currentPassword: string, newPassword: string) {
+  const email = await confirmMyPassword(currentPassword)
+  const session = await getValidSession()
+  await authRequest('user', { password: newPassword }, session.access_token, 'PUT')
+  return email
+}
+
+export async function getMyProfileMemberships() {
+  const session = await getValidSession()
+  const [userGroups, trainingGroups, permissions, applications] = await Promise.all([
+    restRequest('profile_user_groups?select=user_groups(id,name,abbreviation)&profile_id=eq.' + session.user.id),
+    restRequest('profile_training_groups?select=training_groups(id,name,abbreviation)&profile_id=eq.' + session.user.id),
+    getMyPermissions(),
+    restRequest('recruitment_applications?select=id,stage,created_at,updated_at,closed_at,interview_at,interview_location,interview_details,application_data&applicant_profile_id=eq.' + session.user.id + '&order=created_at.desc'),
+  ])
+  return { userGroups, trainingGroups, permissions, applications }
 }
 
 
