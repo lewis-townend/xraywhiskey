@@ -1168,3 +1168,12 @@ a:has(> svg) > svg {
 .hornbill-masthead__description { max-width:620px; margin:0!important; color:#d1e0e8!important; font-size:15px!important; line-height:1.55!important; }
 .hornbill-masthead__actions { display:flex; flex-wrap:wrap; gap:10px; }
 @media(max-width:640px){.hornbill-masthead__inner{min-height:0;padding:32px 0}.hornbill-masthead__actions{width:100%}}
+
+
+/* XW365 unread mail treatment */
+.xw365-message-row.is-unread { background:#f7fbff; }
+.xw365-message-row.is-unread .xw365-message-row-top strong,
+.xw365-message-row.is-unread .xw365-message-subject { color:#102a43; font-weight:750; }
+.xw365-message-row.is-unread .xw365-message-preview { color:#40566d; }
+.xw365-unread-dot { top:17px; right:10px; width:8px; height:8px; box-shadow:0 0 0 2px #e6f2fc; }
+.xw365-unread-label { justify-self:start; padding:2px 6px; border-radius:3px; background:#e5f1fc; color:#075a9e; font-size:9px; font-weight:800; letter-spacing:.06em; }
