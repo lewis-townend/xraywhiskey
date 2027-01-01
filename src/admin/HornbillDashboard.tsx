@@ -42,12 +42,12 @@ export default function HornbillDashboard() {
     { label: 'Manage news', description: 'Publish and maintain community news.', href: '/hornbill/news', icon: Newspaper },
   ]
   return <main className="wyrp-page page-enter member-workspace">
-    <section className="member-workspace__hero">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-5 px-5 py-8 lg:px-8">
-        <div><p className="text-xs font-bold tracking-[.22em] text-sky-300">WEST YORKSHIRE ROLEPLAY · ADMINISTRATION</p><h1 className="mt-2 text-4xl font-black tracking-tight">Hornbill</h1><p className="mt-2 max-w-2xl text-sm text-slate-300">Community operations, people and organisation management in one workspace.</p></div>
-        <div className="flex flex-wrap items-center gap-3"><div className="border border-slate-700 px-4 py-2"><span className="block text-xs text-slate-400">Signed in as</span><strong className="text-sm">{profile?.display_name ?? 'Administrator'}</strong></div><button type="button" onClick={() => void refresh()} className="inline-flex min-h-11 items-center gap-2 border border-slate-600 px-4 text-sm font-bold hover:bg-slate-800"><RefreshCw size={16}/> Refresh</button><button type="button" onClick={() => void logout()} className="min-h-11 bg-white px-4 text-sm font-bold text-slate-950 hover:bg-slate-200">Sign out</button></div>
+    <section className="hornbill-masthead">
+      <div className="hornbill-masthead__inner">
+        <div><p className="hornbill-masthead__eyebrow">WEST YORKSHIRE ROLEPLAY · ADMINISTRATION</p><h1 className="mt-2 hornbill-masthead__title">Hornbill</h1><p className="mt-2 max-w-2xl hornbill-masthead__description">Community operations, people and organisation management in one workspace.</p></div>
+        <div className="flex flex-wrap items-center gap-3"><button type="button" onClick={() => void refresh()} className="inline-flex min-h-11 items-center gap-2 border border-slate-600 px-4 text-sm font-bold hover:bg-slate-800"><RefreshCw size={16}/> Refresh</button><button type="button" onClick={() => void logout()} className="min-h-11 bg-white px-4 text-sm font-bold text-slate-950 hover:bg-slate-200">Sign out</button></div>
       </div>
-    </section>
+    </header>
     <div className="member-workspace__content mx-auto max-w-7xl space-y-7 px-5 py-8 lg:px-8">
       {error && <div role="alert" className="border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{error}</div>}
       {overview && <>
