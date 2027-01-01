@@ -61,12 +61,12 @@ export function SiteHeader() {
   const personalLinks = nonMember
     ? [['XW365 Mail','/xw365']]
     : [['Dashboard','/xw'],['XW365 Mail','/xw365']]
-  const engageatsLinks = [['Engageats','/engageats'], ...(signedIn ? [['My applications','/my-applications']] : [])]
+  const canSeeEngageatsHr = signedIn && has('hr.reviewer','cot.reviewer')
+  const engageatsLinks = [['Engageats','/engageats'], ...(signedIn ? [['My applications','/my-applications']] : []), ...(canSeeEngageatsHr ? [['EngageATS HR','/hr/engageats']] : [])]
   const myFormsLinks = nonMember
     ? [['My submitted forms','/my-forms']]
     : [['My submitted forms','/my-forms'],['Forms & Documents','/forms-documents']]
   const staffLinks = [
-    ...(has('hr.reviewer','cot.reviewer') ? [['Engageats HR','/hr/engageats']] : []),
     ...(has('hr.view','members.read','members.update') ? [['Members','/hr/members']] : []),
     ...(canSeeHornbill ? [['Hornbill overview','/hornbill'],['Services','/hornbill?tab=services'],['Divisions','/hornbill?tab=divisions'],['User groups','/hornbill?tab=user_groups'],['Training groups','/hornbill?tab=training_groups']] : []),
     ...(canManageAccess ? [['Permissions','/hornbill/permissions']] : []),
