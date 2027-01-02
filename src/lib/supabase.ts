@@ -358,6 +358,26 @@ export type PrivacyRequest = {
   status: 'submitted' | 'under_review' | 'completed' | 'declined'
   created_at: string
 }
+export async function updateMyProfileDetails(details: { display_name: string; first_name: string; last_name: string; roblox_id: string; discord_id: string }) {
+  const session = await getValidSession()
+  return restRequest(`profiles?id=eq.${session.user.id}`, {
+    method: 'PATCH',
+    headers: { Prefer: 'return=minimal' },
+    body: JSON.stringify({
+      display_name: details.display_name.trim(),
+      first_name: details.first_name.trim(),
+      last_name: details.last_name.trim(),
+      roblox_id: details.roblox_id.trim() || null,
+      discord_id: details.discord_id.trim() || null,
+    }),
+  })
+}
+export async function changeMyEmail(currentPassword: string, newEmail: string) {
+  await confirmMyPassword(currentPassword)
+  const session = await getValidSession()
+  await authRequest('user', { email: newEmail }, session.access_token, 'PUT')
+}
+
 export async function updateMyDisplayName(displayName: string) {
   const session = await getValidSession()
   return restRequest(`profiles?id=eq.${session.user.id}`, {
