@@ -918,6 +918,7 @@ export async function createNicheRecord(module:NicheModule,values:Record<string,
   return
  }
  const payload:Record<string,unknown>={...values,created_by:profileId}
+ if(module==='people'&&!payload.date_of_birth) delete payload.date_of_birth
  if(module==='incidents'&&payload.incident_date) payload.incident_date=new Date(String(payload.incident_date)).toISOString()
  if(module==='custody'&&payload.custody_date) payload.custody_date=new Date(String(payload.custody_date)).toISOString()
  await restRequest(nicheTables[module],{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify(payload)})
