@@ -18,14 +18,14 @@ export default function MemberDashboard() {
   if(!getSession()){window.location.href='/account';return}
   Promise.all([getMyProfile(),listNewsArticles('members'),getMyPermissions(),listMyOutstandingCommunityForms()]).then(async ([member,articles,keys,forms])=>{
    setProfile(member);setNews(articles);setPermissions(keys);setOutstandingForms(forms)
-   const targetRows=await Promise.all(forms.map(async form=>[form.item_id,await listCommunityFormAssignmentTargets(form.item_id)] as const))
+   const targetRows=await Promise.all(forms.map(async form=>[form.item_id,await listCommunityFormAssignmentTargets(form.item_id).catch(()=>[])] as const))
    setAssignmentTargets(Object.fromEntries(targetRows))
    const currentId=getSession()?.user.id??''
    setSelectedAssignees(Object.fromEntries(forms.map(form=>[form.item_id,form.assigned_profile_id??currentId])))
   }).catch(e=>setError(e instanceof Error?e.message:'Dashboard could not be loaded.')).finally(()=>setLoading(false))
  },[])
  const has=(...keys:string[])=>keys.some(key=>permissions.includes(key))||permissions.includes('web.dev')||permissions.includes('super.admin')
- async function assignForm(id:string){const profileId=selectedAssignees[id];if(!profileId)return;setAssigningForm(id);setError('');try{await assignCommunityLibraryForm(id,profileId);const forms=await listMyOutstandingCommunityForms();setOutstandingForms(forms);const targets=await Promise.all(forms.map(async form=>[form.item_id,await listCommunityFormAssignmentTargets(form.item_id)] as const));setAssignmentTargets(Object.fromEntries(targets));setSelectedAssignees(current=>Object.fromEntries(forms.map(form=>[form.item_id,current[form.item_id]??form.assigned_profile_id??getSession()?.user.id??''])))}catch(e){setError(e instanceof Error?e.message:'Could not assign this form.')}finally{setAssigningForm(null)}}
+ async function assignForm(id:string){const profileId=selectedAssignees[id];if(!profileId)return;setAssigningForm(id);setError('');try{await assignCommunityLibraryForm(id,profileId);const forms=await listMyOutstandingCommunityForms();setOutstandingForms(forms);const targets=await Promise.all(forms.map(async form=>[form.item_id,await listCommunityFormAssignmentTargets(form.item_id).catch(()=>[])] as const));setAssignmentTargets(Object.fromEntries(targets));setSelectedAssignees(current=>Object.fromEntries(forms.map(form=>[form.item_id,current[form.item_id]??form.assigned_profile_id??getSession()?.user.id??''])))}catch(e){setError(e instanceof Error?e.message:'Could not assign this form.')}finally{setAssigningForm(null)}}
  const canHr=has('hr.view','hr.reviewer','cot.reviewer','members.read','members.update')
  const canHornbill=has('hornbill.access','web.dev','super.admin','configuration.manage','usergroup.manage','permission.edit')
  const canPermissions=has('permission.edit','usergroup.manage')
