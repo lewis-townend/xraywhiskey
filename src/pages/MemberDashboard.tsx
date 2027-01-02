@@ -1,6 +1,6 @@
 import { useEffect,useState } from 'react'
 import { ClipboardCheck,Newspaper,UserRound,Building2,ClipboardList,ShieldCheck,ArrowUpRight } from 'lucide-react'
-import { getMyProfile,getMyPermissions,getSession,listNewsArticles,listMyOutstandingCommunityForms,claimCommunityLibraryForm } from '../lib/supabase'
+import { getMyProfile,getMyPermissions,getSession,listNewsArticles,listMyOutstandingCommunityForms,listCommunityFormAssignmentTargets,assignCommunityLibraryForm } from '../lib/supabase'
 import type { MemberProfile,NewsArticle,OutstandingCommunityForm } from '../lib/supabase'
 import { SiteFooter } from '../components/SiteChrome'
 
@@ -9,15 +9,23 @@ export default function MemberDashboard() {
  const [news,setNews]=useState<NewsArticle[]>([])
  const [permissions,setPermissions]=useState<string[]>([])
  const [outstandingForms,setOutstandingForms]=useState<OutstandingCommunityForm[]>([])
- const [claimingForm,setClaimingForm]=useState<string|null>(null)
+ const [assigningForm,setAssigningForm]=useState<string|null>(null)
+ const [assignmentTargets,setAssignmentTargets]=useState<Record<string,{profile_id:string;display_name:string}[]>>({})
+ const [selectedAssignees,setSelectedAssignees]=useState<Record<string,string>>({})
  const [loading,setLoading]=useState(true)
  const [error,setError]=useState('')
  useEffect(()=>{
   if(!getSession()){window.location.href='/account';return}
-  Promise.all([getMyProfile(),listNewsArticles('members'),getMyPermissions(),listMyOutstandingCommunityForms()]).then(([member,articles,keys,forms])=>{setProfile(member);setNews(articles);setPermissions(keys);setOutstandingForms(forms)}).catch(e=>setError(e instanceof Error?e.message:'Dashboard could not be loaded.')).finally(()=>setLoading(false))
+  Promise.all([getMyProfile(),listNewsArticles('members'),getMyPermissions(),listMyOutstandingCommunityForms()]).then(async ([member,articles,keys,forms])=>{
+   setProfile(member);setNews(articles);setPermissions(keys);setOutstandingForms(forms)
+   const targetRows=await Promise.all(forms.map(async form=>[form.item_id,await listCommunityFormAssignmentTargets(form.item_id)] as const))
+   setAssignmentTargets(Object.fromEntries(targetRows))
+   const currentId=getSession()?.user.id??''
+   setSelectedAssignees(Object.fromEntries(forms.map(form=>[form.item_id,form.assigned_profile_id??currentId])))
+  }).catch(e=>setError(e instanceof Error?e.message:'Dashboard could not be loaded.')).finally(()=>setLoading(false))
  },[])
  const has=(...keys:string[])=>keys.some(key=>permissions.includes(key))||permissions.includes('web.dev')||permissions.includes('super.admin')
- async function claimForm(id:string){setClaimingForm(id);setError('');try{await claimCommunityLibraryForm(id);setOutstandingForms(await listMyOutstandingCommunityForms())}catch(e){setError(e instanceof Error?e.message:'Could not assign this form.');setOutstandingForms(await listMyOutstandingCommunityForms())}finally{setClaimingForm(null)}}
+ async function assignForm(id:string){const profileId=selectedAssignees[id];if(!profileId)return;setAssigningForm(id);setError('');try{await assignCommunityLibraryForm(id,profileId);const forms=await listMyOutstandingCommunityForms();setOutstandingForms(forms);const targets=await Promise.all(forms.map(async form=>[form.item_id,await listCommunityFormAssignmentTargets(form.item_id)] as const));setAssignmentTargets(Object.fromEntries(targets));setSelectedAssignees(current=>Object.fromEntries(forms.map(form=>[form.item_id,current[form.item_id]??form.assigned_profile_id??getSession()?.user.id??''])))}catch(e){setError(e instanceof Error?e.message:'Could not assign this form.')}finally{setAssigningForm(null)}}
  const canHr=has('hr.view','hr.reviewer','cot.reviewer','members.read','members.update')
  const canHornbill=has('hornbill.access','web.dev','super.admin','configuration.manage','usergroup.manage','permission.edit')
  const canPermissions=has('permission.edit','usergroup.manage')
@@ -31,7 +39,7 @@ export default function MemberDashboard() {
   <section className="wyrp-section"><h2>Your dashboard</h2><div className="wyrp-grid wyrp-grid--three">
    <section className="wyrp-panel"><ClipboardList size={25}/><h3>My applications</h3><p>Review your current applications, saved drafts and recruitment updates.</p><a className="wyrp-button wyrp-button--secondary" href="/my-applications">Open My Applications <ArrowUpRight size={16} className="inline"/></a></section>
    <section className="wyrp-panel"><Newspaper size={25}/><h3>Community updates</h3><p>Catch up on announcements and information shared with the community.</p><a className="wyrp-button wyrp-button--secondary" href="/news">View community news <ArrowUpRight size={16} className="inline"/></a></section>
-   <section className="wyrp-panel"><ClipboardCheck size={25}/><h3>Outstanding actions</h3><p>Forms assigned to you or awaiting a member of your User Groups.</p>{outstandingForms.length?<div className="mt-3 space-y-3">{outstandingForms.map(form=><div key={form.item_id} className="border border-slate-200 p-3"><h4 className="font-bold">{form.title}</h4>{form.description&&<p className="mt-1 text-sm">{form.description}</p>}{form.is_assigned_to_me?<p className="mt-2 text-xs font-bold text-green-800">Assigned to you</p>:<><p className="mt-2 text-xs text-slate-600">Unassigned · available to your User Group</p><button type="button" disabled={claimingForm===form.item_id} onClick={()=>void claimForm(form.item_id)} className="mt-2 min-h-9 bg-sky-800 px-3 text-sm font-bold text-white">{claimingForm===form.item_id?"Assigning…":"Assign to me"}</button></>}{form.is_assigned_to_me&&<a href={`/forms-documents?item=${encodeURIComponent(form.item_id)}`} className="mt-3 inline-flex min-h-9 items-center bg-sky-800 px-3 text-sm font-bold text-white">Complete form</a>}</div>)}</div>:<span className="wyrp-status">No outstanding forms</span>}</section>
+   <section className="wyrp-panel"><ClipboardCheck size={25}/><h3>Outstanding actions</h3><p>Forms assigned to you or available through your User Groups. Eligible members and administrators can assign them to any member, regardless of that member’s group.</p>{outstandingForms.length?<div className="mt-3 space-y-3">{outstandingForms.map(form=><div key={form.item_id} className="border border-slate-200 p-3"><h4 className="font-bold">{form.title}</h4>{form.description&&<p className="mt-1 text-sm">{form.description}</p>}<p className="mt-2 text-xs text-slate-600">{form.assigned_profile_id?form.is_assigned_to_me?'Assigned to you':`Assigned to ${form.assigned_name??'another member'}`:'Unassigned'}</p>{(assignmentTargets[form.item_id]?.length??0)>0&&<div className="mt-3 flex flex-wrap items-end gap-2"><label className="min-w-0 flex-1 text-xs font-bold">Assign to<select value={selectedAssignees[form.item_id]??form.assigned_profile_id??''} onChange={e=>setSelectedAssignees(current=>({...current,[form.item_id]:e.target.value}))} className="mt-1 block min-h-10 w-full border border-slate-300 bg-white px-2 text-sm font-normal">{assignmentTargets[form.item_id].map(target=><option key={target.profile_id} value={target.profile_id}>{target.display_name}</option>)}</select></label><button type="button" disabled={assigningForm===form.item_id||!selectedAssignees[form.item_id]} onClick={()=>void assignForm(form.item_id)} className="min-h-10 bg-sky-800 px-3 text-sm font-bold text-white">{assigningForm===form.item_id?'Saving…':'Assign'}</button></div>}{form.is_assigned_to_me&&<a href={`/forms-documents?item=${encodeURIComponent(form.item_id)}`} className="mt-3 inline-flex min-h-9 items-center bg-sky-800 px-3 text-sm font-bold text-white">Complete form</a>}</div>)}</div>:<span className="wyrp-status">No outstanding forms</span>}</section>
   </div></section>
   <section className="wyrp-section"><p className="wyrp-caption">FROM THE COMMUNITY</p><h2>Latest member news</h2>
    {news.length?<div className="wyrp-grid wyrp-grid--three">{news.slice(0,3).map(article=><article className="home-news-card" key={article.id}>{article.cover_image_url&&<img src={article.cover_image_url} alt=""/>}<h3>{article.title}</h3><p>{article.description}</p><a href={`/news?id=${article.id}`}>Read more</a></article>)}</div>:<p>There are no member news articles yet.</p>}
