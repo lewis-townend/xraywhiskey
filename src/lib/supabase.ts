@@ -940,7 +940,7 @@ export type NicheRecord = { id:string; created_at?:string; [key:string]:any; war
 export type NicheModule = 'people'|'crimes'|'incidents'|'intelligence'|'custody'|'evidence'|'warnings'
 const nicheTables:Record<NicheModule,string>={people:'nichexw365_people',crimes:'nichexw365_crimes',incidents:'nichexw365_incidents',intelligence:'nichexw365_intelligence',custody:'nichexw365_custody',evidence:'nichexw365_evidence',warnings:'nichexw365_warning_markers'}
 export async function searchNichePeople(field:'first_name'|'surname'|'maiden_name',name:string,dateOfBirth:string):Promise<NicheRecord[]>{
- if(!name.trim()||!/^\\d{4}-\\d{2}-\\d{2}$/.test(dateOfBirth))throw new Error('Enter a name and a valid date of birth.')
+ if(!name.trim()||!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(dateOfBirth))throw new Error('Enter a name and a valid date of birth.')
  const columns='id,display_name,first_name,middle_names,surname,maiden_name,lka,ethnicity,known_telephone_number,known_email,school_college,date_of_birth,address,notes,created_at,warning_markers:nichexw365_warning_markers(id,marker_code,reason,created_at,removed_at)'
  const filter='date_of_birth=eq.'+encodeURIComponent(dateOfBirth)+'&'+field+'=ilike.'+encodeURIComponent(name.trim())
  const rows=await restRequest('nichexw365_people?select='+columns+'&'+filter+'&order=created_at.desc') as NicheRecord[]
