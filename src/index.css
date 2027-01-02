@@ -1677,3 +1677,8 @@ a:has(> svg) > svg {
 .niche-linked-incidents article p{margin:6px 0 0;color:#607587}
 .niche-detail-head{box-shadow:0 2px 8px #173b5908}
 @media(max-width:720px){.niche-leds-fields{grid-template-columns:1fr}.niche-linked-incidents article span{float:none;display:block;margin-top:5px}}
+
+.niche-leds-search{margin:0 0 18px;padding:17px 18px;border:1px solid #d8e2e9;border-radius:6px;background:linear-gradient(135deg,#fff,#f8fbfd);box-shadow:0 3px 14px #193b5909}
+.niche-leds-search-heading{display:flex;justify-content:space-between;align-items:center;color:#285b7c}.niche-leds-search-heading strong{font-size:14px;color:#1c405c}.niche-leds-search-heading p{margin:4px 0 0;color:#748797;font-size:11px}
+.niche-leds-search-fields{display:grid;grid-template-columns:1fr 1.3fr 1fr auto;align-items:end;gap:11px;margin-top:15px}.niche-leds-search-fields label{display:grid;gap:6px;color:#425a6d;font-size:11px;font-weight:650}.niche-leds-search-fields input,.niche-leds-search-fields select{min-width:0;width:100%;padding:10px;border:1px solid #ccd7df;border-radius:4px;background:white;color:#1c3448;font:inherit}.niche-leds-search-fields input:focus,.niche-leds-search-fields select:focus{outline:2px solid #78a9c8;outline-offset:1px}.niche-search-count{margin:0 0 10px;color:#61788b;font-size:11px}
+@media(max-width:850px){.niche-leds-search-fields{grid-template-columns:1fr 1fr}.niche-leds-search-fields button{grid-column:1/-1}}@media(max-width:520px){.niche-leds-search-fields{grid-template-columns:1fr}}
