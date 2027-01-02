@@ -763,6 +763,7 @@ export type CommunityFormAssignmentTarget = { profile_id: string; display_name: 
 export async function listMyOutstandingCommunityForms(): Promise<OutstandingCommunityForm[]> { return restRequest('rpc/list_my_outstanding_forms', { method: 'POST', body: '{}' }) }
 export async function listCommunityFormAssignmentTargets(itemId: string): Promise<CommunityFormAssignmentTarget[]> { return restRequest('rpc/list_community_form_assignment_targets', { method: 'POST', body: JSON.stringify({ target_item_id: itemId }) }) }
 export async function assignCommunityLibraryForm(itemId: string, profileId: string): Promise<void> { await restRequest('rpc/assign_community_library_form', { method: 'POST', body: JSON.stringify({ target_item_id: itemId, target_profile_id: profileId }) }) }
+export async function getMyAssignedCommunityForm(itemId: string): Promise<CommunityLibraryItem | null> { const rows = await restRequest('rpc/get_my_assigned_community_form', { method: 'POST', body: JSON.stringify({ target_item_id: itemId }) }) as CommunityLibraryItem[]; return rows[0] ?? null }
 export async function claimCommunityLibraryForm(itemId: string): Promise<void> { await assignCommunityLibraryForm(itemId, getSession()?.user.id ?? '') }
 
 export type CommunityFormNotification = { id:string; submission_id:string; notification_type:'new_submission'|'status_update'|'comment'; title:string; message:string; created_at:string; read_at:string|null }
