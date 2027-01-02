@@ -939,8 +939,15 @@ export async function listNichePersonIncidents(personId:string):Promise<NicheRec
 export type NicheRecord = { id:string; created_at?:string; [key:string]:any; warning_markers?:Array<{marker_code:string;reason:string;created_at:string}> }
 export type NicheModule = 'people'|'crimes'|'incidents'|'intelligence'|'custody'|'evidence'|'warnings'
 const nicheTables:Record<NicheModule,string>={people:'nichexw365_people',crimes:'nichexw365_crimes',incidents:'nichexw365_incidents',intelligence:'nichexw365_intelligence',custody:'nichexw365_custody',evidence:'nichexw365_evidence',warnings:'nichexw365_warning_markers'}
+export async function searchNichePeople(field:'first_name'|'surname'|'maiden_name',name:string,dateOfBirth:string):Promise<NicheRecord[]>{
+ if(!name.trim()||!/^\\d{4}-\\d{2}-\\d{2}$/.test(dateOfBirth))throw new Error('Enter a name and a valid date of birth.')
+ const columns='id,display_name,first_name,middle_names,surname,maiden_name,lka,ethnicity,known_telephone_number,known_email,school_college,date_of_birth,address,notes,created_at,warning_markers:nichexw365_warning_markers(id,marker_code,reason,created_at,removed_at)'
+ const filter='date_of_birth=eq.'+encodeURIComponent(dateOfBirth)+'&'+field+'=ilike.'+encodeURIComponent(name.trim())
+ const rows=await restRequest('nichexw365_people?select='+columns+'&'+filter+'&order=created_at.desc') as NicheRecord[]
+ return rows.map(r=>({...r,warning_markers:(r.warning_markers||[]).filter(w=>!w.removed_at)}))
+}
 export async function listNicheRecords(module:Exclude<NicheModule,'warnings'>):Promise<NicheRecord[]> {
- const select=module==='people'?'id,display_name,first_name,middle_names,surname,lka,ethnicity,known_telephone_number,known_email,school_college,date_of_birth,address,notes,created_at,warning_markers:nichexw365_warning_markers(id,marker_code,reason,created_at,removed_at)':'*'
+ const select=module==='people'?'id,display_name,first_name,middle_names,surname,maiden_name,lka,ethnicity,known_telephone_number,known_email,school_college,date_of_birth,address,notes,created_at,warning_markers:nichexw365_warning_markers(id,marker_code,reason,created_at,removed_at)':'*'
  const rows=await restRequest(nicheTables[module]+'?select='+select+'&order=created_at.desc') as NicheRecord[]
  return module==='people'?rows.map(r=>({...r,warning_markers:(r.warning_markers||[]).filter(w=>!w.removed_at)})):rows
 }
