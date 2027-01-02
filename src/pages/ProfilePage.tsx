@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import {
-  changeMyPassword, confirmMyPassword, getMyProfile, getMyProfileMemberships,
+  changeMyPassword, changeMyEmail, updateMyProfileDetails, confirmMyPassword, getMyProfile, getMyProfileMemberships,
   getMyPrivacyRequests, getSession, listMyRecruitmentNotifications, submitPrivacyRequest,
   signIn, signOut, signUp,
 } from '../lib/supabase'
@@ -57,6 +57,14 @@ export default function ProfilePage() {
   const [currentPassword, setCurrentPassword] = useState('')
   const [newPassword, setNewPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
+  const [editingProfile, setEditingProfile] = useState(false)
+  const [firstName, setFirstName] = useState('')
+  const [lastName, setLastName] = useState('')
+  const [displayName, setDisplayName] = useState('')
+  const [robloxId, setRobloxId] = useState('')
+  const [discordId, setDiscordId] = useState('')
+  const [newEmail, setNewEmail] = useState('')
+  const [emailChangePassword, setEmailChangePassword] = useState('')
 
   async function load() {
     setLoading(true); setError('')
@@ -64,6 +72,11 @@ export default function ProfilePage() {
       const [member, history, memberData, alerts] = await Promise.all([getMyProfile(), getMyPrivacyRequests(), getMyProfileMemberships(), listMyRecruitmentNotifications()])
       if (!member) throw new Error('Please sign in to view your profile.')
       setProfile(member as ProfileRecord)
+      setFirstName(member.first_name ?? '')
+      setLastName(member.last_name ?? '')
+      setDisplayName(member.display_name ?? '')
+      setRobloxId(member.roblox_id ?? '')
+      setDiscordId(member.discord_id ?? '')
       setRequests(history)
       setMemberships(memberData as MembershipData)
       setNotifications(alerts)
@@ -103,6 +116,27 @@ export default function ProfilePage() {
     } catch (e) { setError(e instanceof Error ? e.message : 'Password confirmation failed.') }
     finally { setBusy(false) }
   }
+  async function saveProfileDetails(event: FormEvent) {
+    event.preventDefault(); setBusy(true); setError(''); setNotice('')
+    try {
+      await updateMyProfileDetails({ display_name: displayName, first_name: firstName, last_name: lastName, roblox_id: robloxId, discord_id: discordId })
+      await load()
+      setEditingProfile(false)
+      setNotice('Your profile details have been updated.')
+    } catch (e) { setError(e instanceof Error ? e.message : 'Could not update your profile.') }
+    finally { setBusy(false) }
+  }
+
+  async function saveEmail(event: FormEvent) {
+    event.preventDefault(); setBusy(true); setError(''); setNotice('')
+    try {
+      await changeMyEmail(emailChangePassword, newEmail.trim())
+      setEmailChangePassword(''); setNewEmail('')
+      setNotice('Your email change has been requested. Check your inbox to complete any required confirmation.')
+    } catch (e) { setError(e instanceof Error ? e.message : 'Could not update your email address.') }
+    finally { setBusy(false) }
+  }
+
   async function savePassword(event: FormEvent) {
     event.preventDefault(); setBusy(true); setError(''); setNotice('')
     if (newPassword !== confirmPassword) { setError('The new passwords do not match.'); setBusy(false); return }
@@ -135,6 +169,16 @@ export default function ProfilePage() {
       <div className="wyrp-button-row"><button type="button" className="wyrp-button wyrp-button--secondary" disabled={busy} onClick={() => void logout()}>Sign out</button></div>
       <section className="profile-section">
         <div className="profile-section__heading"><span className="profile-section__number">01</span><div><h2>Personal information</h2><p>How your identity appears across the community.</p></div></div>
+        <div className="wyrp-button-row"><button type="button" className="wyrp-button" onClick={() => setEditingProfile(value => !value)}>{editingProfile ? 'Close editor' : 'Edit my profile'}</button></div>
+        {editingProfile && <form className="wyrp-panel mt-4" onSubmit={saveProfileDetails}>
+          <h3>Edit personal details</h3>
+          <div className="wyrp-form-group"><label className="wyrp-label" htmlFor="profile-display-name">Display name</label><input id="profile-display-name" className="wyrp-input" required minLength={2} maxLength={60} value={displayName} onChange={e => setDisplayName(e.target.value)} /></div>
+          <div className="wyrp-form-group"><label className="wyrp-label" htmlFor="profile-first-name">First name</label><input id="profile-first-name" className="wyrp-input" maxLength={80} value={firstName} onChange={e => setFirstName(e.target.value)} /></div>
+          <div className="wyrp-form-group"><label className="wyrp-label" htmlFor="profile-last-name">Last name</label><input id="profile-last-name" className="wyrp-input" maxLength={80} value={lastName} onChange={e => setLastName(e.target.value)} /></div>
+          <div className="wyrp-form-group"><label className="wyrp-label" htmlFor="profile-roblox-id">Roblox user ID</label><input id="profile-roblox-id" className="wyrp-input" maxLength={40} value={robloxId} onChange={e => setRobloxId(e.target.value)} /></div>
+          <div className="wyrp-form-group"><label className="wyrp-label" htmlFor="profile-discord-id">Discord user ID</label><input id="profile-discord-id" className="wyrp-input" maxLength={40} value={discordId} onChange={e => setDiscordId(e.target.value)} /></div>
+          <div className="wyrp-button-row"><button className="wyrp-button" disabled={busy}>{busy ? 'Saving…' : 'Save profile'}</button><button type="button" className="wyrp-button wyrp-button--secondary" disabled={busy} onClick={() => setEditingProfile(false)}>Cancel</button></div>
+        </form>}
         <Field label="Display name" value={profile.display_name} />
         <Field label="XW365 internal email" value={profile.internal_email} />
         <Field label="Force number" value={profile.force_number} />
@@ -152,6 +196,12 @@ export default function ProfilePage() {
           {showEmailPrompt && <form onSubmit={revealEmail}><label className="wyrp-label" htmlFor="email-confirm-password">Confirm your password to reveal your email</label><input id="email-confirm-password" className="wyrp-input" type="password" autoComplete="current-password" required value={emailPassword} onChange={e => setEmailPassword(e.target.value)} /><button className="wyrp-button" disabled={busy}>{busy ? 'Checking…' : 'Confirm and reveal'}</button> <button type="button" className="wyrp-button wyrp-button--secondary" onClick={() => { setShowEmailPrompt(false); setEmailPassword('') }}>Cancel</button></form>}
         </div>
         <p className="wyrp-hint">For security, your existing password cannot be viewed. Passwords are stored as one-way hashes, so nobody can reveal the original password.</p>
+        <h3>Change email address</h3>
+        <form onSubmit={saveEmail}>
+          <div className="wyrp-form-group"><label className="wyrp-label" htmlFor="new-account-email">New email address</label><input id="new-account-email" className="wyrp-input" type="email" required value={newEmail} onChange={e => setNewEmail(e.target.value)} /></div>
+          <div className="wyrp-form-group"><label className="wyrp-label" htmlFor="email-change-password">Confirm current password</label><input id="email-change-password" className="wyrp-input" type="password" required autoComplete="current-password" value={emailChangePassword} onChange={e => setEmailChangePassword(e.target.value)} /></div>
+          <button className="wyrp-button" disabled={busy || !newEmail.trim()}>{busy ? 'Updating…' : 'Update email'}</button>
+        </form>
         <h3>Change password</h3>
         <form onSubmit={savePassword}>
           <div className="wyrp-form-group"><label className="wyrp-label" htmlFor="current-password">Current password</label><input id="current-password" className="wyrp-input" type="password" autoComplete="current-password" required value={currentPassword} onChange={e => setCurrentPassword(e.target.value)} /></div>
