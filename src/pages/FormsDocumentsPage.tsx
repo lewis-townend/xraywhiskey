@@ -75,7 +75,22 @@ export default function FormsDocumentsPage() {
     setCanManage(permissionRows.includes('forms_documents.manage') || permissionRows.includes('web.dev') || permissionRows.includes('super.admin'))
     setFolders(folderRows); setItems(itemRows); setRanks(rankRows); setGroups(options); setMyUserGroupIds(await listMyCommunityUserGroupIds())
   }
-  useEffect(() => { if (!getSession()) { window.location.replace('/account'); return } load().catch(e => setError(e instanceof Error ? e.message : 'Could not load the library.')).finally(() => setLoading(false)) }, [])
+  useEffect(() => {
+    if (!getSession()) { window.location.replace('/account'); return }
+    load().then(() => {
+      const requestedItemId = new URLSearchParams(window.location.search).get('item')
+      if (!requestedItemId) return
+      return listCommunityLibraryItems().then(rows => {
+        const requestedItem = rows.find(item => item.id === requestedItemId && item.is_published)
+        if (!requestedItem) { setError('That form is unavailable or you do not have access to it.'); return }
+        setItems(rows)
+        setFolderId(requestedItem.folder_id)
+        setSelected(requestedItem)
+        setAnswers({})
+        setNotice('')
+      })
+    }).catch(e => setError(e instanceof Error ? e.message : 'Could not load the library.')).finally(() => setLoading(false))
+  }, [])
 
   const currentItems = useMemo(() => items.filter(item => item.folder_id === folderId && (!search.trim() || (item.title + ' ' + item.description).toLowerCase().includes(search.toLowerCase()))), [items, folderId, search])
   const currentFolder = folders.find(folder => folder.id === folderId) ?? null
