@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { AppWindow, FileText, Folder, Mail, NotebookPen, Power, Search, Settings, Wifi, Volume2 } from 'lucide-react'
+import { AppWindow, FileText, Folder, Mail, NotebookPen, Power, Search, Settings, Shield, Wifi, Volume2 } from 'lucide-react'
 import XW365Page from './XW365Page'
 import FormsDocumentsPage from './FormsDocumentsPage'
 import DesktopFileExplorer from './DesktopFileExplorer'
