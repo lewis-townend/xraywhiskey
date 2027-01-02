@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { ArrowLeft, BookOpen, FileText, Folder, FolderPlus, LockKeyhole, Pencil, Plus, Save, Trash2, X } from 'lucide-react'
 import {
-  deleteCommunityLibraryFolder, deleteCommunityLibraryItem, getMemberProfileOptions, getMyPermissions, getSession, listCommunityLibraryFolders,
+  deleteCommunityLibraryFolder, deleteCommunityLibraryItem, getMemberProfileOptions, getMyAssignedCommunityForm, getMyPermissions, getSession, listCommunityLibraryFolders,
   listCommunityLibraryItems, listMyCommunityUserGroupIds, listRanks, saveCommunityLibraryFolder, saveCommunityLibraryItem, submitCommunityLibraryForm,
   type CommunityLibraryField, type CommunityLibraryFolder, type CommunityLibraryItem, type CommunityRank, type MemberProfileOptions,
 } from '../lib/supabase'
@@ -80,10 +80,11 @@ export default function FormsDocumentsPage() {
     load().then(() => {
       const requestedItemId = new URLSearchParams(window.location.search).get('item')
       if (!requestedItemId) return
-      return listCommunityLibraryItems().then(rows => {
+      return listCommunityLibraryItems().then(async rows => {
         const requestedItem = rows.find(item => item.id === requestedItemId && item.is_published)
+          ?? await getMyAssignedCommunityForm(requestedItemId)
         if (!requestedItem) { setError('That form is unavailable or you do not have access to it.'); return }
-        setItems(rows)
+        setItems(rows.some(item => item.id === requestedItem.id) ? rows : [...rows, requestedItem])
         setFolderId(requestedItem.folder_id)
         setSelected(requestedItem)
         setAnswers({})
